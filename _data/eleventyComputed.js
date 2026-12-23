@@ -63,6 +63,13 @@ export default {
   eventStartText: (data) => eventTime(data, "start")?.toFormat("d MMMM yyyy, HH:mm"),
   eventEndText: (data) => eventTime(data, "end")?.toFormat("d MMMM yyyy, HH:mm"),
 
+  // When the post was last edited, as an ISO string. Resolved once, against its
+  // own front-matter line, so the page, JSON-LD and JSON Feed cannot disagree.
+  updatedAt: (data) =>
+    data.updated
+      ? resolveDate(data.updated, data.page?.inputPath, TIME_ZONE, "updated")?.setZone(TIME_ZONE).toISO()
+      : undefined,
+
   // Computed data is the only tier that outranks a `_data/*` global, so this
   // is what makes SITE_FIXTURE visible to templates at all. With no fixture
   // set, loadSiteConfig() returns _data/site.json verbatim and this is a
@@ -106,6 +113,7 @@ export default {
     // its raw (often absent) value instead of the resolved one. Touching it
     // unconditionally, before the guard, keeps it visible regardless.
     void data.title;
+    void data.updatedAt;
     if (!data.postType) {
       return null;
     }
@@ -139,9 +147,8 @@ export default {
     if (published) {
       ld.datePublished = published.setZone(TIME_ZONE).toISO();
     }
-    if (data.updated) {
-      const updated = resolveDate(data.updated, data.page.inputPath, TIME_ZONE);
-      if (updated) ld.dateModified = updated.setZone(TIME_ZONE).toISO();
+    if (data.updatedAt) {
+      ld.dateModified = data.updatedAt;
     }
     // Only a real one. title_isReal is stamped from RAW front matter before the
     // synthetic label exists.

@@ -55,11 +55,8 @@ export default class {
         if (post.date) {
           item.date_published = post.date.toISOString();
         }
-        if (post.data.updated) {
-          const updated = new Date(post.data.updated);
-          if (!Number.isNaN(updated.valueOf())) {
-            item.date_modified = updated.toISOString();
-          }
+        if (post.data.updatedAt) {
+          item.date_modified = post.data.updatedAt;
         }
         if (post.data.summary) {
           item.summary = post.data.summary;

@@ -149,6 +149,24 @@ withBuild("plain text", {
   });
 });
 
+withBuild("updated", {
+  posts: {
+    "articles/edge-updated-local": post("title: One\ndate: 2026-09-01T10:00:00+02:00\nupdated: 2026-09-02T10:00:00"),
+    "articles/edge-updated-utc": post("title: Two\ndate: 2026-09-01T10:00:00\nupdated: 2026-09-02T10:00:00Z"),
+  },
+}, (it) => {
+  it("updated follows its own offset, not the date's, in every output", (read) => {
+    const feed = JSON.parse(read("feed.json"));
+    for (const [slug, instant] of [["local", "2026-09-02T08:00:00Z"], ["utc", "2026-09-02T10:00:00Z"]]) {
+      const html = read(`articles/edge-updated-${slug}/index.html`);
+      const same = (value, where) => assert.equal(new Date(value).getTime(), new Date(instant).getTime(), `${slug} ${where}: ${value}`);
+      same(html.match(/dt-updated" datetime="([^"]+)"/)[1], "dt-updated");
+      same(html.match(/"dateModified":"([^"]+)"/)[1], "dateModified");
+      same(feed.items.find((item) => item.url.endsWith(`edge-updated-${slug}/`)).date_modified, "feed.json");
+    }
+  });
+});
+
 withBuild("tags", {
   posts: {
     "notes/edge-one-tag": post(`${DATE}\ncategory: Solo`),
