@@ -3,7 +3,6 @@ import { existsSync, readFileSync, writeFileSync, rmSync, renameSync, globSync, 
 import { execFileSync } from "node:child_process";
 import { gunzipSync } from "node:zlib";
 import Eleventy from "@11ty/eleventy";
-import npmDownloads from "../_data/npmDownloads.js";
 import contentDirectoryData from "../content/content.11tydata.js";
 
 const checks = [];
@@ -50,29 +49,10 @@ check("index is titled after the site, not after the theme", () => {
   );
 });
 
-// The HTML-scraping counterpart of the check below used to live here. It
-// asserted against `<p>downloads: N</p>` — a debug line rendered on the
-// homepage purely so the assertion had something to read. Rendering test
-// scaffolding to every visitor to satisfy a test is the wrong trade; the
-// module-level contract check below tests the same data without it.
-await checkAsync("npmDownloads data module returns a well-formed contract", async () => {
-  // Complements the HTML check above by testing the contract at its source
-  // rather than by scraping rendered markup — proves the module itself is
-  // correct, independent of whether/how a template chooses to display it.
-  const result = await npmDownloads();
-  assert.ok(result && typeof result === "object", "npmDownloads() did not return an object");
-  assert.ok(Number.isInteger(result.downloads), `downloads is not an integer: ${result.downloads}`);
-  if (process.env.NPM_DOWNLOADS_OFFLINE) {
-    assert.equal(result.downloads, 0, `offline mode must return exactly 0, got ${result.downloads}`);
-  } else {
-    assert.ok(result.downloads > 0, `expected a positive downloads count, got ${result.downloads}`);
-  }
-});
-
 await checkAsync(
   "cache durations are keyed to Eleventy's real run mode, not a source-scanned constant",
   async () => {
-    // Task 15: _data/webmentions.js, _data/npmDownloads.js and
+    // Task 15: _data/webmentions.js, _data/speedlify.js and
     // _11ty/imagePlugin.js each export a cache-duration constant keyed off
     // process.env.ELEVENTY_RUN_MODE (or, for images, deliberately NOT keyed
     // — see the comment above IMAGE_CACHE_DURATION). A build-output
@@ -123,13 +103,11 @@ const elev = new Eleventy(undefined, outDir, options);
 await elev.write();
 
 const webmentions = await import("./_data/webmentions.js");
-const npmDownloads = await import("./_data/npmDownloads.js");
 const speedlify = await import("./_data/speedlify.js");
 const imagePlugin = await import("./_11ty/imagePlugin.js");
 
 process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({
   webmentions: webmentions.default.CACHE_DURATION,
-  npmDownloads: npmDownloads.default.CACHE_DURATION,
   speedlify: speedlify.default.CACHE_DURATION,
   image: imagePlugin.IMAGE_CACHE_DURATION,
 }) + "\\n");
@@ -150,7 +128,6 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({
           env: {
             ...process.env,
             WEBMENTIONS_FIXTURE: "test/fixtures/webmentions.json",
-            NPM_DOWNLOADS_OFFLINE: "1",
           },
         },
       ).toString("utf8");
@@ -194,22 +171,6 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({
         build.speedlify,
         serve.speedlify,
         "speedlify cache duration did not vary by run mode — it's a constant, not a switch",
-      );
-
-      assert.equal(
-        build.npmDownloads,
-        "1d",
-        `build-mode npm downloads cache duration: expected "1d", got ${JSON.stringify(build.npmDownloads)}`,
-      );
-      assert.equal(
-        serve.npmDownloads,
-        "30d",
-        `serve-mode npm downloads cache duration: expected "30d", got ${JSON.stringify(serve.npmDownloads)}`,
-      );
-      assert.notEqual(
-        build.npmDownloads,
-        serve.npmDownloads,
-        "npm downloads cache duration did not vary by run mode — it's a constant, not a switch",
       );
 
       // Images are the deliberate exception (_11ty/imagePlugin.js): always
@@ -1018,7 +979,7 @@ check("a page whose slug is a route the theme already serves fails the build lou
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env } });
     } catch (error) {
       failed = true;
       stderr = String(error.stderr);
@@ -1077,7 +1038,7 @@ eleventyImport:
         execFileSync(
           process.execPath,
           ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet", ...extraArgs],
-          { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+          { stdio: "pipe", env: { ...process.env } },
         );
 
       run([]); // full build — establishes the baseline output
@@ -2982,12 +2943,6 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({ hits, misses, elapsed
     const runBuild = () => {
       const stdout = execFileSync(process.execPath, [probeScript, "_site"], {
         stdio: "pipe",
-        // This check wipes .cache/ to force a cold image build — which also
-        // clears .cache/eleventy-fetch/, the npm-downloads cache. Without this
-        // override the probe re-fetches api.npmjs.org for real, breaking the
-        // suite's no-network contract on a bare `npm test`. Same convention as
-        // the run-mode probe above.
-        env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" },
       }).toString("utf8");
       const match = /PROBE_RESULT:(\{.*\})/.exec(stdout);
       assert.ok(match, `image-cache probe produced no PROBE_RESULT — got: ${stdout.slice(0, 500)}`);
@@ -3247,7 +3202,7 @@ await checkAsync(
       execFileSync(
         "node_modules/.bin/pagefind",
         ["--site", "_site", "--glob", glob, "--output-path", outputPath],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
 
       const fragments = globSync(`${outputPath}/fragment/*.pf_fragment`);
@@ -3357,7 +3312,7 @@ check("the search page ships a real, unguarded <form> as its no-JS fallback", ()
       execFileSync(
         process.execPath,
         ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
     } finally {
       writeFileSync(configPath, original);
@@ -3472,7 +3427,7 @@ check("each post type's OG card carries its own type-appropriate content, not an
   // dedicated copy instead of reading whatever happens to be on disk.
   execFileSync(process.execPath, ["node_modules/.bin/eleventy", "--quiet"], {
     stdio: "pipe",
-    env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" },
+    env: { ...process.env },
   });
   const card = (permalink) => readFileSync(`_site/opengraph${permalink}index.html`, "utf8");
 
@@ -3623,7 +3578,7 @@ await checkAsync(
       execFileSync(
         process.execPath,
         ["node_modules/.bin/eleventy", `--output=${localOutDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
       const localHtml = readFileSync(`${localOutDir}/articles/fixture-article/index.html`, "utf8");
       const localOgImage = localHtml.match(/<meta property="og:image" content="([^"]*)">/)[1];
@@ -3651,7 +3606,7 @@ await checkAsync(
       execFileSync(
         process.execPath,
         ["node_modules/.bin/eleventy", `--output=${publicOutDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
       const publicArticleHtml = readFileSync(`${publicOutDir}/articles/fixture-article/index.html`, "utf8");
       const publicOgImage = publicArticleHtml.match(/<meta property="og:image" content="([^"]*)">/)[1];
@@ -3747,7 +3702,7 @@ await checkAsync(
       execFileSync(
         process.execPath,
         ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
 
       // 1. Every meta tag that interpolates title/description must parse as
@@ -4606,7 +4561,7 @@ check("after-hook artifacts are written to the build's real output directory", (
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath,
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env } });
 
     assert.ok(existsSync(`${outDir}/sitemap.xml`), "the sitemap was not written into the overridden output directory");
     assert.ok(existsSync(`${outDir}/pagefind`), "the Pagefind index was not written into the overridden output directory");
@@ -4754,7 +4709,7 @@ check("Bridgy content classes are opt-in and generated from the configured targe
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath,
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env } });
 
     const html = readFileSync(`${outDir}/articles/fixture-article/index.html`, "utf8");
     const cls = /<p class="(p-summary[^"]*)"/.exec(html);
@@ -5000,7 +4955,7 @@ check("a primary that fails contrast on its own is clamped to a step that passes
       rmSync(outDir, { recursive: true, force: true });
       execFileSync(process.execPath,
         ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: primary, NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: primary } });
 
       const t = readTokens(`${outDir}/_css/initial.css`);
       const bg = parseColor(t["--c-bg"]);
@@ -5031,7 +4986,7 @@ check("a legal primary/secondary pair that would put an unreadable link on the h
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath,
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#7b3fa0", INDIEKIT_COLOR_SECONDARY: "#1020cc", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#7b3fa0", INDIEKIT_COLOR_SECONDARY: "#1020cc" } });
 
     const t = readTokens(`${outDir}/_css/initial.css`);
     const ratio = wcagContrast(parseColor(t["--c-link"]), parseColor(t["--c-highlight"]));
@@ -5050,7 +5005,7 @@ check("INDIEKIT_COLOR_* overrides the committed defaults without editing site.js
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath,
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#0066cc", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#0066cc" } });
 
     const overridden = readTokens(`${outDir}/_css/initial.css`)["--accent-500"];
     assert.notEqual(overridden, baseline, "INDIEKIT_COLOR_PRIMARY did not change the accent ramp");
@@ -5264,7 +5219,7 @@ check("a bad theme value fails the build with the key in the message", () => {
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixture, NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixture } });
       assert.fail("the build succeeded with theme.scheme = dim");
     } catch (error) {
       stderr = String(error.stderr || error.message);
@@ -5285,7 +5240,7 @@ check("an invalid theme value from the environment names the env var, not site.j
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "0d7d7d", NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "0d7d7d" } });
       assert.fail("the build succeeded with an INDIEKIT_COLOR_PRIMARY missing its #");
     } catch (error) {
       stderr = String(error.stderr || error.message);
@@ -5305,7 +5260,7 @@ check("an invalid theme value from the environment names the env var, not site.j
 function buildWithFixture(fixturePath, outDir) {
   rmSync(outDir, { recursive: true, force: true });
   execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-    { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixturePath, NPM_DOWNLOADS_OFFLINE: "1" } });
+    { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixturePath } });
   return {
     outDir,
     tokens: readTokens(`${outDir}/_css/initial.css`),
@@ -5701,7 +5656,7 @@ check("THEME_SAMPLE_POSTS=0 builds without the fixture posts, and the default bu
   try {
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, THEME_SAMPLE_POSTS: "0", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, THEME_SAMPLE_POSTS: "0" } });
     assert.equal(globSync(`${outDir}/*/fixture-*/index.html`).length, 0, "fixture pages were still built");
     assert.ok(existsSync(`${outDir}/index.html`), "the homepage was not built");
     assert.ok(globSync("_site/*/fixture-*/index.html").length >= 5, "the default build lost its fixture pages");
@@ -5753,7 +5708,7 @@ check("a navigation entry that is not a page fails the build naming it; a non-li
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixture, NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixture } });
       assert.fail(`the build succeeded with navigation ${JSON.stringify(body.navigation)}`);
     } catch (error) {
       stderr = String(error.stderr ?? error.message);
@@ -5769,7 +5724,7 @@ check("a built page that is not in the menu is named once in the build output, s
   const outDir = "_site-nav-hint-check";
   try {
     const out = execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } }).toString();
+      { stdio: "pipe", env: { ...process.env } }).toString();
     const lines = out.split("\n").filter((l) => l.includes("/fixture-about/"));
     assert.equal(lines.length, 1, `expected exactly one line naming /fixture-about/, got ${lines.length}`);
     assert.match(lines[0], /navigation/, "the hint does not say which site.json key adds the page");
@@ -5788,14 +5743,14 @@ check("the Micropub endpoint links are emitted only when site.indiekit is set, a
     }
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, INDIEKIT_URL: "https://indiekit.example.test", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, INDIEKIT_URL: "https://indiekit.example.test" } });
     const html = readFileSync(`${outDir}/index.html`, "utf8");
     assert.ok(html.includes('<link rel="micropub" href="https://indiekit.example.test/micropub">'), "INDIEKIT_URL did not override");
     rmSync(outDir, { recursive: true, force: true });
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, INDIEKIT_URL: "https://indiekit.example.test/", NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, INDIEKIT_URL: "https://indiekit.example.test/" } });
       assert.fail("a trailing slash was accepted");
     } catch (error) { stderr = String(error.stderr || error.message); }
     assert.ok(stderr.includes("INDIEKIT_URL indiekit:"), `bad value not rejected naming the env var:\n${stderr.slice(0, 300)}`);
@@ -5817,7 +5772,7 @@ check("a site with no images yet builds: the image cache copy tolerates a missin
     if (had) renameSync(cache, hidden);
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, THEME_SAMPLE_POSTS: "0", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, THEME_SAMPLE_POSTS: "0" } });
     assert.ok(existsSync(`${outDir}/index.html`), "the build without images produced no homepage");
   } finally {
     rmSync(outDir, { recursive: true, force: true });

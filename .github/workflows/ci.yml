@@ -6,7 +6,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      NPM_DOWNLOADS_OFFLINE: "1"
       SPEEDLIFY_OFFLINE: "1"
       WEBMENTIONS_FIXTURE: test/fixtures/webmentions.json
     steps:

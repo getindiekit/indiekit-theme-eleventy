@@ -377,30 +377,16 @@ npm test
 ```
 
 Runs `test/build.mjs`, which does its own build(s) against `_site/` and
-asserts against the output. Two things affect which checks run and how many
-pass:
+asserts against the output. One setting affects which checks run:
 
 - **`WEBMENTIONS_FIXTURE=test/fixtures/webmentions.json`** — points the
   webmentions data file at a local fixture instead of calling the
   webmention.io API. Without it, tests that need webmention data are
   skipped rather than making a real network call.
-- **`NPM_DOWNLOADS_OFFLINE=1`** — short-circuits the npm download-count
-  data file instead of calling the npmjs.org API.
 
 ```sh
-# With no env vars (network reachable): 74/74 checks passed, 3 skipped
-npm test
-
-# Fully offline: 77/77 checks passed, 0 skipped
-NPM_DOWNLOADS_OFFLINE=1 WEBMENTIONS_FIXTURE=test/fixtures/webmentions.json npm test
+WEBMENTIONS_FIXTURE=test/fixtures/webmentions.json npm test
 ```
-
-A plain local `npm test` (no env vars) needs `registry.npmjs.org` to be
-reachable — the npm-downloads assertion is deliberately discriminating
-about what a real API response looks like, so it fails outright rather than
-silently passing against nothing if the network is down or flaky. That's an
-accepted trade for local runs; CI always sets `NPM_DOWNLOADS_OFFLINE=1` so it
-never depends on the network at all (see below).
 
 Always `rm -rf _site` before treating a build as a clean baseline — Eleventy
 reuses `_site/` incrementally, so a stale directory can hide a regression.

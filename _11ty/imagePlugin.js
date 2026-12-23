@@ -10,7 +10,7 @@ const siteData = loadSiteConfig();
 const SIZES_INLINE = "(min-width: 75em) 44.5625em, (min-width: 61.25em) 40.6875em, (min-width: 41.25em) 36.8125em, 96vw";
 
 // Matches the port source (zachleat.com/_11ty/imagePlugin.js:12): the same
-// run-mode idiom used for webmentions and npm downloads.
+// run-mode idiom used for webmentions.
 //
 // An earlier revision set a flat "*" here, on the reasoning that eleventy-img
 // keys its cache on the source file's own content so nothing could go stale.
