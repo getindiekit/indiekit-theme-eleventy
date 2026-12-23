@@ -267,7 +267,7 @@ export default function (eleventyConfig) {
     outputPath: "/feed.xml",
     collection: { name: "post", limit: 20 },
     metadata: {
-      language: "en",
+      language: siteData.locale,
       title: siteData.name,
       subtitle: siteData.description,
       base: feedBase,
@@ -554,7 +554,7 @@ export default function (eleventyConfig) {
   // strftime's "%-d %B %Y" (unpadded day, full month name, 4-digit year).
   eleventyConfig.addLiquidFilter("humanDate", function (dateValue) {
     const parsed = resolveDate(dateValue, this.page?.inputPath, TIME_ZONE);
-    return parsed ? parsed.setZone(TIME_ZONE).toFormat("d MMMM yyyy") : "";
+    return parsed ? parsed.setZone(TIME_ZONE).setLocale(siteData.locale).toFormat("d MMMM yyyy") : "";
   });
 
   // The label an RSVP's yes/no/maybe/interested value shows as (rsvp.liquid
@@ -607,7 +607,7 @@ export default function (eleventyConfig) {
     if (!parsed) {
       return "";
     }
-    const inZone = parsed.setZone(TIME_ZONE);
+    const inZone = parsed.setZone(TIME_ZONE).setLocale(siteData.locale);
     const currentYear = DateTime.now().setZone(TIME_ZONE).year;
     return inZone.toFormat(inZone.year === currentYear ? "d MMM" : "d MMM yyyy");
   });

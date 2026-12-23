@@ -74,7 +74,7 @@ export default class {
       home_page_url: `${base}/`,
       feed_url: `${base}/feed.json`,
       description: site.description,
-      language: "en",
+      language: site.locale,
       items,
     };
 

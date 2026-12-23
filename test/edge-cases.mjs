@@ -216,6 +216,33 @@ withBuild("tags", {
   });
 });
 
+withBuild("locale", {
+  posts: { "notes/edge-french": post("date: 2020-08-30T10:00:00.000Z") },
+  site: { locale: "fr" },
+}, (it) => {
+  it("site.json locale reaches pages, dates and both feeds", (read) => {
+    assert.match(read("index.html"), /<html lang="fr"/);
+    assert.match(read("opengraph/notes/edge-french/index.html"), /<html lang="fr"/);
+    assert.match(read("notes/edge-french/index.html"), />30 août 2020</);
+    assert.match(read("feed.xml"), /xml:lang="fr"/);
+    assert.equal(JSON.parse(read("feed.json")).language, "fr");
+  });
+});
+
+check("an invalid locale fails the build and names the key", () => {
+  writeFileSync(TMP_SITE, JSON.stringify({ locale: "not a locale" }));
+  try {
+    assert.throws(
+      () => execFileSync(process.execPath, ["--input-type=module", "-e",
+        'import { loadSiteConfig } from "./_11ty/siteConfig.js"; loadSiteConfig();'],
+      { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: TMP_SITE } }),
+      /site\.json locale:/,
+    );
+  } finally {
+    rmSync(TMP_SITE, { force: true });
+  }
+});
+
 check("a webmention.io outage neither fails the build nor prints the token", () => {
   // fetch() is stubbed before the module loads, so nothing leaves the machine.
   const script = `

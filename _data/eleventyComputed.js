@@ -60,8 +60,8 @@ export default {
   // to isoInstant) and as display text with the time of day.
   eventStart: (data) => eventTime(data, "start")?.toISO(),
   eventEnd: (data) => eventTime(data, "end")?.toISO(),
-  eventStartText: (data) => eventTime(data, "start")?.toFormat("d MMMM yyyy, HH:mm"),
-  eventEndText: (data) => eventTime(data, "end")?.toFormat("d MMMM yyyy, HH:mm"),
+  eventStartText: (data) => eventTime(data, "start")?.setLocale(siteData.locale).toFormat("d MMMM yyyy, HH:mm"),
+  eventEndText: (data) => eventTime(data, "end")?.setLocale(siteData.locale).toFormat("d MMMM yyyy, HH:mm"),
 
   // When the post was last edited, as an ISO string. Resolved once, against its
   // own front-matter line, so the page, JSON-LD and JSON Feed cannot disagree.
@@ -241,7 +241,7 @@ export default {
       return label + draftSuffix;
     }
 
-    const formatted = parsed.setZone(TIME_ZONE).toFormat("d MMM yyyy");
+    const formatted = parsed.setZone(TIME_ZONE).setLocale(siteData.locale).toFormat("d MMM yyyy");
     return `${label} · ${formatted}${draftSuffix}`;
   },
 };

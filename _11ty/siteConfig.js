@@ -183,6 +183,14 @@ export function loadSiteConfig() {
 		);
 	}
 
+	// A BCP 47 tag: <html lang>, both feeds and the month names in dates.
+	config = merge(config, { locale: config.locale ?? "en" });
+	try {
+		new Intl.Locale(config.locale);
+	} catch {
+		failTopLevel("locale", `expected a language tag like en, fr or pt-BR, got ${JSON.stringify(config.locale)}`);
+	}
+
 	// The rail menu: a list of page paths, in menu order. Nothing is listed by
 	// default; a page exists whether or not it is in the menu. Paths are
 	// normalised to /slug/ so "/about" and "/about/" mean the same page.

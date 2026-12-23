@@ -46,7 +46,7 @@ export default function(eleventyConfig) {
 	});
 
 	eleventyConfig.addLiquidFilter('readableDateFromISO', (dateStr, formatStr = "dd LLL yyyy 'at' hh:mma") => {
-		return DateTime.fromISO(dateStr).toFormat(formatStr);
+		return DateTime.fromISO(dateStr, { locale: siteData.locale }).toFormat(formatStr);
 	});
 
 	// Source registers this in its main eleventy.config.js, not here — ported
