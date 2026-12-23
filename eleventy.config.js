@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { DateTime } from "luxon";
 import { resolveDate } from "./_11ty/dateResolver.js";
 import contentDirectoryData from "./content/content.11tydata.js";
+import { htmlToText } from "./_11ty/htmlToText.js";
 import { loadSiteConfig } from "./_11ty/siteConfig.js";
 import pluginSass from "./_11ty/sassPlugin.js";
 import pluginSyntaxHighlight from "./_11ty/syntaxHighlightPlugin.js";
@@ -591,15 +592,12 @@ export default function (eleventyConfig) {
       return "";
     }
     const isArticleLike = ld["@type"] === "Article" || ld["@type"] === "SocialMediaPosting";
-    const body = String(content || "")
+    const body = htmlToText(String(content || "")
       // The generated table of contents is navigation, not body text — without
       // this, articleBody opens with the article's own heading list read as
       // prose. Its container holds only a <ul>, so a non-greedy match to the
       // closing </div> cannot swallow anything else.
-      .replace(/<div class="table-of-contents">[\s\S]*?<\/div>/g, " ")
-      .replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+      .replace(/<div class="table-of-contents">[\s\S]*?<\/div>/g, " "));
     const full = isArticleLike && body ? { ...ld, articleBody: body } : ld;
     return JSON.stringify(full).replace(/</g, "\\u003c");
   });

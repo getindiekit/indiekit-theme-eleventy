@@ -131,6 +131,24 @@ withBuild("markup", {
   });
 });
 
+withBuild("plain text", {
+  posts: {
+    "notes/edge-chars": post(DATE, 'Salt & pepper, "quoted" and 2 < 3, **bold**ly\n\n<ul><li>one</li><li>two</li></ul>'),
+    "notes/edge-cut": post(DATE, `${"a".repeat(66)} & a tail long enough to be cut`),
+  },
+}, (it) => {
+  it("the description and JSON-LD hold the post's text, not its entities", (read) => {
+    const html = read("notes/edge-chars/index.html");
+    const description = "Salt &amp; pepper, &#34;quoted&#34; and 2 &lt; 3, boldly one two";
+    assert.ok(html.includes(`<meta name="description" content="${description}">`), html.match(/<meta name="description[^>]*>/)?.[0]);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.equal(ld.articleBody, 'Salt & pepper, "quoted" and 2 < 3, boldly one two');
+  });
+  it("an excerpt never ends inside an entity", (read) => {
+    assert.match(read("notes/index.html"), /a{66} …/);
+  });
+});
+
 withBuild("tags", {
   posts: {
     "notes/edge-one-tag": post(`${DATE}\ncategory: Solo`),

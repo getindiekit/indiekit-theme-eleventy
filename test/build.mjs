@@ -4860,7 +4860,8 @@ check("JSON-LD uses a type that fits each post, and invents no headlines", () =>
         !/Why the markup matters What Indiekit sends/.test(ld.articleBody),
         `${slug}: the table of contents leaked into articleBody — navigation is not body text`,
       );
-      assert.ok(!/<[a-z]/i.test(ld.articleBody), `${slug}: articleBody contains HTML; schema.org expects Text`);
+      // A post may write about "<picture>"; what must not leak is its markup.
+      assert.ok(!/<\/|<(p|a|code|div|h[1-6]|ul|ol|li)\b/i.test(ld.articleBody), `${slug}: articleBody contains HTML; schema.org expects Text`);
     }
   }
 });

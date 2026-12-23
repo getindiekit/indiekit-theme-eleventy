@@ -66,7 +66,8 @@ export default function(eleventyConfig) {
 			return str;
 		}
 		const suffix = showBadge ? `… <span class="tag-inline">Truncated</span>` : "…";
-		return str.substr(0, len) + suffix;
+		// The input is already HTML: a cut must not leave half an entity behind.
+		return str.slice(0, len).replace(/&[#\w]*$/, "") + suffix;
 	});
 
 	// Source hardcodes its own domain here; use this theme's own site.json url

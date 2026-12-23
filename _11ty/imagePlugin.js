@@ -3,6 +3,7 @@ import path from "node:path";
 import Image, { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import { getImageColors } from "@11ty/image-color";
 import { loadSiteConfig } from "./siteConfig.js";
+import { htmlToText } from "./htmlToText.js";
 
 const siteData = loadSiteConfig();
 
@@ -277,7 +278,7 @@ export default function(eleventyConfig) {
 	// plain text with no injected markup, so this is a separate, smaller
 	// filter rather than a shared one with divergent output shapes.
 	eleventyConfig.addLiquidFilter("ogPlain", (html) => {
-		return String(html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+		return htmlToText(html ?? "");
 	});
 
 	eleventyConfig.addLiquidFilter("ogTruncate", (text, max = 200) => {
