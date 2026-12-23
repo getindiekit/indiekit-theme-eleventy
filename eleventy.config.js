@@ -138,6 +138,15 @@ export default function (eleventyConfig) {
     data.title_isReal = Boolean(data.title) || Boolean(data.bookmarkOf);
   });
 
+  // `category` as a list of single tags. A comma separates tags in Indiekit, but
+  // a list pasted into its form is saved as one: `- one, two` is two tags. A
+  // plain string would otherwise be iterated by letter.
+  eleventyConfig.addPreprocessor("category-list", "*", (data) => {
+    if (data.category === undefined || data.category === null) return;
+    const names = [data.category].flat().flatMap((name) => String(name).split(","));
+    data.category = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
+  });
+
   eleventyConfig.addPreprocessor("drafts", "*", (data) => {
     if (data.draft) {
       if (data.draft === "ignore") {
