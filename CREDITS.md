@@ -24,11 +24,10 @@ formality: without that body of work this theme would not exist in any form.
 ## Paul Robert Lloyd — Indiekit
 
 **[Indiekit](https://getindiekit.com/)** is the Micropub/IndieAuth server this
-theme exists to serve. Its six post types (`article`, `note`, `bookmark`,
-`like`, `reply`, `photo`), its store layout, its JF2 front matter and its
-`post-status: draft` convention are what the templates are shaped around. Four
-of those six types are titleless by design, and that single fact drove most of
-this port's genuine divergences from the source.
+theme exists to serve. Its post types, its store layout, its JF2 front matter
+and its `post-status: draft` convention are what the templates are shaped
+around. Most of those types are titleless by design, and that single fact
+drove most of this port's genuine divergences from the source.
 
 ## The IndieWeb community
 
@@ -63,7 +62,7 @@ facepiles are resolved at view time by `v1.indieweb-avatar.11ty.dev`.
 Not a claim of ownership — the licence above governs the whole of it. Simply a
 record of which parts were written for Indiekit rather than carried over, so
 the next person can tell them apart: the microformats2 templates for Indiekit's
-six post types and their data cascade; the titleless-post handling (synthetic
+post types and their data cascade; the titleless-post handling (synthetic
 feed titles, conditional `p-name`, per-type listing excerpts); the date
 resolution across YAML forms, explicit offsets and timezones; the neutral
 configuration surface in `_data/site.json`; the `p-author` / `u-syndication` /
