@@ -16,7 +16,7 @@
 // yields no entry and — thanks to the gate below — no badge. To get scores for
 // your own domain you run your own instance and set speedlify.url to it.
 //
-// OFFLINE CONTRACT. Same as _data/npmDownloads.js and _data/webmentions.js: a
+// OFFLINE CONTRACT. Same as _data/webmentions.js: a
 // fresh clone and CI must build with no network. Three layers:
 //   1. speedlify.enabled is false by default, and a disabled site NEVER fetches
 //      — so the default build has no network dependency at all.
@@ -38,7 +38,7 @@ const siteData = loadSiteConfig();
 const CACHE_DURATION = process.env.ELEVENTY_RUN_MODE === "serve" ? "30d" : "1d";
 
 // Named (not anonymous) solely so CACHE_DURATION can be attached below as a
-// property of the exported function — see _data/npmDownloads.js for why this
+// property of the exported function — see _data/webmentions.js for why this
 // must NOT be a second `export const` (Eleventy's data-file loader only
 // auto-invokes a module whose sole export is `default`).
 export default async function getSpeedlifyUrls() {

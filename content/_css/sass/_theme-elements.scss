@@ -30,9 +30,6 @@ th.numeric {
 	text-align: right;
 	white-space: nowrap;
 }
-table-saw :is(th, td) {
-	font-size: 0.8125em; /* 13px /16 */
-}
 @media ( min-width: 25em ) {
 	td, th {
 		font-size: .8125em;

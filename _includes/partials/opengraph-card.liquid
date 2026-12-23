@@ -9,7 +9,7 @@ exact trap _includes/partials/post-list-entry.liquid's own comment documents
 and fixes with the identical `page: post` pattern; this reuses it rather
 than re-deriving it.
 
-Card content per post type (spec §F.6, plan Task 20 step 3): nine of thirteen
+Card content per post type: nine of thirteen
 Indiekit post types have no title, so a title-centric card is wrong for the
 majority. `d.title` is used ONLY for article/bookmark below — for
 note/reply it deliberately is not: _data/eleventyComputed.js already
@@ -23,7 +23,7 @@ real headline — the opposite of the honest-sparse-card requirement below.
 {%- assign date = d.date -%}
 {%- assign photoUrl = "" -%}
 {%- if d.photo and d.photo.size > 0 -%}{%- assign photoUrl = d.photo[0].url -%}{%- endif -%}
-{%- comment %} Task 20 review fix (Finding 1): photoUrl (d.photo[0].url) and
+{%- comment %} photoUrl (d.photo[0].url) and
 headline (d.title, or the note/reply's own content) are both Micropub-
 supplied. photoUrl below is raw string concatenation into a style="" attribute
 — unlike ogImageSource (imagePlugin.js), which runs photo URLs through
@@ -60,13 +60,13 @@ escapeAttr fix. {% endcomment -%}
 {%- endcase -%}
 {%- comment %} "like" falls through with an empty headline on purpose: this
 theme has no "liked page title" data to show, and inventing text where there
-is none would be dishonest — see spec §F.6, "a like is the one type where a
-near-empty card is honest." Kicker + hostname above carry it. {% endcomment -%}
+is none would be dishonest: a like is the one type where a
+near-empty card is honest. Kicker + hostname above carry it. {% endcomment -%}
 {%- if headline and headline != "" -%}
 <h1 class="og-hed{% if type == "note" or type == "reply" %} og-hed-body{% endif %}{% if type == "photo" %} og-hed-photo{% endif %}"><span class="og-box">{{ headline | escape }}</span></h1>
 {%- endif -%}
 <p class="og-meta">
-	<strong class="og-box">{{ site.name }}</strong>
+	<strong class="og-box">{{ site.name | escape }}</strong>
 	<span class="og-box og-nowrap">{% if date %}{{ date | humanDate }}{% endif %}</span>
 </p>
 </main>

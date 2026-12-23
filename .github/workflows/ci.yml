@@ -6,7 +6,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      NPM_DOWNLOADS_OFFLINE: "1"
       SPEEDLIFY_OFFLINE: "1"
       WEBMENTIONS_FIXTURE: test/fixtures/webmentions.json
     steps:
@@ -14,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
-      - run: npm install
+      - run: npm ci
       - name: Build
         run: npm run build
       - name: Test

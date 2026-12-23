@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import Image, { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
-import { getImageColors } from "@11ty/image-color";
 import { loadSiteConfig } from "./siteConfig.js";
+import { htmlToText } from "./htmlToText.js";
 
 const siteData = loadSiteConfig();
 
 const SIZES_INLINE = "(min-width: 75em) 44.5625em, (min-width: 61.25em) 40.6875em, (min-width: 41.25em) 36.8125em, 96vw";
 
 // Matches the port source (zachleat.com/_11ty/imagePlugin.js:12): the same
-// run-mode idiom used for webmentions and npm downloads.
+// run-mode idiom used for webmentions.
 //
 // An earlier revision set a flat "*" here, on the reasoning that eleventy-img
 // keys its cache on the source file's own content so nothing could go stale.
@@ -54,7 +54,7 @@ export function getOpenGraphImageUrl(url, format = "") {
 	return `https://v1.opengraph.11ty.dev/${encodeURIComponent(u.toString())}/${format ? `auto/${format}/` : ""}`;
 }
 
-// --- Task 20: og:image (mechanism 1 — this site's OWN social cards) ------
+// --- og:image (mechanism 1 — this site's OWN social cards) ------
 //
 // Deliberately kept apart from getOpenGraphImageUrl() above. That function
 // (v1.opengraph.11ty.dev) reads the og:image a THIRD-PARTY page already
@@ -66,9 +66,7 @@ export function getOpenGraphImageUrl(url, format = "") {
 // This block builds the value that DOES fill this site's own og:image:
 // either a real photo, a screenshot-service URL of a card page this theme
 // generates (content/opengraph-images.liquid), or a static default image.
-// Confirmed from source (documentation-central/docs/2026-08-30-zachleat-
-// opengraph-implementation.md §B.3, verified against zachleat.com/_11ty/
-// imagePlugin.js:100-234 directly): the screenshot service is never called
+// As in the port source (zachleat.com/_11ty/imagePlugin.js:100-234): the screenshot service is never called
 // at build time either there or here — getScreenshotUrl()/
 // getScreenshotUrlFromPath() only concatenate a string; nothing in this
 // file or that one issues an HTTP request. The render happens later, in
@@ -108,7 +106,7 @@ function cardsEnabled() {
 // post. Ignored outside build mode — the same ELEVENTY_RUN_MODE idiom
 // already used for image caching (IMAGE_CACHE_DURATION below) and for
 // dropping drafts (eleventy.config.js), not a second custom env var —
-// mirroring the port source's own PRODUCTION_BUILD-only gate (spec §A.5)
+// mirroring the port source's own PRODUCTION_BUILD-only gate
 // without inventing a new flag this repo doesn't otherwise use. Building
 // the page set is independent of cardsEnabled(): it costs one extra render
 // per post regardless of whether a screenshot service is configured, but
@@ -151,26 +149,6 @@ async function opengraphImageHtmlWithClass(targetUrl, alt = "", cls = "") {
 		class: cls || "",
 		"eleventy:ignore": "",
 	});
-}
-
-export async function getFilteredImageColors(target) {
-	if(process.env.ELEVENTY_RUN_MODE !== "build") {
-		return [];
-	}
-
-	try {
-		let colors = await getImageColors(target);
-		return colors.filter(c => {
-			// colors with good contrast with light text or extra good with dark text (white is boring)
-			return (c.contrast.light >= 4.5 || c.contrast.dark > 7) && c.colorjs.oklch.l < .95;
-		}).sort((a, b) => {
-			// lightest + chroma colors first
-			return (b.colorjs.oklch.l + b.colorjs.oklch.c) - (a.colorjs.oklch.l + a.colorjs.oklch.c);
-		});
-	} catch(e) {
-		console.warn(`Error fetching colors for ${target}`, e.message);
-		return [];
-	}
 }
 
 export default function(eleventyConfig) {
@@ -237,7 +215,7 @@ export default function(eleventyConfig) {
 	eleventyConfig.addLiquidShortcode("ogImageSource", (pageUrl, postType, photo) => {
 		// 1. A photo post's own image always wins — real content beats a
 		// generated card, on every platform, whether or not cards are
-		// enabled. Skips the card entirely, per plan Task 20 step 3.
+		// enabled. Skips the card entirely.
 		const photoUrl = Array.isArray(photo) && photo.length > 0 ? photo[0].url : undefined;
 		if (postType === "photo" && photoUrl) {
 			return absoluteSiteUrl(photoUrl);
@@ -277,7 +255,7 @@ export default function(eleventyConfig) {
 	// plain text with no injected markup, so this is a separate, smaller
 	// filter rather than a shared one with divergent output shapes.
 	eleventyConfig.addLiquidFilter("ogPlain", (html) => {
-		return String(html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+		return htmlToText(html ?? "");
 	});
 
 	eleventyConfig.addLiquidFilter("ogTruncate", (text, max = 200) => {

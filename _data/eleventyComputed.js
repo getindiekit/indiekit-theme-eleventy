@@ -60,8 +60,15 @@ export default {
   // to isoInstant) and as display text with the time of day.
   eventStart: (data) => eventTime(data, "start")?.toISO(),
   eventEnd: (data) => eventTime(data, "end")?.toISO(),
-  eventStartText: (data) => eventTime(data, "start")?.toFormat("d MMMM yyyy, HH:mm"),
-  eventEndText: (data) => eventTime(data, "end")?.toFormat("d MMMM yyyy, HH:mm"),
+  eventStartText: (data) => eventTime(data, "start")?.setLocale(siteData.locale).toFormat("d MMMM yyyy, HH:mm"),
+  eventEndText: (data) => eventTime(data, "end")?.setLocale(siteData.locale).toFormat("d MMMM yyyy, HH:mm"),
+
+  // When the post was last edited, as an ISO string. Resolved once, against its
+  // own front-matter line, so the page, JSON-LD and JSON Feed cannot disagree.
+  updatedAt: (data) =>
+    data.updated
+      ? resolveDate(data.updated, data.page?.inputPath, TIME_ZONE, "updated")?.setZone(TIME_ZONE).toISO()
+      : undefined,
 
   // Computed data is the only tier that outranks a `_data/*` global, so this
   // is what makes SITE_FIXTURE visible to templates at all. With no fixture
@@ -106,6 +113,7 @@ export default {
     // its raw (often absent) value instead of the resolved one. Touching it
     // unconditionally, before the guard, keeps it visible regardless.
     void data.title;
+    void data.updatedAt;
     if (!data.postType) {
       return null;
     }
@@ -139,9 +147,8 @@ export default {
     if (published) {
       ld.datePublished = published.setZone(TIME_ZONE).toISO();
     }
-    if (data.updated) {
-      const updated = resolveDate(data.updated, data.page.inputPath, TIME_ZONE);
-      if (updated) ld.dateModified = updated.setZone(TIME_ZONE).toISO();
+    if (data.updatedAt) {
+      ld.dateModified = data.updatedAt;
     }
     // Only a real one. title_isReal is stamped from RAW front matter before the
     // synthetic label exists.
@@ -223,8 +230,8 @@ export default {
     // isoInstant/humanDate filters use — a JS Date has no zone of its own,
     // so formatting data.date with the process's local TZ (the previous
     // approach here) rendered a different calendar day depending on the
-    // machine that built the site, the exact defect the rest of Task 11
-    // fixed for the visible dt-published text. `data.page?.inputPath` may
+    // machine that built the site, the same defect resolveDate()
+    // prevents for the visible dt-published text. `data.page?.inputPath` may
     // still be unset on eleventyComputed's first dependency-resolution
     // pass (before `page` itself is computed) — resolveDate() falls back to
     // its zone-less treatment in that case, and a later pass with the real
@@ -234,7 +241,7 @@ export default {
       return label + draftSuffix;
     }
 
-    const formatted = parsed.setZone(TIME_ZONE).toFormat("d MMM yyyy");
+    const formatted = parsed.setZone(TIME_ZONE).setLocale(siteData.locale).toFormat("d MMM yyyy");
     return `${label} · ${formatted}${draftSuffix}`;
   },
 };

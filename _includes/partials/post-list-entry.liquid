@@ -1,5 +1,5 @@
 {%- comment -%}
-Adapted from /home/rmdes/zachleat.com/_includes/post-list-entry.html. That
+Adapted from zachleat.com's _includes/post-list-entry.html. That
 source is title-centric (year subheads with sparklines, popularity ranking,
 og-image previews) built for a single post shape that always has a title.
 None of that applies here: nine of Indiekit's thirteen post types (note, bookmark,
@@ -9,12 +9,12 @@ silently drop or blank them (the same mistake that produced empty <title>
 elements in the Atom feed earlier in this project, see eleventyComputed.js).
 
 So this partial does NOT reimplement per-type rendering: it dispatches to the
-same _includes/types/*.liquid partials entry.liquid already uses (Task 6),
+same _includes/types/*.liquid partials entry.liquid already uses,
 via the identical {% case postType %} switch, so every list entry renders
-its own type's feed-row shape (Task S4 branch inside each type partial, keyed
+its own type's feed-row shape (a branch inside each type partial, keyed
 on the `lcp` flag — see below).
 
-Task S4 (audit §2.2, corrected — see task-s4-report.md): the first pass at
+The first pass at
 this listing put an `<article class="h-entry">` inside each `<li>` and had
 every type partial render its own full permalink body (the content-grid
 e-content div, images, everything) into the feed row. Both were wrong:
@@ -27,7 +27,7 @@ e-content div, images, everything) into the feed row. Both were wrong:
    body — because every one of its posts has a title. Rendering the full
    e-content div into every row made the homepage a wall of repeated post
    text, not a listing. `content-grid` doubly doesn't belong here: it's a
-   *permalink* layout class (Task S3 added it to the type partials' own
+   *permalink* layout class (it was added to the type partials' own
    content wrapper for that reason), not a listing one.
 
 The adaptation this needs, that a straight copy of the source can't give it:

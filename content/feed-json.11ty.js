@@ -55,11 +55,8 @@ export default class {
         if (post.date) {
           item.date_published = post.date.toISOString();
         }
-        if (post.data.updated) {
-          const updated = new Date(post.data.updated);
-          if (!Number.isNaN(updated.valueOf())) {
-            item.date_modified = updated.toISOString();
-          }
+        if (post.data.updatedAt) {
+          item.date_modified = post.data.updatedAt;
         }
         if (post.data.summary) {
           item.summary = post.data.summary;
@@ -77,7 +74,7 @@ export default class {
       home_page_url: `${base}/`,
       feed_url: `${base}/feed.json`,
       description: site.description,
-      language: "en",
+      language: site.locale,
       items,
     };
 
@@ -86,7 +83,7 @@ export default class {
     if (site.author && site.author.name) {
       const author = { name: site.author.name };
       if (site.author.url) author.url = site.author.url;
-      if (site.author.photo) author.avatar = `${base}${site.author.photo}`;
+      if (site.author.photo) author.avatar = new URL(site.author.photo, site.url).href;
       feed.authors = [author];
     }
 

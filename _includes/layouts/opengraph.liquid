@@ -1,5 +1,5 @@
 {%- comment %}
-Task 20 (spec §F.5). Deliberately NOT layouts/base.liquid. base.liquid pulls
+Deliberately NOT layouts/base.liquid. base.liquid pulls
 in the WebC CSS/JS bundles, preloaded webfonts, the nav rail + skip link,
 the Atom/RSS <link> tags, rel=me, and the speedlify widget — none of which
 belong inside a page a screenshot service photographs at 1200×630 (spec:
@@ -14,11 +14,11 @@ base.liquid uses) — every page built through this layout is a card, never a
 page meant to be crawled or landed on directly.
 {% endcomment -%}
 <!doctype html>
-<html lang="en">
+<html lang="{{ site.locale }}">
 <head>
 	<meta charset="utf-8">
 	<meta name="robots" content="noindex,nofollow">
-	<title>{{ site.name }} — social card</title>
+	<title>{{ site.name | escape }} — social card</title>
 	<link rel="stylesheet" href="/_css/opengraph.css">
 </head>
 <body>{{ content }}</body>

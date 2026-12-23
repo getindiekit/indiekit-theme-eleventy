@@ -18,9 +18,9 @@ eleventyImport:
 <ul class="collection-list">
 {%- for item in pages %}
 	<li>
-		<a href="{{ item.url }}">{{ item.data.title }}</a>
+		<a href="{{ item.url }}">{{ item.data.title | escape }}</a>
 		{%- if item.data.summary %}
-		<p>{{ item.data.summary }}</p>
+		<p>{{ item.data.summary | escape }}</p>
 		{%- endif %}
 	</li>
 {%- endfor %}

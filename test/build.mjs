@@ -3,7 +3,6 @@ import { existsSync, readFileSync, writeFileSync, rmSync, renameSync, globSync, 
 import { execFileSync } from "node:child_process";
 import { gunzipSync } from "node:zlib";
 import Eleventy from "@11ty/eleventy";
-import npmDownloads from "../_data/npmDownloads.js";
 import contentDirectoryData from "../content/content.11tydata.js";
 
 const checks = [];
@@ -50,29 +49,10 @@ check("index is titled after the site, not after the theme", () => {
   );
 });
 
-// The HTML-scraping counterpart of the check below used to live here. It
-// asserted against `<p>downloads: N</p>` — a debug line rendered on the
-// homepage purely so the assertion had something to read. Rendering test
-// scaffolding to every visitor to satisfy a test is the wrong trade; the
-// module-level contract check below tests the same data without it.
-await checkAsync("npmDownloads data module returns a well-formed contract", async () => {
-  // Complements the HTML check above by testing the contract at its source
-  // rather than by scraping rendered markup — proves the module itself is
-  // correct, independent of whether/how a template chooses to display it.
-  const result = await npmDownloads();
-  assert.ok(result && typeof result === "object", "npmDownloads() did not return an object");
-  assert.ok(Number.isInteger(result.downloads), `downloads is not an integer: ${result.downloads}`);
-  if (process.env.NPM_DOWNLOADS_OFFLINE) {
-    assert.equal(result.downloads, 0, `offline mode must return exactly 0, got ${result.downloads}`);
-  } else {
-    assert.ok(result.downloads > 0, `expected a positive downloads count, got ${result.downloads}`);
-  }
-});
-
 await checkAsync(
   "cache durations are keyed to Eleventy's real run mode, not a source-scanned constant",
   async () => {
-    // Task 15: _data/webmentions.js, _data/npmDownloads.js and
+    // _data/webmentions.js, _data/speedlify.js and
     // _11ty/imagePlugin.js each export a cache-duration constant keyed off
     // process.env.ELEVENTY_RUN_MODE (or, for images, deliberately NOT keyed
     // — see the comment above IMAGE_CACHE_DURATION). A build-output
@@ -123,13 +103,11 @@ const elev = new Eleventy(undefined, outDir, options);
 await elev.write();
 
 const webmentions = await import("./_data/webmentions.js");
-const npmDownloads = await import("./_data/npmDownloads.js");
 const speedlify = await import("./_data/speedlify.js");
 const imagePlugin = await import("./_11ty/imagePlugin.js");
 
 process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({
   webmentions: webmentions.default.CACHE_DURATION,
-  npmDownloads: npmDownloads.default.CACHE_DURATION,
   speedlify: speedlify.default.CACHE_DURATION,
   image: imagePlugin.IMAGE_CACHE_DURATION,
 }) + "\\n");
@@ -150,7 +128,6 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({
           env: {
             ...process.env,
             WEBMENTIONS_FIXTURE: "test/fixtures/webmentions.json",
-            NPM_DOWNLOADS_OFFLINE: "1",
           },
         },
       ).toString("utf8");
@@ -196,25 +173,9 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({
         "speedlify cache duration did not vary by run mode — it's a constant, not a switch",
       );
 
-      assert.equal(
-        build.npmDownloads,
-        "1d",
-        `build-mode npm downloads cache duration: expected "1d", got ${JSON.stringify(build.npmDownloads)}`,
-      );
-      assert.equal(
-        serve.npmDownloads,
-        "30d",
-        `serve-mode npm downloads cache duration: expected "30d", got ${JSON.stringify(serve.npmDownloads)}`,
-      );
-      assert.notEqual(
-        build.npmDownloads,
-        serve.npmDownloads,
-        "npm downloads cache duration did not vary by run mode — it's a constant, not a switch",
-      );
-
       // Images are the deliberate exception (_11ty/imagePlugin.js): always
-      // "*", in BOTH modes — proving the Task 15 deviation from the port
-      // source was actually applied, not left as source's own keyed 1d/30d.
+      // "*", in BOTH modes — proving the deviation from the port source's
+      // own keyed 1d/30d.
       assert.equal(
         build.image,
         "1d",
@@ -242,7 +203,7 @@ check("compiles sass to css", () => {
   assert.ok(css.length > 0, "no .css file produced in _site");
 });
 
-// Task S1 (audit §4.3, §4.4): 7 @font-face rules and 2 preloads were
+// 7 @font-face rules and 2 preloads were
 // declared with zero font files shipped and a passthrough-copy prefix
 // mismatch, so every one of them 404'd — and no `body` rule named a
 // font-family at all, so text rendered in the browser's default serif.
@@ -318,10 +279,10 @@ check("every @font-face src referenced by compiled CSS resolves to a real file i
   }
 });
 
-// Task S2 (audit §4.4, §4.7, §4.8; plan Task S2): no h1-h6, pre, code or
+// No h1-h6, pre, code or
 // figure rule existed anywhere in the port, and every link rendered the UA
 // default #0000EE with no hover/focus feedback. These checks tie markup to
-// styling per the task brief: a rule existing is not enough — a selector
+// styling: a rule existing is not enough — a selector
 // with no properties, or matched against the wrong stylesheet (see the
 // opengraph.css trap noted on PAGE_CSS_GLOB above), proves nothing.
 check("compiled CSS styles h1/h2 distinctly from body text", () => {
@@ -593,7 +554,7 @@ check("no zachleat.com references leak into output", () => {
   // includes it pulls in (e.g. webmentionlist.liquid's webmention.io form,
   // which only renders on entry pages).
   //
-  // Also scan .js and .css, not just .html: Task 13 introduced a JS bundle
+  // Also scan .js and .css, not just .html: there is a JS bundle
   // (content/static/defer.js.liquid) that inlines vendor source pulled out
   // of node_modules, and the port source concatenates more such vendor
   // files into the same bundle — a design that's built to grow. defer.js is
@@ -638,9 +599,9 @@ check("no zachleat.com references leak into output", () => {
 });
 
 check("a post body cannot use Liquid include to read an arbitrary project-root file", () => {
-  // eleventy.config.js sets markdownTemplateEngine: "liquid", so every post
-  // body — written by a Micropub client, i.e. untrusted remote input — is
-  // rendered through Liquid before markdown conversion. content/static/
+  // Post bodies are untrusted remote input, written by a Micropub client.
+  // eleventy.config.js keeps them out of Liquid (markdownTemplateEngine: false);
+  // this proves it stays that way. content/static/
   // defer.js.liquid legitimately needs a Liquid `root` entry that reaches
   // into node_modules (to {% include %} is-land.js); a `root` entry of "."
   // (the project root) satisfies that but also lets a post body {% include
@@ -1018,7 +979,7 @@ check("a page whose slug is a route the theme already serves fails the build lou
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env } });
     } catch (error) {
       failed = true;
       stderr = String(error.stderr);
@@ -1077,7 +1038,7 @@ eleventyImport:
         execFileSync(
           process.execPath,
           ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet", ...extraArgs],
-          { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+          { stdio: "pipe", env: { ...process.env } },
         );
 
       run([]); // full build — establishes the baseline output
@@ -1273,9 +1234,8 @@ check("JS_ENABLED is defined and its guarded blocks emit", () => {
 check("the deferred bundle inlines the is-land loader", () => {
   assert.ok(existsSync("_site/static/defer.js"), "_site/static/defer.js missing");
   const js = readFileSync("_site/static/defer.js", "utf8");
-  // Deviation from the task-13 brief's literal regex
-  // (/customElements\.define\(\s*["']is-land["']/): verified empirically that
-  // the installed @11ty/is-land@5.0.1 never contains that substring — its
+  // Not a scan for /customElements\.define\(\s*["']is-land["']/: the
+  // installed @11ty/is-land@5.0.1 never contains that substring — its
   // static define() takes `registry = win.customElements` as a *default
   // parameter* and calls `registry.define(tagName, this)`, with `tagName`
   // assigned separately as the literal "is-land". A regex requiring the
@@ -1459,7 +1419,7 @@ check("titleless new types get a synthetic feed title with their own label", () 
 });
 
 check("the archive is an h-feed listing every post", () => {
-  // Task 12a: found during Task 12 — the theme built 8 pages and the
+  // The theme once built 8 pages and the
   // homepage linked to none of them. This asserts every post type is
   // represented, so a listing that silently drops the titleless types
   // (note/bookmark/like/reply — the majority of Indiekit's post types)
@@ -1490,10 +1450,10 @@ check("archive h-feed lists posts newest first", () => {
   // descending, not just "some order exists".
   const html = readFileSync("_site/archive/index.html", "utf8");
   const feedSection = html.split(/class="[^"]*\bh-feed\b[^"]*"/)[1] ?? "";
-  // Task S4: the photo type's feed row (types/photo.liquid) wraps its
+  // The photo type's feed row (types/photo.liquid) wraps its
   // thumbnail in a second, plain (unmarked) link back to the same
   // permalink — deliberately not u-url, so a real mf2 parser has only one
-  // u-url per entry to resolve (see task-s4-report.md). A bare `href="..."`
+  // u-url per entry to resolve. A bare `href="..."`
   // scan would double-count that entry; anchor on the class every entry's
   // *one* real permalink link always carries instead.
   const hrefs = [...feedSection.matchAll(new RegExp(`<a\\s+class="[^"]*\\bu-url\\b[^"]*"\\s+href="(\\/(?:${Object.keys(contentDirectoryData.TYPES).join("|")})\\/[^"]+\\/)"`, "g"))]
@@ -1531,7 +1491,7 @@ check("archive h-feed lists posts newest first", () => {
 
 check("archive h-feed entry dates match the same instant as the post's own page", () => {
   // The listing reuses the isoInstant/humanDate filters (_11ty/dateResolver.js)
-  // via the Task 6 type partials. Those filters re-read the *current* page's
+  // via the type partials. Those filters re-read the *current* page's
   // own front matter (`this.page.inputPath`) to detect an explicit UTC
   // offset — a naive reuse from within a `{% for post in collections.post %}`
   // loop on the homepage leaves `this.page` bound to content/index.liquid
@@ -1597,8 +1557,8 @@ check("archive h-feed entry dates match the same instant as the post's own page"
 // non-greedy regex to stop at the right boundary.
 //
 // tagName defaults to "article" (every permalink page's own layout,
-// entry.liquid, wraps its h-entry that way). Task S4 (audit §2.2, corrected)
-// moved the homepage listing's h-entry onto the <li> itself, not a nested
+// entry.liquid, wraps its h-entry that way). The homepage
+// listing has its h-entry on the <li> itself, not a nested
 // <article> — the source's own `.posts`/`.posts-link` selectors are
 // descendant combinators off `li` and a nested <article> would break every
 // one of them (see post-list-entry.liquid's own comment) — so the homepage
@@ -1704,7 +1664,7 @@ check("every h-entry in the archive listing carries its own u-url", () => {
 });
 
 check("every post permalink carries tmpl-page and has exactly one <h1>; the homepage has exactly one", () => {
-  // Task S3 (audit §2.3–§2.5): entry.liquid set no `tmpl`, so .content-grid,
+  // entry.liquid once set no `tmpl`, so .content-grid,
   // the reading measure, .primary-title's width clamp and the desktop type
   // ramp never applied to a single real post — and <h1 class="p-name"> lived
   // inside types/article.liquid, shared with the feed listing, so five of
@@ -1743,7 +1703,7 @@ check("every post permalink carries tmpl-page and has exactly one <h1>; the home
 });
 
 check("every post's content wrapper carries both content-grid and e-content", () => {
-  // Task S3 (audit §2.5): the six type partials wrapped their body in
+  // The type partials once wrapped their body in
   // <div class="e-content"> alone — content-grid never appeared in built
   // output, so .tmpl-page .content-grid's reading-measure grid never
   // applied to a real post. "like" has no e-content div at all (its body is
@@ -1837,7 +1797,7 @@ check("p-name marks titled post types only — titleless types must not carry on
 });
 
 check("the homepage listing emits .posts/.posts-link/.date and each has a matching rule in compiled CSS", () => {
-  // Task S4 (audit §2.2): the reinvented listing (<ol class="h-feed"><li>
+  // An earlier listing (<ol class="h-feed"><li>
   // <article class="h-entry">) matched none of the source's .posts
   // selectors — the CSS existed (once ported) but nothing in the markup
   // wore its classes. Assert both sides: the class in markup AND a rule for
@@ -1858,11 +1818,11 @@ check("the homepage listing emits .posts/.posts-link/.date and each has a matchi
 });
 
 check("the archive listing never embeds a full post body — no content-grid/e-content inside any <li>", () => {
-  // Task S4, corrected per task-s4-report.md: the first pass at this
+  // The first pass at this
   // listing rendered the same content-grid e-content div the permalink page
   // uses into every feed row, making the homepage a wall of repeated post
   // text instead of a compact listing — content-grid is a *permalink*
-  // layout class (Task S3), it doesn't belong inside a list item at all.
+  // layout class, it doesn't belong inside a list item at all.
   // Pin this so it can't come back, for both listing shapes (titled: no
   // body at all; titleless: a compact .description excerpt, never the full
   // e-content wrapper).
@@ -1880,9 +1840,9 @@ check("the archive listing never embeds a full post body — no content-grid/e-c
 });
 
 check("a Micropub draft is dropped from pages, the feed and the h-feed in a production build", () => {
-  // Task 17. content/notes/fixture-draft-note.md carries `draft: true` (the
+  // content/notes/fixture-draft-note.md carries `draft: true` (the
   // field @indiekit/preset-eleventy actually writes for a Micropub
-  // `post-status: draft` post — see eleventy.config.js's Task 17 comment)
+  // `post-status: draft` post — see the drafts comment in eleventy.config.js)
   // and a unique marker string. Checking absence alone would trivially pass
   // if the fixture were ever deleted — the matching "present under serve"
   // check below is what makes that impossible: deleting the fixture fails
@@ -1904,7 +1864,7 @@ check("a Micropub draft is dropped from pages, the feed and the h-feed in a prod
 
 await checkAsync("the same Micropub draft is present under serve mode", async () => {
   // The mirror of the check above, driving a real serve-mode build the same
-  // way the Task 13/14 "under serve mode, critical CSS is linked" check
+  // way the "under serve mode, critical CSS is linked" check
   // does (in-process `new Eleventy(..., { runMode: "serve" })` — a later
   // `new Eleventy(...)` call, in this process or a spawned child, resets
   // process.env.ELEVENTY_RUN_MODE regardless of what this leaves behind,
@@ -1960,13 +1920,13 @@ check("each post type builds a directory index", () => {
 });
 
 check("every page has a skip link targeting main content", () => {
-  // Task 18 (§7.4): the skip link is the accessibility floor, not an
+  // The skip link is the accessibility floor, not an
   // enhancement — a leak guard that reads only index.html would have missed
   // that entry.liquid (six post types) never carried it at all, exactly the
   // failure mode this project has already recorded once. Glob every built
   // page, not the homepage alone.
   //
-  // Task 20: _site/opengraph/** is exempt — those pages render through
+  // _site/opengraph/** is exempt — those pages render through
   // _includes/layouts/opengraph.liquid, not default.liquid, and are never
   // navigated by a keyboard user (they exist only to be photographed by a
   // screenshot service, noindex/nofollow — see that layout's own comment
@@ -1985,7 +1945,7 @@ check("the skip link is the first element in the body", () => {
   // very first Tab press, which requires it to precede everything else in
   // body content (default.liquid:11).
   //
-  // Task 20: same _site/opengraph/** exemption as the check above.
+  // Same _site/opengraph/** exemption as the check above.
   const files = globSync("_site/**/*.html").filter((f) => !f.startsWith("_site/opengraph/"));
   for (const file of files) {
     const html = readFileSync(file, "utf8");
@@ -2000,7 +1960,7 @@ check("the skip link is the first element in the body", () => {
 });
 
 check("every target=\"_blank\" link carries rel=\"noopener noreferrer\"", () => {
-  // Mechanically checkable per §7.4 — a target="_blank" without noopener
+  // A target="_blank" without noopener
   // lets the opened page's window.opener reach back into this one.
   const files = globSync("_site/**/*.html");
   assert.ok(files.length > 0, "no .html produced in _site — this check scanned nothing");
@@ -2159,8 +2119,8 @@ check("feed contains every post-tagged fixture, not just any entry", () => {
   // A bare `includes("<entry")` above would also pass if only one post type
   // made it into the feed, or if the collection name were wrong and picked up
   // some unrelated single page. Confirm all 6 post-type fixtures are present,
-  // proving the `post` collection tag from Task 6's cascades actually feeds
-  // this plugin's `collection.name: "post"` option. 8, not 6: Task 11 added a
+  // proving the `post` collection tag from the data cascade actually feeds
+  // this plugin's `collection.name: "post"` option. 8, not 6: there is a
   // second bookmark fixture (fixture-untitled-bookmark.md) to exercise the
   // titleless-bookmark fallback.
   const xml = readFileSync("_site/feed.xml", "utf8");
@@ -2248,7 +2208,7 @@ check("titleless bookmark falls back to its bookmarked URL, not the synthetic da
 });
 
 check("feed and page timestamps round-trip to the exact source instant, not just a similar-looking string", () => {
-  // Task 11's addDateParsing regression shifted the feed's <updated> by the
+  // An addDateParsing regression once shifted the feed's <updated> by the
   // configured timezone's offset while still producing a plausible-looking
   // ISO string — a string-shape assertion would pass on both the correct
   // and the shifted output. Compare actual instants (epoch ms via
@@ -2445,7 +2405,7 @@ check("human-readable date text is anchored to site.json's timezone, not the bui
 });
 
 check("a zone-less date resolves to the same instant on the page and in the feed, not a naive UTC-midnight reading", () => {
-  // Task 11's addDateParsing fix (Date branch, keepLocalTime) was never
+  // addDateParsing's zone-less rule (Date branch, keepLocalTime) was never
   // exercised by isoInstant/humanDate — those filters had their own Date
   // branch that unconditionally treated any Date as an already-correct UTC
   // instant, with no explicit-offset detection at all. Every existing
@@ -2518,7 +2478,7 @@ check("offset detection recognises YAML-legal forms beyond strict T...Z", () => 
   // space instead of T, a space before the offset, and a two-digit offset
   // with no minutes part. Missing the offset makes resolveDate() treat an
   // already-unambiguous instant as zone-less and re-anchor it via
-  // keepLocalTime — the exact regression this task's earlier commits fixed
+  // keepLocalTime — the same regression once fixed
   // for strict T...Z forms, reappearing for these three.
   //
   // Expected instants below are computed by hand, not derived from any
@@ -2578,7 +2538,7 @@ check("offset detection recognises YAML-legal forms beyond strict T...Z", () => 
 check("synthetic post-type title label is anchored to site.json's timezone, not the build process's TZ", () => {
   // _data/eleventyComputed.js's title() fallback used to build the
   // "<Type> · <date>" label with `new Date(data.date).toLocaleDateString(
-  // "en-GB", …)` — process-local, the same host-dependence Task 11 fixed for
+  // "en-GB", …)` — process-local, the same host-dependence once fixed for
   // the visible dt-published text (humanDate). Build the same content twice
   // under two TZs chosen so a naive process-local render *would* disagree
   // (23:30 UTC on 2026-08-30 is already 2026-08-31 in Brussels — the site's
@@ -2641,7 +2601,7 @@ check("synthetic post-type title label is anchored to site.json's timezone, not 
 check("a bookmark with neither title nor bookmarkOf falls back to the synthetic label, not an empty title", () => {
   // eleventyComputed.js's bookmark branch returned data.bookmarkOf
   // unconditionally, restoring `undefined` — and so an empty
-  // <title></title> in the Atom feed, the exact bug this task's title
+  // <title></title> in the Atom feed, the exact bug the title
   // fallback exists to prevent — for a bookmark fixture that sets neither
   // `title` nor `bookmarkOf`. No existing fixture exercises that
   // combination.
@@ -2853,7 +2813,7 @@ if (process.env.WEBMENTIONS_FIXTURE) {
   );
 }
 
-// Task 16 (§2.3 of the best-practices doc / port source imagePlugin.js:19,150-175).
+// Image caching (port source imagePlugin.js:19,150-175).
 // Placed last: both checks below wipe and rebuild the real _site (and, for the
 // durability check, the real .cache/) to exercise the actual contract rather
 // than a throwaway stand-in. Every earlier check that reads _site/ has already
@@ -2982,12 +2942,6 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({ hits, misses, elapsed
     const runBuild = () => {
       const stdout = execFileSync(process.execPath, [probeScript, "_site"], {
         stdio: "pipe",
-        // This check wipes .cache/ to force a cold image build — which also
-        // clears .cache/eleventy-fetch/, the npm-downloads cache. Without this
-        // override the probe re-fetches api.npmjs.org for real, breaking the
-        // suite's no-network contract on a bare `npm test`. Same convention as
-        // the run-mode probe above.
-        env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" },
       }).toString("utf8");
       const match = /PROBE_RESULT:(\{.*\})/.exec(stdout);
       assert.ok(match, `image-cache probe produced no PROBE_RESULT — got: ${stdout.slice(0, 500)}`);
@@ -3047,7 +3001,7 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({ hits, misses, elapsed
   },
 );
 
-// Task 18 (§7.4): default.liquid's `modules:` list referenced two files that
+// default.liquid's `modules:` list once referenced two files that
 // don't exist in this repo (/static/heading-anchors.js,
 // /static/js/time-difference.js) — a 404 on every page routed through
 // default.liquid, invisible to every check above because nothing here
@@ -3065,8 +3019,8 @@ check("heading-anchors wraps the real e-content body in every post type that has
   // heading would still pass every check above. Source (page.liquid:9-11,
   // post.liquid:55-57) wraps its content div's body in
   // <heading-anchors selector="h2,h3"> — h2,h3 because h1 is reserved for
-  // the page/post title (layouts/entry.liquid's own <h1 class="p-name">,
-  // Task S3), so body content headings start at h2. "like" has no e-content
+  // the page/post title (layouts/entry.liquid's own <h1 class="p-name">),
+  // so body content headings start at h2. "like" has no e-content
   // div (its body is
   // just a URL, see types/like.liquid) — deliberately excluded, not missed.
   const types = ["article", "note", "bookmark", "reply", "photo"];
@@ -3206,8 +3160,8 @@ check("every same-origin script src, stylesheet href and image src emitted by an
 await checkAsync(
   "pagefind indexes only content pages — the homepage and the search page itself are excluded",
   async () => {
-    // Task 19 (§9.1). package.json's search-index script now scopes
-    // Pagefind's --glob to the six post-type output directories, mirroring
+    // The index build in eleventy.config.js scopes Pagefind's
+    // glob to the post-type output directories, mirroring
     // the port source's own {web,resume} scoping (search.html's sibling
     // eleventy.config.js) — the homepage (an h-feed listing every post) and
     // the search page itself must never enter the index. A check that only
@@ -3247,7 +3201,7 @@ await checkAsync(
       execFileSync(
         "node_modules/.bin/pagefind",
         ["--site", "_site", "--glob", glob, "--output-path", outputPath],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
 
       const fragments = globSync(`${outputPath}/fragment/*.pf_fragment`);
@@ -3282,12 +3236,10 @@ await checkAsync(
         );
       }
 
-      // Task 20, named explicitly (not just implied by the deepEqual
+      // Named explicitly (not just implied by the deepEqual
       // above): content/opengraph-images.liquid builds a real page per post
       // under _site/opengraph/**, outside every one of the six directories
-      // the glob allow-lists — plan Task 20 step 5's own note that this is
-      // already covered by the existing scoping, not something needing new
-      // machinery. Fails loudly, and independently of the deepEqual, if a
+      // the glob allow-lists. Fails loudly, and independently of the deepEqual, if a
       // future glob change ever widens to include it.
       assert.ok(
         indexedUrls.every((u) => !u.startsWith("/opengraph/")),
@@ -3300,12 +3252,12 @@ await checkAsync(
 );
 
 check("the search page ships a real, unguarded <form> as its no-JS fallback", () => {
-  // Task 19 (§9.2). @zachleat/pagefind-search's connectedCallback() only
+  // @zachleat/pagefind-search's connectedCallback() only
   // discards its light-DOM children once pagefind-search.js actually loads
   // and the element upgrades — verified by reading
   // node_modules/@zachleat/pagefind-search/pagefind-search.js directly, not
   // assumed from the README. So the <form> inside <pagefind-search> in
-  // content/search.md IS the no-JS fallback, and it only works as one if it
+  // content/search.liquid IS the no-JS fallback, and it only works as one if it
   // is real markup present unconditionally — not inside the
   // `{% if JS_ENABLED %}` guard that wraps the pagefind-search.js <script>
   // tag and the ?q= deep-link <script> right next to it.
@@ -3357,7 +3309,7 @@ check("the search page ships a real, unguarded <form> as its no-JS fallback", ()
       execFileSync(
         process.execPath,
         ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
     } finally {
       writeFileSync(configPath, original);
@@ -3383,7 +3335,7 @@ check("the search page ships a real, unguarded <form> as its no-JS fallback", ()
   }
 });
 
-// --- Task 20: Open Graph card pages -----------------------------------
+// --- Open Graph card pages --------------------------------------------
 
 check("OG card pages build one per built post, at the permalink adapted to content/'s own permalink scheme", () => {
   // content/opengraph-images.liquid paginates collections.post with
@@ -3412,7 +3364,7 @@ check("OG card pages build one per built post, at the permalink adapted to conte
 await checkAsync(
   "OG card page set is gated to build mode only — one per non-draft post under build, zero under serve",
   async () => {
-    // Plan Task 20 step 2: report the flag and the count in both modes.
+    // Report the flag and the count in both modes.
     // Flag: process.env.ELEVENTY_RUN_MODE === "build" (eleventy.config.js's
     // OG_CARD_TEMPLATE ignore, imagePlugin.js's IMAGE_CACHE_DURATION, and
     // the drafts preprocessor all already key on the same value — this
@@ -3463,7 +3415,7 @@ await checkAsync(
 );
 
 check("each post type's OG card carries its own type-appropriate content, not an empty heading", () => {
-  // Plan Task 20 step 3's exact per-type table. Reads each real built card
+  // Reads each real built card
   // rather than grepping the whole _site tree for a string, so a match in
   // the wrong file (or the wrong post's card) can't produce a false pass.
   // Earlier checks in this file wipe and rebuild _site (the image-cache
@@ -3472,7 +3424,7 @@ check("each post type's OG card carries its own type-appropriate content, not an
   // dedicated copy instead of reading whatever happens to be on disk.
   execFileSync(process.execPath, ["node_modules/.bin/eleventy", "--quiet"], {
     stdio: "pipe",
-    env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" },
+    env: { ...process.env },
   });
   const card = (permalink) => readFileSync(`_site/opengraph${permalink}index.html`, "utf8");
 
@@ -3553,7 +3505,7 @@ check("each post type's OG card carries its own type-appropriate content, not an
 });
 
 check("og:image on every built post/homepage page is the right mechanism and never empty", () => {
-  // Plan Task 20 step 6. Default config (site.json's opengraph.
+  // Default config (site.json's opengraph.
   // screenshotUrlTemplate is empty) — cardsEnabled() is false, so every
   // non-photo page falls back to the static default image; the photo post
   // uses its own photo. Neither is ever "" (contrast the port source,
@@ -3623,7 +3575,7 @@ await checkAsync(
       execFileSync(
         process.execPath,
         ["node_modules/.bin/eleventy", `--output=${localOutDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
       const localHtml = readFileSync(`${localOutDir}/articles/fixture-article/index.html`, "utf8");
       const localOgImage = localHtml.match(/<meta property="og:image" content="([^"]*)">/)[1];
@@ -3651,7 +3603,7 @@ await checkAsync(
       execFileSync(
         process.execPath,
         ["node_modules/.bin/eleventy", `--output=${publicOutDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
       const publicArticleHtml = readFileSync(`${publicOutDir}/articles/fixture-article/index.html`, "utf8");
       const publicOgImage = publicArticleHtml.match(/<meta property="og:image" content="([^"]*)">/)[1];
@@ -3681,7 +3633,7 @@ await checkAsync(
 );
 
 check("OG card pages appear in neither the Atom feed nor the homepage's h-feed", () => {
-  // Plan Task 20 step 5. content/opengraph-images.liquid sets
+  // content/opengraph-images.liquid sets
   // eleventyExcludeFromCollections: true and carries no `tags: post` — both
   // the feed (feedPlugin's collection: "post") and the homepage
   // (collections.post | reverse) read only that same tagged collection, so
@@ -3694,13 +3646,13 @@ check("OG card pages appear in neither the Atom feed nor the homepage's h-feed",
   assert.ok(!home.includes("/opengraph/"), "an OG card URL leaked into the homepage's h-feed");
 });
 
-// --- Task 20 review fix: attribute-injection and description-chain checks --
+// --- Attribute-injection and description-chain checks ------------------
 
 await checkAsync(
   "every meta content attribute — and the OG card's own render — survives an untrusted title/photo URL containing quotes, ampersands and angle brackets",
   async () => {
     // Review finding (blocker): og:image:alt, twitter:title, twitter:
-    // description, twitter:image:alt (added by this task), and the
+    // description, twitter:image:alt, and the
     // pre-existing og:title/og:description, all interpolated `title`/
     // `description` into a `content="..."` attribute with no escaping —
     // Micropub post titles are remote input. Reproduces the review's exact
@@ -3747,7 +3699,7 @@ await checkAsync(
       execFileSync(
         process.execPath,
         ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } },
+        { stdio: "pipe", env: { ...process.env } },
       );
 
       // 1. Every meta tag that interpolates title/description must parse as
@@ -3842,7 +3794,7 @@ check("og:description is the page's own text, never the old \"A post by \" place
   // Review finding (medium): og:description (and twitter:description, and
   // meta name=description) rendered the literal string "A post by " on
   // every page, because site.author.name is empty by design (this theme is
-  // neutral). Spec §F.7's chain: explicit `description`, else the page's
+  // neutral). The chain: explicit `description`, else the page's
   // own body text, else site.description — asserted against the real
   // baseline build (no fixture mutation needed: none of the fixtures set an
   // explicit `description`, so every page here already exercises the
@@ -4606,7 +4558,7 @@ check("after-hook artifacts are written to the build's real output directory", (
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath,
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env } });
 
     assert.ok(existsSync(`${outDir}/sitemap.xml`), "the sitemap was not written into the overridden output directory");
     assert.ok(existsSync(`${outDir}/pagefind`), "the Pagefind index was not written into the overridden output directory");
@@ -4754,7 +4706,7 @@ check("Bridgy content classes are opt-in and generated from the configured targe
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath,
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env } });
 
     const html = readFileSync(`${outDir}/articles/fixture-article/index.html`, "utf8");
     const cls = /<p class="(p-summary[^"]*)"/.exec(html);
@@ -4860,7 +4812,8 @@ check("JSON-LD uses a type that fits each post, and invents no headlines", () =>
         !/Why the markup matters What Indiekit sends/.test(ld.articleBody),
         `${slug}: the table of contents leaked into articleBody — navigation is not body text`,
       );
-      assert.ok(!/<[a-z]/i.test(ld.articleBody), `${slug}: articleBody contains HTML; schema.org expects Text`);
+      // A post may write about "<picture>"; what must not leak is its markup.
+      assert.ok(!/<\/|<(p|a|code|div|h[1-6]|ul|ol|li)\b/i.test(ld.articleBody), `${slug}: articleBody contains HTML; schema.org expects Text`);
     }
   }
 });
@@ -4999,7 +4952,7 @@ check("a primary that fails contrast on its own is clamped to a step that passes
       rmSync(outDir, { recursive: true, force: true });
       execFileSync(process.execPath,
         ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: primary, NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: primary } });
 
       const t = readTokens(`${outDir}/_css/initial.css`);
       const bg = parseColor(t["--c-bg"]);
@@ -5030,7 +4983,7 @@ check("a legal primary/secondary pair that would put an unreadable link on the h
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath,
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#7b3fa0", INDIEKIT_COLOR_SECONDARY: "#1020cc", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#7b3fa0", INDIEKIT_COLOR_SECONDARY: "#1020cc" } });
 
     const t = readTokens(`${outDir}/_css/initial.css`);
     const ratio = wcagContrast(parseColor(t["--c-link"]), parseColor(t["--c-highlight"]));
@@ -5049,7 +5002,7 @@ check("INDIEKIT_COLOR_* overrides the committed defaults without editing site.js
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath,
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#0066cc", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#0066cc" } });
 
     const overridden = readTokens(`${outDir}/_css/initial.css`)["--accent-500"];
     assert.notEqual(overridden, baseline, "INDIEKIT_COLOR_PRIMARY did not change the accent ramp");
@@ -5263,7 +5216,7 @@ check("a bad theme value fails the build with the key in the message", () => {
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixture, NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixture } });
       assert.fail("the build succeeded with theme.scheme = dim");
     } catch (error) {
       stderr = String(error.stderr || error.message);
@@ -5284,7 +5237,7 @@ check("an invalid theme value from the environment names the env var, not site.j
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "0d7d7d", NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "0d7d7d" } });
       assert.fail("the build succeeded with an INDIEKIT_COLOR_PRIMARY missing its #");
     } catch (error) {
       stderr = String(error.stderr || error.message);
@@ -5304,7 +5257,7 @@ check("an invalid theme value from the environment names the env var, not site.j
 function buildWithFixture(fixturePath, outDir) {
   rmSync(outDir, { recursive: true, force: true });
   execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-    { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixturePath, NPM_DOWNLOADS_OFFLINE: "1" } });
+    { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixturePath } });
   return {
     outDir,
     tokens: readTokens(`${outDir}/_css/initial.css`),
@@ -5700,7 +5653,7 @@ check("THEME_SAMPLE_POSTS=0 builds without the fixture posts, and the default bu
   try {
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, THEME_SAMPLE_POSTS: "0", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, THEME_SAMPLE_POSTS: "0" } });
     assert.equal(globSync(`${outDir}/*/fixture-*/index.html`).length, 0, "fixture pages were still built");
     assert.ok(existsSync(`${outDir}/index.html`), "the homepage was not built");
     assert.ok(globSync("_site/*/fixture-*/index.html").length >= 5, "the default build lost its fixture pages");
@@ -5752,7 +5705,7 @@ check("a navigation entry that is not a page fails the build naming it; a non-li
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixture, NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: fixture } });
       assert.fail(`the build succeeded with navigation ${JSON.stringify(body.navigation)}`);
     } catch (error) {
       stderr = String(error.stderr ?? error.message);
@@ -5768,7 +5721,7 @@ check("a built page that is not in the menu is named once in the build output, s
   const outDir = "_site-nav-hint-check";
   try {
     const out = execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, NPM_DOWNLOADS_OFFLINE: "1" } }).toString();
+      { stdio: "pipe", env: { ...process.env } }).toString();
     const lines = out.split("\n").filter((l) => l.includes("/fixture-about/"));
     assert.equal(lines.length, 1, `expected exactly one line naming /fixture-about/, got ${lines.length}`);
     assert.match(lines[0], /navigation/, "the hint does not say which site.json key adds the page");
@@ -5787,14 +5740,14 @@ check("the Micropub endpoint links are emitted only when site.indiekit is set, a
     }
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, INDIEKIT_URL: "https://indiekit.example.test", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, INDIEKIT_URL: "https://indiekit.example.test" } });
     const html = readFileSync(`${outDir}/index.html`, "utf8");
     assert.ok(html.includes('<link rel="micropub" href="https://indiekit.example.test/micropub">'), "INDIEKIT_URL did not override");
     rmSync(outDir, { recursive: true, force: true });
     let stderr = "";
     try {
       execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, INDIEKIT_URL: "https://indiekit.example.test/", NPM_DOWNLOADS_OFFLINE: "1" } });
+        { stdio: "pipe", env: { ...process.env, INDIEKIT_URL: "https://indiekit.example.test/" } });
       assert.fail("a trailing slash was accepted");
     } catch (error) { stderr = String(error.stderr || error.message); }
     assert.ok(stderr.includes("INDIEKIT_URL indiekit:"), `bad value not rejected naming the env var:\n${stderr.slice(0, 300)}`);
@@ -5816,7 +5769,7 @@ check("a site with no images yet builds: the image cache copy tolerates a missin
     if (had) renameSync(cache, hidden);
     rmSync(outDir, { recursive: true, force: true });
     execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, THEME_SAMPLE_POSTS: "0", NPM_DOWNLOADS_OFFLINE: "1" } });
+      { stdio: "pipe", env: { ...process.env, THEME_SAMPLE_POSTS: "0" } });
     assert.ok(existsSync(`${outDir}/index.html`), "the build without images produced no homepage");
   } finally {
     rmSync(outDir, { recursive: true, force: true });

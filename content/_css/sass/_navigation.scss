@@ -1,6 +1,6 @@
 @use "config";
 
-// Task (visual fix): source static/sass/_theme.scss:10-14 — the nav <ul>
+// Source static/sass/_theme.scss:10-14 — the nav <ul>
 // (default.liquid: class="list-flush tags-rail-links") carried both classes
 // from the start, but neither had any compiled CSS backing it, so the list
 // rendered with default browser bullets. Ported verbatim, including the
@@ -11,7 +11,7 @@
 	padding-left: 0;
 }
 
-// Task (visual fix): source static/sass/_theme.scss:847-872 (desktop/
+// Source static/sass/_theme.scss:847-872 (desktop/
 // two-column only, matching source's own media query) — nav link transition
 // plus the hover/focus-within affordances for `.tags-rail-links` and
 // `.social`. `.rail .my-avatar` (source :846-856) skipped — personal avatar,

@@ -90,12 +90,12 @@
 	line-height: 1.65;
 }
 
-// Task S4 (audit §2.4 secondary note, plan step 5): source pairs every
+// Source pairs every
 // .tmpl-page rule in this file with a .tmpl-list counterpart (the homepage's
 // own tmpl, via layouts/pagealign.liquid, not ported — see index.liquid's
 // own header comment on why its layout deliberately isn't page.liquid/
 // pagealign.liquid-shaped). Four .tmpl-list selectors were dead here
-// (:97,140,146,152 per the audit) since nothing in this theme ever sets
+// (:97,140,146,152) since nothing in this theme ever sets
 // tmpl: list. Deleted rather than activated by switching index.liquid to
 // tmpl: list: three of the four are a no-op either way (identical computed
 // styles to their .tmpl-page pairing at every breakpoint this theme's

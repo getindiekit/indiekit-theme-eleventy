@@ -52,6 +52,26 @@
   </div>
   {% endif %}
 
+  {%- assign rsvps = webmentions | webmentionsForUrl: absoluteUrl, 'rsvp' -%}
+  {%- assign rsvpAnswers = "yes,maybe,interested,no" | split: "," -%}
+  {%- for answer in rsvpAnswers -%}
+  {%- assign answered = rsvps | where: "rsvp", answer -%}
+  {%- if answered.size > 0 %}
+  <div class="webmentions__facepile">
+    <h3>{{ answered.size }} {{ answer | rsvpLabel }}</h3>
+    {%- for webmention in answered -%}
+      {%- if webmention.url != "" -%}
+      <a class="h-card u-url" href="{{ webmention.url | escape }}" target="_blank" rel="noopener noreferrer">
+      {%- endif -%}
+      {% render "webmention-avatar.liquid", webmention: webmention, imageClass: "webmentions__face" %}
+      {%- if webmention.url != "" -%}
+      </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+  {%- endif -%}
+  {%- endfor %}
+
   {%- assign replies = webmentions | webmentionsForUrl: absoluteUrl, 'in-reply-to' -%}
   {% assign disqusCommentSize = 0 %}
   {% if disqus %}{% assign disqusCommentSize = disqus.commentCount %}{% endif %}

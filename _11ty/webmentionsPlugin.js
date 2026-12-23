@@ -46,7 +46,7 @@ export default function(eleventyConfig) {
 	});
 
 	eleventyConfig.addLiquidFilter('readableDateFromISO', (dateStr, formatStr = "dd LLL yyyy 'at' hh:mma") => {
-		return DateTime.fromISO(dateStr).toFormat(formatStr);
+		return DateTime.fromISO(dateStr, { locale: siteData.locale }).toFormat(formatStr);
 	});
 
 	// Source registers this in its main eleventy.config.js, not here — ported
@@ -66,7 +66,8 @@ export default function(eleventyConfig) {
 			return str;
 		}
 		const suffix = showBadge ? `… <span class="tag-inline">Truncated</span>` : "…";
-		return str.substr(0, len) + suffix;
+		// The input is already HTML: a cut must not leave half an entity behind.
+		return str.slice(0, len).replace(/&[#\w]*$/, "") + suffix;
 	});
 
 	// Source hardcodes its own domain here; use this theme's own site.json url
@@ -82,11 +83,12 @@ export default function(eleventyConfig) {
 	eleventyConfig.addFilter('webmentionsForUrl', (webmentions, url, allowedTypes) => {
 		if( !allowedTypes ) {
 			// all types
-			allowedTypes = ['mention-of', 'in-reply-to', 'like-of', 'repost-of', 'bookmark-of'];
+			allowedTypes = ['mention-of', 'in-reply-to', 'like-of', 'repost-of', 'bookmark-of', 'rsvp'];
 		} else {
 			allowedTypes = allowedTypes.split(",");
 		}
 
+		url = getBaseUrl(url || "");
 		if(!url || !webmentions.mentions || !webmentions.mentions[url]) {
 			return [];
 		}

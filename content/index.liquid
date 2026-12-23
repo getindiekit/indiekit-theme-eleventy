@@ -19,7 +19,7 @@ eleventyImport:
    the section that carries over; the archive holds everything.
    {% endcomment -%}
 <div class="about-description">
-	<p>{{ site.description }}</p>
+	<p>{{ site.description | escape }}</p>
 </div>
 
 <h2>Newest</h2>

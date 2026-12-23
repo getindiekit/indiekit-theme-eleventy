@@ -26,7 +26,7 @@ transcript pages, and his `eleventy-*.html` prose partials.
 This theme is a port, not original work. The design, the Sass, the layout
 system, the webmention templates and most of the implementation are
 [Zach Leatherman](https://zachleat.com/)'s, MIT licensed — as is Eleventy
-itself, and 18 of the 24 dependencies this theme installs. It exists to serve
+itself, and 12 of the 18 dependencies this theme installs. It exists to serve
 [Indiekit](https://getindiekit.com/) by Paul Robert Lloyd.
 
 See [CREDITS.md](CREDITS.md) for full attribution and the upstream licence
@@ -77,6 +77,25 @@ language; unset, Indiekit follows the browser. Syndicators switch on when their 
 `MASTODON_USER` and `MASTODON_ACCESS_TOKEN`, the Internet Archive with
 `INTERNET_ARCHIVE_ACCESS_KEY` and `INTERNET_ARCHIVE_SECRET_KEY`.
 
+### Post bodies and tags
+
+A post's body is plain Markdown. Template code in it (`{{ … }}`, `{% … %}`) is
+shown as text, never run, so a post about Liquid or Jinja cannot break the
+build.
+
+Each category gets a page at `/tags/<slug>/`. A comma always separates
+tags, even inside a single category. Letters of any script are kept
+(`/tags/日本語/`); accents and symbols are not, so `Café` is at `/tags/cafe/` and
+`c++` shares `/tags/c/` with `C`. A tag with no letters or digits has no page.
+
+### Webmentions
+
+With `WEBMENTION_IO_TOKEN` set in the environment of the *build*, the theme
+fetches mentions from webmention.io and shows reposts, likes, bookmarks, RSVPs
+(grouped by answer) and replies on each post. Mentions are fetched at build
+time, so a new one appears at the next build. If webmention.io cannot be
+reached and nothing is cached, the site builds without them and logs a warning.
+
 ### Pages
 
 Indiekit's page post type (`@indiekit/post-type-page`, beta 30) is for
@@ -123,9 +142,14 @@ Every key:
 | `name` | Site name, used in the page `<title>`, feed title, and OG meta. |
 | `url` | The site's canonical, publicly reachable URL (no trailing slash). Used for feed links, canonical URLs, and to decide whether OG screenshot cards can run (see below). |
 | `indiekit` | URL of your Indiekit server, no trailing slash (e.g. `https://indiekit.example.com`, or your site's own URL when Indiekit is proxied under it). When set, the homepage advertises the Micropub, authorization and token endpoints so clients can find it. Also settable as `INDIEKIT_URL`. Empty by default. |
+| `locale` | The site's language as a tag (`en`, `fr`, `pt-BR`). Sets `<html lang>`, the feed language and the month names in dates. The theme's own words ("Home", "Newest", "Search") stay English. Defaults to `en`. |
 | `description` | Default site/page description, used as a fallback for OG/Twitter meta. |
 | `navigation` | The pages in the rail menu, in order, as a list of paths (`["/about/", "/now/"]`). Empty by default: a page is never in the menu unless listed here. See [Menu](#menu). |
 | `author.name`, `author.url` | Site owner identity. `author.url` also renders a `rel="me"` link for IndieAuth. |
+| `author.photo`, `.pronoun`, `.jobTitle`, `.locality`, `.country`, `.note`, `.org`, `.keyUrl` | Optional details for the profile card in the side menu. An empty one is left out. |
+| `author.email` | Shown on the profile card and published in the Atom feed. |
+| `author.me` | A list of your other profile URLs. Each becomes a `rel="me"` link. |
+| `author.fediverse` | Your fediverse handle, for the `fediverse:creator` meta tag. |
 | `timezone` | An IANA timezone name (e.g. `Europe/Brussels`). All dates render in this zone, regardless of what timezone the build machine is in, so a build is reproducible no matter where it runs. Falls back to UTC if unset. |
 | `theme.primary`, `theme.secondary`, `theme.surface` | Six-digit hex. Every colour on the site is derived from these three; contrast is enforced, so a pale primary is darkened until links pass 4.5:1. Also settable as `INDIEKIT_COLOR_PRIMARY` / `_SECONDARY` / `_SURFACE`. |
 | `theme.scheme` | `auto` (follows the visitor's OS), `light`, or `dark`. Dark is derived from the same three colours. |
@@ -137,6 +161,9 @@ Every key:
 | `theme.signature.spectrum`, `.leader`, `.anchors` | The ported site's signatures: the rainbow edge strip, the dotted leader on listing rows, the `#` heading anchors. All on by default. |
 | `speedlify.enabled` | Turns the `<speedlify2-score>` Lighthouse-score widget on or off, site-wide. |
 | `speedlify.url` | Base URL of the Speedlify instance to query, e.g. `https://www.speedlify.dev/`. |
+| `opengraph.defaultImage` | The bundled fallback `og:image`/`twitter:image`, used whenever a screenshot card isn't available. |
+| `opengraph.screenshotUrlTemplate` | A URL template (with a `{url}` placeholder) for an external screenshot service. When set **and** `site.url` is publicly reachable (not `localhost`, `127.*`, `0.0.0.0`, `::1`, or a private `10.*`/`192.168.*`/`172.16-31.*` address), `og:image` uses a generated screenshot card instead of the default image. A `localhost` URL can never be screenshotted by an external service, so this is skipped automatically rather than shipping a broken image link — check your build logs for a `[opengraph]` warning if it doesn't kick in. |
+| `bridgy.enabled`, `bridgy.targets` | For sites that syndicate with Bridgy Publish: marks a post's summary as the text to send to each listed target. Off by default; Indiekit's own syndicators don't need it. |
 
 A bad value fails the build with a message naming the key, e.g. `site.json theme.scheme: expected light, dark or auto, got "dim"`.
 
@@ -151,8 +178,6 @@ domain you run your own instance and point `speedlify.url` at it.
 Build-time escape hatches, matching the other network-backed data files:
 `SPEEDLIFY_OFFLINE=1` skips the fetch, and `SPEEDLIFY_FIXTURE=<path>` reads a
 local `urls.json` instead. A disabled site never fetches at all.
-| `opengraph.defaultImage` | The bundled fallback `og:image`/`twitter:image`, used whenever a screenshot card isn't available. |
-| `opengraph.screenshotUrlTemplate` | A URL template (with a `{url}` placeholder) for an external screenshot service. When set **and** `site.url` is publicly reachable (not `localhost`, `127.*`, `0.0.0.0`, `::1`, or a private `10.*`/`192.168.*`/`172.16-31.*` address), `og:image` uses a generated screenshot card instead of the default image. A `localhost` URL can never be screenshotted by an external service, so this is skipped automatically rather than shipping a broken image link — check your build logs for a `[opengraph]` warning if it doesn't kick in. |
 
 `_data/webmentionsBlockList.json` is a plain JSON array of source URLs to
 suppress from the incoming webmentions list — it starts empty (`[]`) and is
@@ -161,14 +186,14 @@ the site owner's to populate as spam/abuse shows up.
 ## Running standalone
 
 ```sh
-npm install
+npm ci               # the exact versions in package-lock.json
 npm run build      # one-off production build to _site/
 npm start           # eleventy --serve --incremental, dev server on :8090
                     # (incremental: a post's prev/next links can go stale when a
                     # neighbouring post changes, until the next full build)
 npm run demo        # build with sample webmentions (see below)
 npm run demo:serve  # same, with the dev server on :8090
-npm test            # runs test/build.mjs against a real build
+npm test            # checks the built site (see Testing)
 # (the search index is built automatically as part of every build)
 ```
 
@@ -296,7 +321,7 @@ The fixture is sample data for previewing, **not** test data: the suite reads
 
 `node_modules` must exist before building — the deferred JS bundle
 `{% include %}`s `@11ty/is-land` directly out of `node_modules`, so
-`npm install` is not optional even for a "just render the templates" build.
+installing is not optional even for a "just render the templates" build.
 
 ### Drafts
 
@@ -348,8 +373,8 @@ npm run build          # builds the site and its search index into _site/
 This matters more than it looks. `pagefind-search.js` replaces its own light-DOM
 children before loading Pagefind's UI — so if the index is missing, the
 component has already removed the no-JS form and cannot replace it, and the
-page renders empty. Indexing from the build means that cannot happen. Indexing
-is skipped under `--serve`, where the cost is not worth it.
+page renders empty. Indexing from the build means that cannot happen. Under
+`--serve` the index is built once, on the first build of the session.
 
 ## Open Graph cards
 
@@ -376,31 +401,25 @@ since nothing needs it there and it costs a full extra render per post.
 npm test
 ```
 
-Runs `test/build.mjs`, which does its own build(s) against `_site/` and
-asserts against the output. Two things affect which checks run and how many
-pass:
+Runs two files, one after the other:
 
-- **`WEBMENTIONS_FIXTURE=test/fixtures/webmentions.json`** — points the
-  webmentions data file at a local fixture instead of calling the
-  webmention.io API. Without it, tests that need webmention data are
-  skipped rather than making a real network call.
-- **`NPM_DOWNLOADS_OFFLINE=1`** — short-circuits the npm download-count
-  data file instead of calling the npmjs.org API.
+- `test/build.mjs` checks the site in `_site/`, and makes extra builds of its
+  own for some checks.
+- `test/edge-cases.mjs` builds it again with difficult input written for the
+  run and removed afterwards: markup and Liquid in titles and post bodies,
+  non-Latin tags, odd dates, RSVPs, a webmention.io outage.
+
+**`WEBMENTIONS_FIXTURE=test/fixtures/webmentions.json`** points the webmentions
+data file at a local fixture instead of the webmention.io API. Set it for the
+build as well as the tests, or the webmention checks fail. CI sets it for both.
+
+The first file reads an existing build, so build before testing:
 
 ```sh
-# With no env vars (network reachable): 74/74 checks passed, 3 skipped
+export WEBMENTIONS_FIXTURE=test/fixtures/webmentions.json
+rm -rf _site && npm run build
 npm test
-
-# Fully offline: 77/77 checks passed, 0 skipped
-NPM_DOWNLOADS_OFFLINE=1 WEBMENTIONS_FIXTURE=test/fixtures/webmentions.json npm test
 ```
-
-A plain local `npm test` (no env vars) needs `registry.npmjs.org` to be
-reachable — the npm-downloads assertion is deliberately discriminating
-about what a real API response looks like, so it fails outright rather than
-silently passing against nothing if the network is down or flaky. That's an
-accepted trade for local runs; CI always sets `NPM_DOWNLOADS_OFFLINE=1` so it
-never depends on the network at all (see below).
 
 Always `rm -rf _site` before treating a build as a clean baseline — Eleventy
 reuses `_site/` incrementally, so a stale directory can hide a regression.
