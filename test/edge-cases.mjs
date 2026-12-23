@@ -232,6 +232,22 @@ withBuild("locale", {
   });
 });
 
+for (const [photo, absolute] of [
+  ["https://ada.example/me.jpg", "https://ada.example/me.jpg"],
+  ["/img/ada.jpg", "https://site.example/img/ada.jpg"],
+]) {
+  withBuild("author photo", {
+    posts: { "notes/edge-author": post(DATE) },
+    site: { url: "https://site.example", author: { name: "Ada", photo } },
+  }, (it) => {
+    it(`the author photo ${photo} reaches posts and the JSON feed`, (read) => {
+      const card = /<span class="p-author h-card[^>]*>(.*?)<\/span>/s.exec(read("notes/edge-author/index.html"))[1];
+      assert.match(card, new RegExp(`<img class="u-photo" src="${photo}"`));
+      assert.equal(JSON.parse(read("feed.json")).authors[0].avatar, absolute);
+    });
+  });
+}
+
 check("an invalid locale fails the build and names the key", () => {
   writeFileSync(TMP_SITE, JSON.stringify({ locale: "not a locale" }));
   try {

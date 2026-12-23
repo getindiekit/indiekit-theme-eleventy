@@ -83,7 +83,7 @@ export default class {
     if (site.author && site.author.name) {
       const author = { name: site.author.name };
       if (site.author.url) author.url = site.author.url;
-      if (site.author.photo) author.avatar = `${base}${site.author.photo}`;
+      if (site.author.photo) author.avatar = new URL(site.author.photo, site.url).href;
       feed.authors = [author];
     }
 
