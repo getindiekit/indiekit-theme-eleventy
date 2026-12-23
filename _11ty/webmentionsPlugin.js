@@ -87,6 +87,7 @@ export default function(eleventyConfig) {
 			allowedTypes = allowedTypes.split(",");
 		}
 
+		url = getBaseUrl(url || "");
 		if(!url || !webmentions.mentions || !webmentions.mentions[url]) {
 			return [];
 		}

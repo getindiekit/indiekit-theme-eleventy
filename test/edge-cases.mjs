@@ -64,12 +64,36 @@ const withBuild = (label, { posts = {}, site = {}, mentions = [], env = {} }, ch
 const post = (frontMatter, body = "Body") => `---\n${frontMatter}\n---\n${body}\n`;
 const DATE = "date: 2026-09-01T10:00:00.000Z";
 
+const ORIGIN = "http://localhost:8080";
+const mention = (id, property, target, extra = {}) => ({
+  "wm-id": id, "wm-property": property, "wm-target": `${ORIGIN}${target}`,
+  url: `https://sender${id}.example/`, author: { name: `Sender ${id}`, photo: "" }, ...extra,
+});
+
 withBuild("liquid", {
   posts: { "notes/edge-liquid": post(DATE, "Hugo has {% shortcode %} and Vue has {{ message }}.") },
 }, (it) => {
   it("Liquid syntax in a post body is text, not code", (read) => {
     const html = read("notes/edge-liquid/index.html");
     assert.match(html, /<p>Hugo has \{% shortcode %\} and Vue has \{\{ message \}\}\.<\/p>/);
+  });
+});
+
+withBuild("webmentions", {
+  posts: { "notes/edge-mentioned": post(DATE) },
+  mentions: [
+    mention(1, "like-of", "/notes/edge-mentioned"),
+    mention(2, "like-of", "/notes/edge-mentioned/"),
+    mention(3, "in-reply-to", "/notes/edge-mentioned?utm=x#top", {
+      published: "2026-09-02T10:00:00Z",
+      content: { text: "A reply" },
+    }),
+  ],
+}, (it) => {
+  it("a webmention counts with or without the trailing slash", (read) => {
+    assert.match(read("notes/edge-mentioned/index.html"), />2 Likes</);
+    assert.match(read("notes/edge-mentioned/index.html"), />1 Comment</);
+    assert.match(read("notes/index.html"), /title="2 likes"/);
   });
 });
 
