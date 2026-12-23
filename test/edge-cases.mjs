@@ -88,12 +88,20 @@ withBuild("webmentions", {
       published: "2026-09-02T10:00:00Z",
       content: { text: "A reply" },
     }),
+    mention(4, "rsvp", "/events/fixture-event", { rsvp: "yes" }),
+    mention(5, "rsvp", "/events/fixture-event/", { rsvp: "yes" }),
+    mention(6, "rsvp", "/events/fixture-event/", { rsvp: "no" }),
   ],
 }, (it) => {
   it("a webmention counts with or without the trailing slash", (read) => {
     assert.match(read("notes/edge-mentioned/index.html"), />2 Likes</);
     assert.match(read("notes/edge-mentioned/index.html"), />1 Comment</);
     assert.match(read("notes/index.html"), /title="2 likes"/);
+  });
+  it("RSVP webmentions show on the event, grouped by answer", (read) => {
+    const html = read("events/fixture-event/index.html");
+    assert.match(html, />2 Going</);
+    assert.match(html, />1 Not going</);
   });
 });
 

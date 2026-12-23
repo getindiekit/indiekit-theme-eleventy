@@ -83,7 +83,7 @@ export default function(eleventyConfig) {
 	eleventyConfig.addFilter('webmentionsForUrl', (webmentions, url, allowedTypes) => {
 		if( !allowedTypes ) {
 			// all types
-			allowedTypes = ['mention-of', 'in-reply-to', 'like-of', 'repost-of', 'bookmark-of'];
+			allowedTypes = ['mention-of', 'in-reply-to', 'like-of', 'repost-of', 'bookmark-of', 'rsvp'];
 		} else {
 			allowedTypes = allowedTypes.split(",");
 		}
