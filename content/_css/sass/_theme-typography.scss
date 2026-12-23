@@ -255,7 +255,7 @@ table + .caption {
 
 // Task S2 (audit §4.4, §4.7, plan step 5, first half): source
 // _theme.scss:660-670, the `--page-padding` / `--uln-*` custom-property
-// :root block. Consumed only by the `pre`/`line-numbers` rules ported into
+// :root block. Consumed only by the `pre` rules ported into
 // sass/theme-code.scss (deferred, see that file's header comment) — but
 // per this task's own bundle guidance, :root custom-property declarations
 // land in critical regardless of which bundle their only consumer sits in,

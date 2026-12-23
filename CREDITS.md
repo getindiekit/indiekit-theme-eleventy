@@ -17,7 +17,7 @@ usually citing the source file and line it is departing from.
 That codebase is MIT licensed, and its notice is reproduced in full at the
 bottom of this file, as the licence requires.
 
-Zach also wrote **Eleventy**, which this theme is built on, and **18 of the 24
+Zach also wrote **Eleventy**, which this theme is built on, and **12 of the 18
 npm dependencies** it installs (see the table below). Attribution here is not a
 formality: without that body of work this theme would not exist in any form.
 
@@ -46,8 +46,8 @@ Every dependency is MIT licensed.
 
 | Package | Author |
 |---|---|
-| `@11ty/eleventy`, `-fetch`, `-img`, `-plugin-rss`, `-plugin-syntaxhighlight`, `-plugin-webc`, `font-awesome`, `image-color`, `is-land` | Zach Leatherman |
-| `@zachleat/browser-window`, `carouscroll`, `details-utils`, `filter-container`, `flex-luthor`, `heading-anchors`, `line-numbers`, `pagefind-search`, `table-saw` | Zach Leatherman |
+| `@11ty/eleventy`, `-fetch`, `-img`, `-plugin-rss`, `-plugin-syntaxhighlight`, `-plugin-webc`, `font-awesome`, `is-land` | Zach Leatherman |
+| `@zachleat/browser-window`, `carouscroll`, `heading-anchors`, `pagefind-search` | Zach Leatherman |
 | `pagefind` | Pagefind (CloudCannon) |
 | `sass` | Natalie Weizenbaum |
 | `luxon` | Isaac Cambron |

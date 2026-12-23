@@ -246,6 +246,19 @@ check("an invalid locale fails the build and names the key", () => {
   }
 });
 
+check("every dependency is used", () => {
+  const { dependencies, devDependencies } = JSON.parse(readFileSync("package.json", "utf8"));
+  const sources = execFileSync("git", ["ls-files", "-co", "--exclude-standard",
+    "_11ty", "_data", "_includes", "content", "eleventy.config.js", "package.json"]).toString().trim().split("\n")
+    .filter((path) => existsSync(path) && /\.(js|liquid|json)$/.test(path))
+    .map((path) => readFileSync(path, "utf8")
+      .replace(/\{%-? comment[\s\S]*?endcomment -?%\}/g, "")
+      .replace(/^\s*(\/\/|"@?[\w/.-]+": "\d).*$/gm, ""))
+    .join("\n");
+  const unused = Object.keys({ ...dependencies, ...devDependencies }).filter((name) => !sources.includes(name));
+  assert.deepEqual(unused, []);
+});
+
 check("a webmention.io outage neither fails the build nor prints the token", () => {
   // fetch() is stubbed before the module loads, so nothing leaves the machine.
   const script = `

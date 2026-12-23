@@ -69,12 +69,10 @@ pre {
 
 	@include mixins.extraunhyphenate;
 }
-pre:has(+ pre),
-line-numbers:has(+ details) pre.uln-target {
+pre:has(+ pre) {
 	margin-block-end: var(--page-padding);
 }
-pre,
-line-numbers pre.uln-target {
+pre {
 	margin-inline: calc(-1 * var(--page-padding));
 	min-width: calc(100% + 2 * var(--page-padding));
 }

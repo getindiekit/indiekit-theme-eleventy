@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import Image, { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
-import { getImageColors } from "@11ty/image-color";
 import { loadSiteConfig } from "./siteConfig.js";
 import { htmlToText } from "./htmlToText.js";
 
@@ -152,26 +151,6 @@ async function opengraphImageHtmlWithClass(targetUrl, alt = "", cls = "") {
 		class: cls || "",
 		"eleventy:ignore": "",
 	});
-}
-
-export async function getFilteredImageColors(target) {
-	if(process.env.ELEVENTY_RUN_MODE !== "build") {
-		return [];
-	}
-
-	try {
-		let colors = await getImageColors(target);
-		return colors.filter(c => {
-			// colors with good contrast with light text or extra good with dark text (white is boring)
-			return (c.contrast.light >= 4.5 || c.contrast.dark > 7) && c.colorjs.oklch.l < .95;
-		}).sort((a, b) => {
-			// lightest + chroma colors first
-			return (b.colorjs.oklch.l + b.colorjs.oklch.c) - (a.colorjs.oklch.l + a.colorjs.oklch.c);
-		});
-	} catch(e) {
-		console.warn(`Error fetching colors for ${target}`, e.message);
-		return [];
-	}
 }
 
 export default function(eleventyConfig) {
