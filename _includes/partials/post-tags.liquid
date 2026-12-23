@@ -18,5 +18,5 @@ categories are arbitrary, so this builds a real page per tag instead
 {%- comment %} The leading space inside the loop is load-bearing: without it
    adjacent tag boxes abut at 0px and only their own 6px padding separates
    the words, so two tags read as one. {% endcomment -%}
-{%- for tag in category %} <a class="tag p-category" href="/tags/{{ tag | slug }}/">{{ tag | escape }}</a>{% endfor -%}
+{%- for tag in category %}{% assign tagSlug = tag | slug %} {% if tagSlug != "" %}<a class="tag p-category" href="/tags/{{ tagSlug }}/">{{ tag | escape }}</a>{% else %}<span class="tag p-category">{{ tag | escape }}</span>{% endif %}{% endfor -%}
 </span>

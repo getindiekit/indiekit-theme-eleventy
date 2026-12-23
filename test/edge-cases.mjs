@@ -134,9 +134,24 @@ withBuild("markup", {
 withBuild("tags", {
   posts: {
     "notes/edge-one-tag": post(`${DATE}\ncategory: Solo`),
+    "notes/edge-tags": post(`${DATE}\ncategory:\n  - Кино\n  - 日本語\n  - ガイド\n  - Edgecafé\n  - '🎬'`),
     "notes/edge-comma-tags": post(`${DATE}\ncategory:\n  - edgeone, edgetwo, edgethree\n  - edgeone`),
   },
 }, (it) => {
+  it("a tag in any script links to its own page; one without letters is plain text", (read) => {
+    const html = read("notes/edge-tags/index.html");
+    const links = [...html.matchAll(/p-category" href="([^"]+)">([^<]+)</g)].map(([, href, name]) => [href, name]);
+    assert.deepEqual(links, [["/tags/кино/", "Кино"], ["/tags/日本語/", "日本語"], ["/tags/ガイド/", "ガイド"], ["/tags/edgecafe/", "Edgecafé"]]);
+    for (const [href, name] of links) {
+      assert.ok(read(`${href.slice(1)}index.html`).includes(`Tagged “${name}”`), `${name} -> ${href}`);
+    }
+    assert.ok(html.includes('<span class="tag p-category">🎬</span>'));
+    const sitemap = read("sitemap.xml");
+    assert.ok(sitemap.includes(`/tags/${encodeURI("кино")}/</loc>`));
+    for (const [, loc] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
+      assert.match(loc, /^[\x21-\x7e]+$/, `sitemap URL is not ASCII: ${loc}`);
+    }
+  });
   it("tags separated by commas inside one category are separate tags", (read) => {
     const html = read("notes/edge-comma-tags/index.html");
     const links = [...html.matchAll(/p-category" href="([^"]+)">([^<]+)</g)].map(([, href, name]) => [href, name]);

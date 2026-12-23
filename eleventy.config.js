@@ -298,12 +298,15 @@ export default function (eleventyConfig) {
   // permalink) and the `slug` filter (to build the href). Two would drift and
   // produce links pointing at pages that were never built — exactly what the
   // internal-link guard in test/build.mjs exists to catch.
+  // Letters of any script are kept: an address of a-z only would be empty for
+  // "Кино". NFC puts back the marks that are part of a letter, as in "ガ".
   const slug = (value) =>
     String(value)
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "")
+      .normalize("NFC")
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-")
       .replace(/^-+|-+$/g, "");
 
   eleventyConfig.addFilter("slug", slug);
@@ -408,7 +411,7 @@ export default function (eleventyConfig) {
         const lastmod = postDates.get(url);
         return [
           "\t<url>",
-          `\t\t<loc>${escapeXml(base + url)}</loc>`,
+          `\t\t<loc>${escapeXml(new URL(base + url).href)}</loc>`,
           ...(lastmod ? [`\t\t<lastmod>${lastmod}</lastmod>`] : []),
           "\t</url>",
         ].join("\n");
