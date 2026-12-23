@@ -638,9 +638,9 @@ check("no zachleat.com references leak into output", () => {
 });
 
 check("a post body cannot use Liquid include to read an arbitrary project-root file", () => {
-  // eleventy.config.js sets markdownTemplateEngine: "liquid", so every post
-  // body — written by a Micropub client, i.e. untrusted remote input — is
-  // rendered through Liquid before markdown conversion. content/static/
+  // Post bodies are untrusted remote input, written by a Micropub client.
+  // eleventy.config.js keeps them out of Liquid (markdownTemplateEngine: false);
+  // this proves it stays that way. content/static/
   // defer.js.liquid legitimately needs a Liquid `root` entry that reaches
   // into node_modules (to {% include %} is-land.js); a `root` entry of "."
   // (the project root) satisfies that but also lets a post body {% include
@@ -3305,7 +3305,7 @@ check("the search page ships a real, unguarded <form> as its no-JS fallback", ()
   // and the element upgrades — verified by reading
   // node_modules/@zachleat/pagefind-search/pagefind-search.js directly, not
   // assumed from the README. So the <form> inside <pagefind-search> in
-  // content/search.md IS the no-JS fallback, and it only works as one if it
+  // content/search.liquid IS the no-JS fallback, and it only works as one if it
   // is real markup present unconditionally — not inside the
   // `{% if JS_ENABLED %}` guard that wraps the pagefind-search.js <script>
   // tag and the ?q= deep-link <script> right next to it.

@@ -64,6 +64,15 @@ const withBuild = (label, { posts = {}, site = {}, mentions = [], env = {} }, ch
 const post = (frontMatter, body = "Body") => `---\n${frontMatter}\n---\n${body}\n`;
 const DATE = "date: 2026-09-01T10:00:00.000Z";
 
+withBuild("liquid", {
+  posts: { "notes/edge-liquid": post(DATE, "Hugo has {% shortcode %} and Vue has {{ message }}.") },
+}, (it) => {
+  it("Liquid syntax in a post body is text, not code", (read) => {
+    const html = read("notes/edge-liquid/index.html");
+    assert.match(html, /<p>Hugo has \{% shortcode %\} and Vue has \{\{ message \}\}\.<\/p>/);
+  });
+});
+
 withBuild("tags", {
   posts: {
     "notes/edge-one-tag": post(`${DATE}\ncategory: Solo`),

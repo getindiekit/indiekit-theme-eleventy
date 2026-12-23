@@ -201,25 +201,16 @@ export default function (eleventyConfig) {
   // [dir.includes, dir.input] (Engines/Liquid.js) — neither contains
   // node_modules, because dir.input here is "content", not the project root.
   //
-  // markdownTemplateEngine below is "liquid", so every post body — written by
-  // a Micropub client, i.e. untrusted remote input — is rendered through
-  // Liquid before markdown conversion. An earlier version of this config used
-  // "." (the project root) as the third root entry, which restored reach to
-  // node_modules for the include above but *also* let a post body's own
-  // `{% include %}` read any project-root file (confirmed exploitable: a
-  // note body containing `{% include "package.json" %}` rendered its
-  // contents onto the published page). Scoped to the one package this build
-  // actually needs instead — narrow enough that no other project-root file,
-  // and no other npm package, is reachable this way.
+  // Scoped to the one package this build needs, not "." (the project root):
+  // when post bodies still ran as Liquid, that let a note containing
+  // `{% include "package.json" %}` publish the file. Bodies are plain Markdown
+  // now (markdownTemplateEngine below), and this stays narrow as a second guard.
   eleventyConfig.setLiquidOptions({
     // Matches the port source (eleventy.config.js:100-102). Without it Liquid
     // uses its own truthiness rules, where "" and 0 are TRUTHY — so a post with
     // an empty string field, or a genuine zero, branches the opposite way from
     // the source with nothing looking broken.
     jsTruthy: true,
-    // Narrowed from the source's default. A "." root would let a Micropub-
-    // authored post body {% include %} any project file; this reaches only the
-    // one package the deferred bundle needs.
     root: ["_includes", "content", "node_modules/@11ty/is-land"],
   });
 
@@ -491,7 +482,7 @@ export default function (eleventyConfig) {
   // that nothing referenced until now. Same resolveModule() passthrough
   // idiom as heading-anchors above, same root-not-"static/" output path for
   // the same reason (this theme's {static: "/"} mapping strips that prefix
-  // from every vendored asset). content/search.md's own inline
+  // from every vendored asset). content/search.liquid's own inline
   // `<script type="module" src="/pagefind-search.js">` is adapted to match.
   eleventyConfig.addPassthroughCopy({
     [resolveModule("@zachleat/pagefind-search")]: "pagefind-search.js",
@@ -627,7 +618,8 @@ export default function (eleventyConfig) {
       includes: "../_includes",
       data: "../_data",
     },
-    markdownTemplateEngine: "liquid",
+    // Post bodies come from a Micropub client: they are text, never template code.
+    markdownTemplateEngine: false,
     htmlTemplateEngine: "liquid",
   };
 }
