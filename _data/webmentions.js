@@ -100,7 +100,12 @@ export default async function getWebmentionsData({ eleventy }) {
 	} else if (!TOKEN) {
 		webmentionsResults = [];
 	} else {
-		webmentionsResults = await fetchWebmentions();
+		// With no cached copy to fall back on, an outage must not stop the site from
+		// publishing. Only the message: the full error holds the URL, with the token.
+		webmentionsResults = await fetchWebmentions().catch((e) => {
+			console.warn("[indiekit-theme-eleventy-reference] Unable to fetch webmentions:", e.message);
+			return [];
+		});
 	}
 
 	let mentions = {};

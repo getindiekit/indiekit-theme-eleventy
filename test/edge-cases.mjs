@@ -123,5 +123,27 @@ withBuild("tags", {
   });
 });
 
+check("a webmention.io outage neither fails the build nor prints the token", () => {
+  // fetch() is stubbed before the module loads, so nothing leaves the machine.
+  const script = `
+    globalThis.fetch = async (url) => {
+      const response = new Response("", { status: 503, statusText: "Service Unavailable" });
+      return Object.defineProperty(response, "url", { value: String(url) });
+    };
+    const { default: load } = await import("./_data/webmentions.js");
+    console.log("RESULT:" + JSON.stringify(await load({})));`;
+  const env = { ...process.env, WEBMENTION_IO_TOKEN: "SECRET_TOKEN", SITE_FIXTURE: TMP_SITE };
+  delete env.WEBMENTIONS_FIXTURE;
+  writeFileSync(TMP_SITE, JSON.stringify({ url: "https://outage.example" }));
+  try {
+    const output = execFileSync("sh", ["-c", `"${process.execPath}" --input-type=module -e "$1" 2>&1`, "sh", script], { env }).toString();
+    assert.match(output, /RESULT:\{"count":0,"mentions":\{\}\}/);
+    assert.match(output, /Unable to fetch webmentions: .*503/);
+    assert.ok(!output.includes("SECRET_TOKEN"), "the token was printed");
+  } finally {
+    rmSync(TMP_SITE, { force: true });
+  }
+});
+
 console.log(`\n${total - failed}/${total} edge-case checks passed`);
 process.exit(failed === 0 ? 0 : 1);
