@@ -218,7 +218,7 @@ withBuild("tags", {
 
 withBuild("locale", {
   posts: { "notes/edge-french": post("date: 2020-08-30T10:00:00.000Z") },
-  site: { locale: "fr" },
+  site: { locale: "fr", theme: { fonts: { heading: "Georgia", body: "Verdana" } } },
 }, (it) => {
   it("site.json locale reaches pages, dates and both feeds", (read) => {
     assert.match(read("index.html"), /<html lang="fr"/);
@@ -226,6 +226,9 @@ withBuild("locale", {
     assert.match(read("notes/edge-french/index.html"), />30 août 2020</);
     assert.match(read("feed.xml"), /xml:lang="fr"/);
     assert.equal(JSON.parse(read("feed.json")).language, "fr");
+  });
+  it("a bundled font is preloaded only while the site uses it", (read) => {
+    assert.doesNotMatch(read("index.html"), /rel="preload"/);
   });
 });
 

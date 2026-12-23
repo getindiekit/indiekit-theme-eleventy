@@ -89,8 +89,13 @@ through to site.description below — not an error case. {% endcomment -%}
 		<link rel="webmention" href="https://webmention.io/{{ site.url | hostnameFromUrl }}/webmention">
 		<link rel="pingback" href="https://webmention.io/{{ site.url | hostnameFromUrl }}/xmlrpc">
 		{%- endif %}
+{%- comment %} Preload a bundled face only when the configured stack uses it. {% endcomment %}
+{%- if site.theme.fonts.body contains "Lato" %}
 		<link rel="preload" href="/fonts/lato/2.0/latolatin-regular-subset.woff2" as="font" type="font/woff2" crossorigin>
+{%- endif %}
+{%- if site.theme.fonts.heading contains "Hex Franklin Tight" %}
 		<link rel="preload" href="/fonts/hex-franklin/HEX_Franklin_v0.2_Tyght_Variable-subset.woff2" as="font" type="font/woff2" crossorigin>
+{%- endif %}
 
 {%- if site.author.name %}
 		<meta name="author" content="{{ site.author.name | escape }}">
