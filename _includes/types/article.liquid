@@ -12,7 +12,7 @@ and assistive tech without printing the title twice. Source has no
 equivalent visible anchor on a real permalink at all (post.liquid); this
 theme keeps an explicit one for robustness rather than relying on implicit
 page-URL fallback, just hidden. {% endcomment -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title }}</a>
+<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>
 {%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
 {%- comment %} Task 18 (§7.4): source (page.liquid:9-11, post.liquid:55-57)
 wraps the content div's body in <heading-anchors selector="h2,h3">. h2/h3 is
@@ -30,7 +30,7 @@ body needed (that's what the permalink is for). `.posts .date` no longer
 hides <time> in this port (see sass/theme-posts.scss) — <time> now sits
 after `.tags` so the dotted leader runs from the title to the date.
 {% endcomment -%}
-<a class="posts-link p-name u-url" href="{{ page.url }}">{{ title }}</a>
+<a class="posts-link p-name u-url" href="{{ page.url }}">{{ title | escape }}</a>
 {{ socialHtml }}
 {%- if date %}<time class="date dt-published" datetime="{{ date | isoInstant }}">{{ date | listingDate }}</time>{% endif %}
 {%- endif -%}

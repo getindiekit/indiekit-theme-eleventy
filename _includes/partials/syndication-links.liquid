@@ -19,6 +19,6 @@ visual design, which carries no syndication row, is preserved.
 {%- endcomment -%}
 {%- if syndication -%}
 <ul class="sr-only">
-{%- for syndicationUrl in syndication %}<li><a class="u-syndication" href="{{ syndicationUrl }}">{{ syndicationUrl }}</a></li>{% endfor -%}
+{%- for syndicationUrl in syndication %}<li><a class="u-syndication" href="{{ syndicationUrl | escape }}">{{ syndicationUrl | escape }}</a></li>{% endfor -%}
 </ul>
 {%- endif -%}

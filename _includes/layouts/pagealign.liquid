@@ -9,7 +9,7 @@ tmpl: list
    {% endcomment -%}
 <div class="layout-list">
 	<article>
-		<h1 class="primary-title{% if titleScreenReaderOnly %} sr-only{% endif %}">{{ title }}</h1>
+		<h1 class="primary-title{% if titleScreenReaderOnly %} sr-only{% endif %}">{{ title | escape }}</h1>
 		<heading-anchors selector="h2,h3">
 			{{ content }}
 		</heading-anchors>

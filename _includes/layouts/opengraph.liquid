@@ -18,7 +18,7 @@ page meant to be crawled or landed on directly.
 <head>
 	<meta charset="utf-8">
 	<meta name="robots" content="noindex,nofollow">
-	<title>{{ site.name }} — social card</title>
+	<title>{{ site.name | escape }} — social card</title>
 	<link rel="stylesheet" href="/_css/opengraph.css">
 </head>
 <body>{{ content }}</body>

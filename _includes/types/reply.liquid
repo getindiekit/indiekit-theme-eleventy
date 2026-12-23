@@ -1,5 +1,5 @@
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title }}</a>{% comment %} Visual fix: sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
+<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>{% comment %} Visual fix: sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
 {%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
 {%- if inReplyTo %}<p>In reply to</p>{% include "partials/link-preview.liquid", linkTarget: inReplyTo, linkClass: "u-in-reply-to" %}{% endif %}
 {%- comment %} Task 18 (§7.4): see types/article.liquid for why h2,h3. {% endcomment -%}
@@ -15,7 +15,7 @@ say), so fall back to the reply target's own text — matching bookmark's
 `{{ title | default: bookmarkOf }}` convention, plain text rather than a
 second nested `<a>` (invalid inside the outer anchor). {%- endcomment -%}
 {%- assign replyWords = content | strip_html | truncate: 70, false -%}
-<a class="posts-link u-url" href="{{ page.url }}">{{ replyWords | default: inReplyTo }}</a>
+<a class="posts-link u-url" href="{{ page.url }}">{% if replyWords != "" %}{{ replyWords }}{% else %}{{ inReplyTo.url | default: inReplyTo | escape }}{% endif %}</a>
 {{ socialHtml }}
 {%- if date %}<time class="date dt-published" datetime="{{ date | isoInstant }}">{{ date | listingDate }}</time>{% endif %}
 {%- endif -%}

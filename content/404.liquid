@@ -19,7 +19,7 @@ eleventyImport:
    its about-block include, which is personal content. The recent-posts list
    replaces both — it is the part that needs no data the theme does not have.
 {% endcomment -%}
-<h1 class="primary-title primary-title-smalltitle">{{ title }}</h1>
+<h1 class="primary-title primary-title-smalltitle">{{ title | escape }}</h1>
 
 <article>
 	<p>We couldn’t find that page — sorry.</p>

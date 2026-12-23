@@ -1,5 +1,5 @@
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title }}</a>{% comment %} Visual fix: sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
+<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>{% comment %} Visual fix: sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
 {%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
 {%- comment %} Task (visual fix): the image loop used to sit as a sibling
 *before* `.content-grid`, so it inherited no width constraint beyond the
@@ -34,9 +34,9 @@ new CSS, just putting the image where the existing grid can reach it.
    listed photo eager would fight the real LCP image for priority instead
    of being one. Only the first image of a multi-photo post counts. {% endcomment -%}
 {%- if forloop.first %}
-<img class="u-photo" src="{{ image.url }}" alt="{{ image.alt | default: '' }}" loading="eager" fetchpriority="high" eleventy:optional="keep">
+<img class="u-photo" src="{{ image.url | escape }}" alt="{{ image.alt | default: '' | escape }}" loading="eager" fetchpriority="high" eleventy:optional="keep">
 {%- else %}
-<img class="u-photo" src="{{ image.url }}" alt="{{ image.alt | default: '' }}" loading="lazy" decoding="async" eleventy:optional="keep">
+<img class="u-photo" src="{{ image.url | escape }}" alt="{{ image.alt | default: '' | escape }}" loading="lazy" decoding="async" eleventy:optional="keep">
 {%- endif %}
 {%- endfor %}
 {%- if isCarousel %}</carou-scroll></is-land>{% endif %}
@@ -57,9 +57,9 @@ an image's width *inside* `.posts` — reused here so the thumbnail reads as a
 small preview next to the title instead of a near-full-width image blowing
 out the row. {%- endcomment -%}
 {%- assign firstPhoto = photo | first -%}
-<a class="posts-link u-url" href="{{ page.url }}">{{ firstPhoto.alt | default: "Photo" }}</a>
+<a class="posts-link u-url" href="{{ page.url }}">{{ firstPhoto.alt | default: "Photo" | escape }}</a>
 {%- if firstPhoto %}
-<a class="posts-thumb" href="{{ page.url }}"><img class="u-photo" src="{{ firstPhoto.url }}" alt="{{ firstPhoto.alt | default: '' }}" loading="lazy" decoding="async" eleventy:optional="keep"></a>
+<a class="posts-thumb" href="{{ page.url }}"><img class="u-photo" src="{{ firstPhoto.url | escape }}" alt="{{ firstPhoto.alt | default: '' | escape }}" loading="lazy" decoding="async" eleventy:optional="keep"></a>
 {%- endif %}
 {{ socialHtml }}
 {%- if date %}<time class="date dt-published" datetime="{{ date | isoInstant }}">{{ date | listingDate }}</time>{% endif %}

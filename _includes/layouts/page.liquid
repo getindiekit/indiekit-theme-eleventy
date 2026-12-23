@@ -9,7 +9,7 @@ tmpl: page
    layout's own front matter (tmpl) because a computed layout never merges it;
    see that file. {% endcomment -%}
 <article>
-	<h1 class="primary-title primary-title-smalltitle">{{ title }}</h1>
+	<h1 class="primary-title primary-title-smalltitle">{{ title | escape }}</h1>
 	<div class="content-grid">
 		<heading-anchors selector="h2,h3">
 			{{ content }}

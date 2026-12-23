@@ -19,7 +19,7 @@ modules:
 	<div class="rail-sticky">
 		<header>
 			<a href="/" class="header">
-				<span class="hed-h1">{{ site.name }}</span>
+				<span class="hed-h1">{{ site.name | escape }}</span>
 			</a>
 {%- if site.theme.schemeToggle %}
 			{%- comment %} Server-rendered state matches the configured default so
@@ -52,7 +52,7 @@ modules:
 						site.json's `navigation` — see _data/navigation.js. Nothing is listed
 						by default; a page exists whether or not it is in the menu. {% endcomment -%}
 						{%- for item in navigation %}
-						<li><a href="{{ item.url }}" {% if page.url == item.url %}class="active"{% endif %}>{{ item.title }}</a></li>
+						<li><a href="{{ item.url }}" {% if page.url == item.url %}class="active"{% endif %}>{{ item.title | escape }}</a></li>
 						{%- endfor %}
 						<li><a href="/collections/" {% if page.url == '/collections/' %}class="active"{% endif %}>Collections</a></li>
 						<li><a href="/search/" {% if page.url == '/search/' %}class="active"{% endif %}>Search</a></li>

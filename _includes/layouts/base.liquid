@@ -68,7 +68,7 @@ through to site.description below — not an error case. {% endcomment -%}
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-		<title>{{ docTitle }}</title>
+		<title>{{ docTitle | escape }}</title>
 
 		{%- comment %} Micropub discovery. A client reads these three from the
 		   homepage to find the server; Indiekit's welcome page lists the same
@@ -93,7 +93,7 @@ through to site.description below — not an error case. {% endcomment -%}
 		<link rel="preload" href="/fonts/hex-franklin/HEX_Franklin_v0.2_Tyght_Variable-subset.woff2" as="font" type="font/woff2" crossorigin>
 
 {%- if site.author.name %}
-		<meta name="author" content="{{ site.author.name }}">
+		<meta name="author" content="{{ site.author.name | escape }}">
 {%- endif %}
 {%- comment %} Mastodon and other fediverse servers read this to attribute
 	   a link preview to its author. Source emits it (base.liquid:34); this
@@ -154,7 +154,7 @@ above. {% endcomment -%}
 {%- capture ogAlt %}{% ogImageAlt postType, photo, title %}{% endcapture -%}
 		<meta property="og:title" content="{{ ogTitle | escape }}">
 		<meta property="og:type" content="{% if postType %}article{% else %}website{% endif %}">
-		<meta property="og:site_name" content="{{ site.name }}">
+		<meta property="og:site_name" content="{{ site.name | escape }}">
 		<meta property="og:description" content="{{ ogDesc | escape }}">
 		<meta property="og:image" content="{% ogImageSource page.url, postType, photo %}">
 		<meta property="og:image:width" content="1200">
@@ -178,11 +178,11 @@ above. {% endcomment -%}
 {% if rssFeedUrl and rssFeedTitle %}
 		<link rel="alternate" href="{{ rssFeedUrl }}" title="{{ rssFeedTitle }}" type="application/atom+xml">
 {% else %}
-		<link rel="alternate" href="/feed.xml" title="{{ site.name }} Posts Feed" type="application/atom+xml">
+		<link rel="alternate" href="/feed.xml" title="{{ site.name | escape }} Posts Feed" type="application/atom+xml">
 		{%- comment %} application/feed+json is the registered type for JSON Feed;
 		   the spec notes many feeds still use the generic application/json and asks
 		   readers to accept it, but recommends publishing the specific one. {% endcomment %}
-		<link rel="alternate" href="/feed.json" title="{{ site.name }} Posts Feed" type="application/feed+json">
+		<link rel="alternate" href="/feed.json" title="{{ site.name | escape }} Posts Feed" type="application/feed+json">
 		{%- comment %} The source advertises a second feed at /follow/ (an activity
 		   feed aggregating its own posts plus external sources). This theme builds no
 		   such page, so the link pointed at a 404 on every page. The Atom feed at

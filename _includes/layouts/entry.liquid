@@ -70,7 +70,7 @@ task-visual-fix-report.md for the full evidence trail. {%- endcomment -%}
    label into the feed, this class does not carry it into the markup.
    title_isReal is stamped from RAW front matter by the "real-title"
    preprocessor (eleventy.config.js), before the synthesis runs. {% endcomment -%}
-    <h1 class="{% if title_isReal %}p-name {% endif %}primary-title{% unless hugeTitle %} primary-title-smalltitle{% endunless %}{% unless title_isReal %} sr-only{% endunless %}">{{ title }}</h1>
+    <h1 class="{% if title_isReal %}p-name {% endif %}primary-title{% unless hugeTitle %} primary-title-smalltitle{% endunless %}{% unless title_isReal %} sr-only{% endunless %}">{{ title | escape }}</h1>
   {% include "partials/author-card.liquid" %}
   {% include "partials/entry-meta.liquid" %}
   {% include "partials/syndication-links.liquid" %}
@@ -131,9 +131,9 @@ task-visual-fix-report.md for the full evidence trail. {%- endcomment -%}
 <nav class="content-grid-sibling" data-pagefind-ignore aria-label="More posts">
 	<dl class="nextprev nextprev-text">
 		<dt class="nextprev-next">{% if olderPost %}<span>&lt; Older</span>{% endif %}</dt>
-		<dd class="nextprev-next">{% if olderPost %}<a href="{{ olderPost.url }}">{{ olderPost.data.title }}</a>{% endif %}</dd>
+		<dd class="nextprev-next">{% if olderPost %}<a href="{{ olderPost.url }}">{{ olderPost.data.title | escape }}</a>{% endif %}</dd>
 		<dt class="nextprev-prev">{% if newerPost %}<span>Newer &gt;</span>{% endif %}</dt>
-		<dd class="nextprev-prev">{% if newerPost %}<a href="{{ newerPost.url }}">{{ newerPost.data.title }}</a>{% endif %}</dd>
+		<dd class="nextprev-prev">{% if newerPost %}<a href="{{ newerPost.url }}">{{ newerPost.data.title | escape }}</a>{% endif %}</dd>
 	</dl>
 </nav>
 {%- endif %}

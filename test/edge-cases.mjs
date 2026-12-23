@@ -97,6 +97,40 @@ withBuild("webmentions", {
   });
 });
 
+const TITLE = 'Using <script> & "quoted" <b> tags';
+const TITLE_HTML = "Using &lt;script&gt; &amp; &#34;quoted&#34; &lt;b&gt; tags";
+withBuild("markup", {
+  posts: {
+    "articles/edge-title": post(`title: '${TITLE}'\nsummary: 'A <i> & b'\n${DATE}\ncategory:\n  - 'a<b'`),
+    "pages/edge-page": post(`title: '${TITLE}'\nsummary: 'A <i> & b'`),
+    "photos/edge-photo": post(`${DATE}\nphoto:\n  - url: /media/sample.png\n    alt: 'A "quoted" <b> alt'`),
+  },
+  site: { navigation: ["/edge-page/"] },
+}, (it) => {
+  it("a title with markup characters is escaped everywhere it is printed", (read) => {
+    const html = read("articles/edge-title/index.html");
+    assert.ok(html.includes(`<title>${TITLE_HTML}—`), html.match(/<title>.*<\/title>/)?.[0]);
+    for (const page of [
+      "articles/edge-title/index.html", "articles/index.html", "archive/index.html",
+      "edge-page/index.html", "pages/index.html", "index.html", "feed.xml",
+    ]) {
+      const text = read(page).replace(/<script\b[\s\S]*?<\/script>/g, "");
+      assert.ok(!text.includes("Using <script>"), `${page} prints the title as markup`);
+    }
+    const heading = html.match(/<h1[^>]*>/)[0];
+    assert.ok(heading.length < 200, `the heading swallowed the page: ${heading.slice(0, 300)}`);
+  });
+  it("summaries, categories and alt text are escaped", (read) => {
+    assert.ok(read("articles/edge-title/index.html").includes('<p class="p-summary">A &lt;i&gt; &amp; b</p>'));
+    assert.ok(read("articles/edge-title/index.html").includes(">a&lt;b</a>"));
+    assert.ok(read("pages/index.html").includes("<p>A &lt;i&gt; &amp; b</p>"));
+    for (const page of ["photos/edge-photo/index.html", "photos/index.html"]) {
+      assert.match(read(page), /alt="A (&quot;|&#34;)quoted(&quot;|&#34;) (&lt;|<)b(&gt;|>) alt"/, page);
+    }
+    assert.ok(!read("photos/index.html").includes('A "quoted" <b> alt</a>'), "alt text printed as markup");
+  });
+});
+
 withBuild("tags", {
   posts: {
     "notes/edge-one-tag": post(`${DATE}\ncategory: Solo`),

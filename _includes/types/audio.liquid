@@ -2,10 +2,10 @@
    lcp = the permalink page, unset = a listing row. Indiekit writes `audio` as
    a list of URLs (a string, or {url, alt}); every one gets a player. {% endcomment -%}
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title }}</a>
+<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>
 {%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
 {%- for track in audio %}
-<audio controls class="u-audio" src="{{ track.url | default: track }}"></audio>
+<audio controls class="u-audio" src="{{ track.url | default: track | escape }}"></audio>
 {%- endfor %}
 <div class="content-grid e-content"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}

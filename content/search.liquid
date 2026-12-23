@@ -4,7 +4,7 @@ tmpl: page
 title: Search
 ---
 
-<h1 class="primary-title">{{ title }}</h1>
+<h1 class="primary-title">{{ title | escape }}</h1>
 
 {% comment %}
 Task 19 (§9.2). Ported from /home/rmdes/zachleat.com/search.html, adapted:

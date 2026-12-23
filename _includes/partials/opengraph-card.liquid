@@ -66,7 +66,7 @@ near-empty card is honest." Kicker + hostname above carry it. {% endcomment -%}
 <h1 class="og-hed{% if type == "note" or type == "reply" %} og-hed-body{% endif %}{% if type == "photo" %} og-hed-photo{% endif %}"><span class="og-box">{{ headline | escape }}</span></h1>
 {%- endif -%}
 <p class="og-meta">
-	<strong class="og-box">{{ site.name }}</strong>
+	<strong class="og-box">{{ site.name | escape }}</strong>
 	<span class="og-box og-nowrap">{% if date %}{{ date | humanDate }}{% endif %}</span>
 </p>
 </main>

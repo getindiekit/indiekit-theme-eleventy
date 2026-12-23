@@ -1,7 +1,7 @@
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title }}</a>{% comment %} Visual fix: sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
+<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>{% comment %} Visual fix: sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
 {%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
-{%- if likeOf %}{% assign likeUrl = likeOf.url | default: likeOf %}<p>Liked <span class="u-like-of h-cite"><a class="u-url{% if likeOf.name %} p-name{% endif %}" href="{{ likeUrl }}">{{ likeOf.name | default: likeUrl }}</a></span></p>{% endif %}
+{%- if likeOf %}{% assign likeUrl = likeOf.url | default: likeOf %}<p>Liked <span class="u-like-of h-cite"><a class="u-url{% if likeOf.name %} p-name{% endif %}" href="{{ likeUrl | escape }}">{{ likeOf.name | default: likeUrl | escape }}</a></span></p>{% endif %}
 {%- else -%}
 {%- comment %} Task (visual fix, corrected from the prior S4 pass): a like
 is titleless by IndieWeb design and has no text of its own (see
@@ -10,7 +10,7 @@ its substance is the thing being liked, shown as the visible `.posts-link`
 text (plain "Liked <url>", not a nested `<a>` — invalid inside the outer
 anchor; u-like-of is still carried on the permalink page's own lcp branch
 above). {% endcomment -%}
-<a class="posts-link u-url" href="{{ page.url }}">{% if likeOf %}Liked {{ likeOf }}{% endif %}</a>
+<a class="posts-link u-url" href="{{ page.url }}">{% if likeOf %}Liked {{ likeOf.url | default: likeOf | escape }}{% endif %}</a>
 {{ socialHtml }}
 {%- if date %}<time class="date dt-published" datetime="{{ date | isoInstant }}">{{ date | listingDate }}</time>{% endif %}
 {%- endif -%}
