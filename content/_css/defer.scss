@@ -1,21 +1,10 @@
 // Deferred CSS entry point — loaded non-render-blocking via the
 // media="print" onload="this.media='all'" swap in base.liquid, with a
-// <noscript> fallback. See task-14-report.md for rationale.
+// <noscript> fallback. Holds what the first screen does not need; anything
+// above the fold belongs in initial.scss.
 //
-// Assignment is the task-14 brief's own list (webmention, syntax
-// highlighting, pagination, print, lists), mapped onto the partials this
-// theme actually has ("syntax highlighting" -> the two prism/highlight
-// partials; "print" -> printed-page), plus two partials the brief's list
-// didn't name and index.scss carried with no obvious critical-path need —
-// assigned here per the port source's own defer.scss (simple-blockquotes)
-// or by the same reasoning (speedlify: a footer widget appended after
-// {{ content }}, not present on the initial screen — see report):
-//
-// Task S2 added sass/theme-code (pre/code box styling, ported from source
-// _theme.scss:622-716): it exists purely to carry the already-deferred
-// syntax highlighting, so it's placed immediately above the prism partials
-// it pairs with — see theme-code.scss's own header comment for the full
-// critical-vs-deferred reasoning.
+// sass/theme-code styles the box around code blocks, so it sits directly above
+// the prism partials that colour what is inside it.
 // The webmention comment styling — see _disqus.scss for why it is named that.
 @use "sass/disqus";
 @use "sass/webmention";

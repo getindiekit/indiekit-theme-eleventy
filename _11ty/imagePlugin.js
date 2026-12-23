@@ -54,7 +54,7 @@ export function getOpenGraphImageUrl(url, format = "") {
 	return `https://v1.opengraph.11ty.dev/${encodeURIComponent(u.toString())}/${format ? `auto/${format}/` : ""}`;
 }
 
-// --- Task 20: og:image (mechanism 1 — this site's OWN social cards) ------
+// --- og:image (mechanism 1 — this site's OWN social cards) ------
 //
 // Deliberately kept apart from getOpenGraphImageUrl() above. That function
 // (v1.opengraph.11ty.dev) reads the og:image a THIRD-PARTY page already
@@ -66,9 +66,7 @@ export function getOpenGraphImageUrl(url, format = "") {
 // This block builds the value that DOES fill this site's own og:image:
 // either a real photo, a screenshot-service URL of a card page this theme
 // generates (content/opengraph-images.liquid), or a static default image.
-// Confirmed from source (documentation-central/docs/2026-08-30-zachleat-
-// opengraph-implementation.md §B.3, verified against zachleat.com/_11ty/
-// imagePlugin.js:100-234 directly): the screenshot service is never called
+// As in the port source (zachleat.com/_11ty/imagePlugin.js:100-234): the screenshot service is never called
 // at build time either there or here — getScreenshotUrl()/
 // getScreenshotUrlFromPath() only concatenate a string; nothing in this
 // file or that one issues an HTTP request. The render happens later, in
@@ -108,7 +106,7 @@ function cardsEnabled() {
 // post. Ignored outside build mode — the same ELEVENTY_RUN_MODE idiom
 // already used for image caching (IMAGE_CACHE_DURATION below) and for
 // dropping drafts (eleventy.config.js), not a second custom env var —
-// mirroring the port source's own PRODUCTION_BUILD-only gate (spec §A.5)
+// mirroring the port source's own PRODUCTION_BUILD-only gate
 // without inventing a new flag this repo doesn't otherwise use. Building
 // the page set is independent of cardsEnabled(): it costs one extra render
 // per post regardless of whether a screenshot service is configured, but
@@ -217,7 +215,7 @@ export default function(eleventyConfig) {
 	eleventyConfig.addLiquidShortcode("ogImageSource", (pageUrl, postType, photo) => {
 		// 1. A photo post's own image always wins — real content beats a
 		// generated card, on every platform, whether or not cards are
-		// enabled. Skips the card entirely, per plan Task 20 step 3.
+		// enabled. Skips the card entirely.
 		const photoUrl = Array.isArray(photo) && photo.length > 0 ? photo[0].url : undefined;
 		if (postType === "photo" && photoUrl) {
 			return absoluteSiteUrl(photoUrl);

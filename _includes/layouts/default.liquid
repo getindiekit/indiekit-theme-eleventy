@@ -3,13 +3,12 @@ layout: layouts/base.liquid
 classes:
   body: body-grid
 modules:
-  # Task 18 (§7.4): source (zachleat.com default.liquid:6-8) declares these
+  # Source (zachleat.com default.liquid:6-8) declares these
   # as "/static/heading-anchors.js" and "/static/js/time-difference.js" —
   # this theme's {static: "/"} passthrough mapping (eleventy.config.js)
   # strips the "static/" prefix from every vendored asset it copies (see
   # speedlify2-score.js, served at /js/... not /static/js/...), so the
-  # equivalent real paths here drop that prefix too. Neither file existed
-  # under either path before this task — see eleventy.config.js and
+  # equivalent real paths here drop that prefix too. See eleventy.config.js and
   # static/js/time-difference.js for how each is now built.
   - "/heading-anchors.js"
   - "/js/time-difference.js"
@@ -116,7 +115,7 @@ modules:
 {% comment %} The Font Awesome sprite, in the same place the source puts it
 (layouts/default.liquid:75): after <main>, so every {% raw %}{% icon %}{% endraw %} rendered
 anywhere above has already registered its symbol in the bundle by the time this
-outputs. This call was commented out behind a "TODO(Task 10)" until the listing
+outputs. This call stayed commented out until the listing
 rows started using icons — the shortcode was registered and the sprite was never
 emitted, so an {% raw %}{% icon %}{% endraw %} rendered a <use href="#..."> pointing at a symbol
 that did not exist and painted nothing at all. {% endcomment %}

@@ -1,15 +1,11 @@
 // Dedicated stylesheet for the OG card pages (content/opengraph-images.liquid
-// via _includes/layouts/opengraph.liquid). Task 20.
+// via _includes/layouts/opengraph.liquid).
 //
 // Deliberately its own compile, not folded into initial.scss/defer.scss:
 // a card a screenshot service photographs must not depend on the whole
-// site's CSS bundle (spec §A.2/§E.4 — the port source's own opengraph.css
-// is "additive", silently inheriting the rest of zachleat.com's stylesheet
-// chain and self-hosted webfonts; a port that copied only that file would
-// render in the browser default font). Compiled the same way every other
-// .scss file in this theme is (_11ty/sassPlugin.js's "scss" extension), so
-// it lands at /_css/opengraph.css — a real, independently-linkable file,
-// same idiom as /_css/initial.css and /_css/defer.css.
+// site's CSS bundle. Compiled like every other .scss file in this theme
+// (_11ty/sassPlugin.js's "scss" extension), so it lands at
+// /_css/opengraph.css: a real, independently linkable file, same idiom as /_css/initial.css and /_css/defer.css.
 // The OG card is a standalone document — it never loads initial.css, so it
 // needs its own copy of the :root token block or every var() below would be
 // undefined. Cheap: ~25 declarations in a stylesheet nothing but a social
@@ -28,9 +24,7 @@ body {
 }
 
 body {
-  // Pinned, not inherited from the screenshot service's viewport preset
-  // (spec §F.1/§G.3 — the port source's card has no explicit dimensions at
-  // all; 1200×630 is an accident of the service's own default viewport).
+  // Pinned, not inherited from the screenshot service's viewport preset.
   width: 1200px;
   height: 630px;
   overflow: hidden;
@@ -60,7 +54,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  // Lighter scrim than the text-only cards (spec §F.6): the photo IS the
+  // Lighter scrim than the text-only cards: the photo IS the
   // content here, not a backdrop for a headline.
   background-color: rgba(0, 0, 0, 0.25);
 }
@@ -70,7 +64,7 @@ body {
   z-index: 1;
 }
 
-// The one idea worth porting verbatim (spec §A.3/§F.1): a solid inline box
+// The one idea worth porting verbatim: a solid inline box
 // behind text via box-decoration-break, so arbitrary text stays legible
 // over an arbitrary photo background without a full-bleed scrim.
 .og-box {
@@ -100,7 +94,7 @@ body {
 }
 
 // note/reply: the post's own words, not a headline — smaller, lighter,
-// clamped to more lines (spec §F.6).
+// clamped to more lines.
 .og-hed-body {
   font-weight: 500;
   font-size: 1.6em;

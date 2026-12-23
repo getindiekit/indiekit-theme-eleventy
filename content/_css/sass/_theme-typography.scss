@@ -15,7 +15,7 @@ body {
 	@include mixins.webfont;
 }
 
-// Task S2 (audit §4.4, §4.5, plan step 4): source _theme.scss:440-497
+// Source _theme.scss:440-497
 // ("Links" + the adjoining `.about-description` block, both inside the
 // cited range — ported as one unit rather than cherry-picked). Every link
 // in the port rendered the UA default #0000EE/#551A8B with no hover/focus
@@ -86,7 +86,7 @@ html:not(.tmpl-list) .content-main code a[href] {
 	text-decoration: underline;
 }
 
-// Task S2 (audit §4.4, plan step 3): source _theme.scss:499-620 ("Headers"
+// Source _theme.scss:499-620 ("Headers"
 // section + .primary-title). No h1-h6 rule existed anywhere in the port —
 // every heading rendered at browser defaults (2em serif Times for h1).
 // First-paint (every page has a heading), so critical.
@@ -227,7 +227,7 @@ h5 {
 	}
 }
 
-// Task S2 (audit §4.4, plan step 5, second half): source _theme.scss:196-215
+// Source _theme.scss:196-215
 // (figure/figcaption/.caption — same file, outside the 433-716 "App
 // specific" block this partial otherwise ports). No figure styling existed
 // anywhere in the port. Potentially above-the-fold (a photo post's figure
@@ -253,11 +253,10 @@ table + .caption {
 	margin-top: -3.5em;
 }
 
-// Task S2 (audit §4.4, §4.7, plan step 5, first half): source
-// _theme.scss:660-670, the `--page-padding` / `--uln-*` custom-property
+// Source _theme.scss:660-670, the `--page-padding` / `--uln-*` custom-property
 // :root block. Consumed only by the `pre` rules ported into
 // sass/theme-code.scss (deferred, see that file's header comment) — but
-// per this task's own bundle guidance, :root custom-property declarations
+// :root custom-property declarations
 // land in critical regardless of which bundle their only consumer sits in,
 // so the values are already resolved by the time the deferred pre rules
 // paint (no FOUC window where `var(--page-padding)` is undefined).

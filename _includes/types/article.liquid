@@ -1,5 +1,5 @@
 {%- if lcp -%}
-{%- comment %} Task S3 (audit §2.3): <h1 class="p-name primary-title"> moved
+{%- comment %} <h1 class="p-name primary-title"> moved
 to layouts/entry.liquid — the standalone permalink's <article class="h-entry">
 wrapper (also moved, to entry.liquid and post-list-entry.liquid, the two
 callers) now owns it, so it's the h-entry's title there. This branch (lcp
@@ -14,7 +14,7 @@ theme keeps an explicit one for robustness rather than relying on implicit
 page-URL fallback, just hidden. {% endcomment -%}
 <a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>
 {%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
-{%- comment %} Task 18 (§7.4): source (page.liquid:9-11, post.liquid:55-57)
+{%- comment %} Source (page.liquid:9-11, post.liquid:55-57)
 wraps the content div's body in <heading-anchors selector="h2,h3">. h2/h3 is
 the source's own choice (its h1 is reserved for the page/post title above,
 matching entry.liquid's own <h1 class="p-name"> — content headings start at
@@ -23,8 +23,7 @@ with an id server-side; heading-anchors adds the visible anchor link as a
 progressive enhancement on top, so the ids work with JS disabled. {% endcomment -%}
 <div class="content-grid e-content"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}
-{%- comment %} Task S4 (audit §2.2, corrected — see task-s4-report.md): the
-feed-listing branch. An article always has a real title, so the source's own
+{%- comment %} The feed-listing branch. An article always has a real title, so the source's own
 link-list shape applies unchanged — the anchor IS the entry's substance, no
 body needed (that's what the permalink is for). `.posts .date` no longer
 hides <time> in this port (see sass/theme-posts.scss) — <time> now sits

@@ -1,12 +1,12 @@
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>{% comment %} Visual fix: sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
+<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>{% comment %} sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
 {%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
-{%- comment %} Task (visual fix): the image loop used to sit as a sibling
+{%- comment %} The image loop used to sit as a sibling
 *before* `.content-grid`, so it inherited no width constraint beyond the
 bare `img{max-width:100%}` reset — 100% of `.content-main`, which at
 tmpl-page desktop widths is unbounded (sass/_layout.scss's own
 `.tmpl-page .content-main{max-width:none}`), not the reading-measure column.
-Moving the loop inside `.content-grid` (Task S3, already ported) gives it
+Moving the loop inside `.content-grid` gives it
 the same already-ported width clamp every other in-content image gets — no
 new CSS, just putting the image where the existing grid can reach it.
 {% endcomment -%}
@@ -24,7 +24,7 @@ new CSS, just putting the image where the existing grid can reach it.
 {%- if JS_ENABLED %}<template data-island><script type="module" src="/carouscroll.js"></script></template>{% endif %}
 <carou-scroll tabindex="0" class="carouscroll">{% endif %}
 {%- for image in photo %}
-{%- comment %} Task 18 (§7.4): the port source marks exactly one LCP image
+{%- comment %} The port source marks exactly one LCP image
    per page loading="eager" fetchpriority="high" (its own site avatar,
    default.liquid:16 in the source — this theme has no equivalent avatar).
    This partial's own image IS that page's LCP image, but only when
@@ -40,12 +40,11 @@ new CSS, just putting the image where the existing grid can reach it.
 {%- endif %}
 {%- endfor %}
 {%- if isCarousel %}</carou-scroll></is-land>{% endif %}
-{%- comment %} Task 18 (§7.4): see types/article.liquid for why h2,h3. {% endcomment -%}
+{%- comment %} See types/article.liquid for why h2,h3. {% endcomment -%}
 <heading-anchors selector="h2,h3">{{ content }}</heading-anchors>
 </div>
 {%- else -%}
-{%- comment %} Task (visual fix, corrected from the prior S4 pass): a photo
-is titleless by IndieWeb design (see types/note.liquid for the fallback
+{%- comment %} A photo is titleless by IndieWeb design (see types/note.liquid for the fallback
 label / visible-link-text reasoning), but its "substance" isn't a sentence —
 it's the photo. The visible link text is the image's own alt text (falling
 back to a plain, non-date-duplicating "Photo" label only when the fixture

@@ -7,7 +7,7 @@ title: Search
 <h1 class="primary-title">{{ title | escape }}</h1>
 
 {% comment %}
-Task 19 (§9.2). Ported from /home/rmdes/zachleat.com/search.html, adapted:
+Ported from zachleat.com's search.html, adapted:
 
 - Source: `<link rel="stylesheet" href="/pagefind/pagefind-ui.css">` — a
   static top-level stylesheet link. Dropped here, not carried over.
@@ -73,7 +73,7 @@ job.
 <p>Search powered by <a href="https://pagefind.app/">Pagefind</a>.</p>
 
 {% comment %}
-Task 19 (§9.2), ported near-verbatim from search.html:24-37: awaits
+Ported near-verbatim from search.html:24-37. Awaits
 `scriptPromise` (resolves once pagefind-search.js has loaded the real
 Pagefind UI), reads `?q=` off the current URL, and calls
 `pagefindUI.triggerSearch(term)` — this is what makes a search URL

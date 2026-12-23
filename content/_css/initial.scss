@@ -1,22 +1,12 @@
 // Critical CSS entry point — inlined in <head> on production builds, linked
 // as a plain file under `--serve` (base.liquid; livereload can't hot-swap an
-// inlined <style>). See task-14-report.md for the rationale behind this
-// split and which partials landed here vs. defer.scss.
+// inlined <style>). Holds what the first screen needs, including the post
+// listing (sass/theme-posts), which the homepage opens with; everything else
+// is in defer.scss.
 //
-// Assignment is the task-14 brief's own list (reset, typography, theme,
-// layout, navigation, skiplink, avatars, webmention-initial), mapped onto
-// the partials this theme actually has:
-//   - "typography" -> fonts + theme-typography (Task S1 added the latter —
-//     the `body { font-family }` rule ported from the source's _theme.scss)
-//   - "theme" -> no partial of that name exists here; colour/breakpoint
-//     values live in sass/_config.scss, which layout/navigation/etc. already
-//     `@use` internally, so they're pulled into this bundle transitively —
-//     no top-level entry needed for it (see report).
+// Colour and breakpoint values live in sass/_config.scss, which the partials
+// `@use` themselves, so it has no entry here.
 //
-// Task S4 added sass/theme-posts (the ".posts" h-feed listing design,
-// ported from source _theme.scss:878-1064 + :1706-1734) — the homepage's
-// h-feed is above the fold on the one page that renders it, same critical
-// reasoning as theme-typography above.
 // Tokens first: everything below resolves colours through the custom
 // properties this emits, so the :root block has to exist before any rule
 // that references it. It is in the CRITICAL bundle deliberately — tokens

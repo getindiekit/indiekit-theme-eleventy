@@ -230,8 +230,8 @@ export default {
     // isoInstant/humanDate filters use — a JS Date has no zone of its own,
     // so formatting data.date with the process's local TZ (the previous
     // approach here) rendered a different calendar day depending on the
-    // machine that built the site, the exact defect the rest of Task 11
-    // fixed for the visible dt-published text. `data.page?.inputPath` may
+    // machine that built the site, the same defect resolveDate()
+    // prevents for the visible dt-published text. `data.page?.inputPath` may
     // still be unset on eleventyComputed's first dependency-resolution
     // pass (before `page` itself is computed) — resolveDate() falls back to
     // its zone-less treatment in that case, and a later pass with the real

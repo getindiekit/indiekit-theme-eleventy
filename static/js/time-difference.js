@@ -1,6 +1,5 @@
 // Ported verbatim from the port source's static/js/time-difference.js
-// (Task 18, §7.4 — see that task's report for the exact path). Self-
-// contained custom element, no imports and no reference to anything outside
+// Self-contained custom element, no imports and no reference to anything outside
 // this file — nothing to adapt. Passthrough copy is the existing
 // {static: "/"} mapping (eleventy.config.js), same path this repo already
 // uses for static/js/speedlify2-score.js, so no new config was needed —

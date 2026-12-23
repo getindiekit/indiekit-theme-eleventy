@@ -38,9 +38,8 @@
 // { collections: ["post"] }` either (tried, and it reproduces the identical
 // empty-collection cycle above) — so a post page's dependency on the post
 // collection (entry.liquid's prev/next nav) is undeclared. A full build
-// always resolves it correctly (proven: see test/build.mjs's "prev/next
-// navigation points at the real neighbouring posts" check and this task's
-// required byte-identical diff), but Eleventy's incremental engine has no
+// always resolves it correctly (see test/build.mjs's "prev/next
+// navigation points at the real neighbouring posts" check), but Eleventy's incremental engine has no
 // static signal to rebuild an existing post's prev/next links when a
 // *different* file changes that collection's membership or order — verified
 // with a real `--incremental=<file>` build. This is the same class of

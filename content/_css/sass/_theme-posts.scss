@@ -2,15 +2,15 @@
 @use "mixins";
 @use "theme-config" as cfg;
 
-// Task S4 (audit §2.2, plan step 4): source _theme.scss:878-1064 (the
+// Source _theme.scss:878-1064 (the
 // ".posts" system) plus :1706-1734 (".spark", coupled to it via the
 // ".posts .spark-img" rule at :1725) — the entire visual design of the
-// h-feed listing post-list-entry.liquid renders on (Task S4 rebuilt that
-// markup onto .posts/.posts-link/.date/.tags to match). Ported verbatim.
+// h-feed listing post-list-entry.liquid renders, whose markup uses
+// .posts/.posts-link/.date/.tags to match. Ported verbatim.
 // .subhed/.spark/.posts-withimg/.project_img currently have no emitter in
-// this theme's markup (no year subheads, no image-preview grid, no rail —
-// that's Task S6) — same as _pagination.scss/_printed-page.scss, already
-// ported wholesale with no current emitter (audit §3.1).
+// this theme's markup (no year subheads, no image-preview grid, no rail)
+// — same as _pagination.scss/_printed-page.scss, already
+// ported wholesale with no current emitter.
 .posts {
 	display: flex;
 	flex-direction: column;
@@ -141,7 +141,7 @@ a[href]:is(:focus, :hover) .project_img {
 		margin-top: 18px;
 	}
 }
-// Task (visual fix): source (static/sass/_theme.scss:1002) hides <time>
+// Source (static/sass/_theme.scss:1002) hides <time>
 // here unconditionally — the source's real homepage groups its `.posts`
 // rows under year `.subhed` headings (post-list-entry.html:1-9, not ported:
 // this theme has no year-grouped homepage) and relies on hover/the anchor's

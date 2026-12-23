@@ -156,7 +156,7 @@ svg.z-icon {
 }
 
 /* List-page layout — port source _theme.scss:217-220 and the .tmpl-list rules
-   at :252-254 and :301-310. Task S4 deleted these as dead because nothing
+   at :252-254 and :301-310. An earlier pass deleted these as dead because nothing
    emitted .tmpl-list; the homepage and archive now use pagealign.liquid, which
    does. A list page gets a wider centred column than a single post's reading
    measure. */

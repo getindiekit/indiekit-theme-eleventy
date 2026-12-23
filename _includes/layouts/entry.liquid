@@ -2,7 +2,7 @@
 layout: layouts/default.liquid
 tmpl: page
 ---
-{% comment %} Task 18 (§7.4): was layouts/base.liquid, which skips the rail/nav
+{% comment %} Was layouts/base.liquid, which skips the rail/nav
    AND the skip link (default.liquid:10-46) entirely — the post-type
    permalink pages built through this layout had no skip link and no
    id="skiplink-content" target at all, only the homepage did. Routing
@@ -15,7 +15,7 @@ tmpl: page
    further down the homepage) — its own image, if it has one, is the page's
    LCP candidate. See types/photo.liquid. {% endcomment -%}
 {%- assign lcp = true -%}
-{%- comment %} Task S3 (audit §2.3): <h1 class="p-name primary-title"> lives
+{%- comment %} <h1 class="p-name primary-title"> lives
    here, not in types/article.liquid — that partial is shared with
    post-list-entry.liquid's feed loop, and a heading baked into it produced a
    second homepage <h1> and zero on the five titleless permalink types. It
@@ -27,7 +27,7 @@ tmpl: page
    page.liquid). Each type partial's own <a class="u-url"> still supplies
    p-name for the feed-listing render, where this <h1> never appears — see
    types/article.liquid for how it tells the two contexts apart. {% endcomment -%}
-{%- comment %} Task (visual fix): source's own post.liquid:7 —
+{%- comment %} Source's own post.liquid:7 —
 `<h1 class="p-name primary-title{% if smalltitle %} primary-title-smalltitle{% endif %}">`
 — is the scoping mechanism for `--fluid-type` (theme-typography.scss:192-199,
 source _theme.scss:600-607): `.primary-title` gets the 68-120px hero clamp by
@@ -41,8 +41,7 @@ the Peril of getElementsByTagName" — so the *default*, no-flag case is the
 large clamp, matching typical short titles like "Checklist for Web
 Applications" in the source's own corpus. A short fixture title like "An
 example article" falls in that same default bucket in source too — the
-large rendering is faithful, not a leftover scoping bug; see
-task-visual-fix-report.md for the full evidence trail. {%- endcomment -%}
+large rendering is faithful, not a leftover scoping bug. {%- endcomment -%}
 <article class="{% if postType == "event" %}h-event{% else %}h-entry{% endif %}">
   {%- comment %} Indiekit adaptation: the source opts INTO the smaller clamp
    per post (`smalltitle: true` in front matter, e.g. _posts/2008-05-10-*.md).
@@ -104,7 +103,7 @@ task-visual-fix-report.md for the full evidence trail. {%- endcomment -%}
 <script type="application/ld+json">{{ jsonLdData | jsonLdScript: content }}</script>
 {%- endif %}
 
-{%- comment %} Finding 11: this port shipped the source's whole dl.nextprev
+{%- comment %} This port shipped the source's whole dl.nextprev
    design (_lists.scss:33-108, 18 rules on every page) without ever building the
    feature — readers could not move between posts and paid for the dead bytes.
 

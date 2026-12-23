@@ -2,7 +2,7 @@
 eleventyImport:
   collections: ["post"]
 ---
-{%- comment %} Task 20 review fix (Finding 2): this layout is the root of
+{%- comment %} This layout is the root of
 every page's layout chain, so declaring the collections.post dependency here
 once — rather than on every individual content file — covers all of them;
 matches the same eleventyImport convention content/opengraph-images.liquid
@@ -22,9 +22,9 @@ set is gated..." check) to drop one post's OG card from the paginated set.
 collections.post alone does not reproduce it, and is exactly what
 content/opengraph-images.liquid already depends on without issue. {% endcomment -%}
 {%- capture fullUrl %}{{ site.url }}{{ page.url }}{% endcapture -%}
-{%- comment %} Task 20 review fix (Finding 2): "A post by " was a literal
+{%- comment %} "A post by " was a literal
 string — site.author.name is empty by design (theme is neutral). Compute a
-real description per spec §F.7's chain: explicit front matter `description`,
+real description: explicit front matter `description`,
 else this page's own body text (plain, truncated), else the site's own
 description — never empty, never the old placeholder.
 
@@ -48,7 +48,7 @@ so `selfEntry` is simply undefined there and the chain falls straight
 through to site.description below — not an error case. {% endcomment -%}
 {%- assign selfEntry = collections.post | where: "url", page.url | first -%}
 {%- assign ogDesc = description | default: selfEntry.templateContent | ogPlain | ogTruncate: 200 | default: site.description -%}
-{%- comment %} Finding 12: the site name was appended unconditionally, so any
+{%- comment %} The site name was appended unconditionally, so any
    page whose own title IS the site name (the homepage, content/index.liquid)
    rendered "Indiekit reference theme—Indiekit reference theme" — and the same
    doubling reached og:title and twitter:title, i.e. every link preview.
@@ -110,7 +110,7 @@ through to site.description below — not an error case. {% endcomment -%}
 		<meta name="generator" content="{{ eleventy.generator }}">
 
 {%- if noindex %}
-		{% comment %} General-purpose noindex flag. Task 20's own OG card
+		{% comment %} General-purpose noindex flag. The OG card
 		pages (content/opengraph-images.liquid) don't route through this
 		layout at all — see _includes/layouts/opengraph.liquid, which sets
 		its own unconditional noindex — so this guard is for any other page
@@ -118,14 +118,14 @@ through to site.description below — not an error case. {% endcomment -%}
 		<meta name="robots" content="noindex">
 {%- endif %}
 
-		{% comment %} TODO(Task 11): a real favicon is a README/asset concern —
+		{% comment %} TODO: a real favicon is a README/asset concern —
 		restore the source's <link rel="apple-touch-icon-precomposed">/site
 		avatar icon once the icon files exist in this theme.
 		<!-- Icons -->
 		<link rel="apple-touch-icon-precomposed" href="{% getUrlForImage site.avatarImgSrc, 192, 'png' %}">
 		<link rel="icon" href="{% getUrlForImage site.avatarImgSrc, 192, 'jpeg' %}" sizes="192x192" type="image/jpeg">
 		{% endcomment %}
-		{% comment %} Task (visual fix): with no <link rel="icon"> at all,
+		{% comment %} With no <link rel="icon"> at all,
 		every page 404s on the browser's own default GET /favicon.ico — this
 		theme genuinely ships no icon (see TODO above), so an explicit empty
 		icon reference is "reference none" made real, not a new asset.
@@ -133,7 +133,7 @@ through to site.description below — not an error case. {% endcomment -%}
 		<link rel="icon" href="data:,">
 
 		<!-- Social -->
-		{% comment %} Task 20. og:image is `ogImageSource` (_11ty/imagePlugin.js)
+		{% comment %} og:image is `ogImageSource` (_11ty/imagePlugin.js)
 		— mechanism 1, this site's OWN card/photo, never
 		`getOpenGraphImageUrl` (mechanism 2, which reads a THIRD-PARTY
 		page's own og:image and is unrelated to this tag — see that
@@ -143,7 +143,7 @@ through to site.description below — not an error case. {% endcomment -%}
 		(contrast the port source, imagePlugin.js:219 — see
 		content/opengraph-images.liquid's front-matter comment for why that
 		isn't ported). {% endcomment %}
-{%- comment %} Task 20 review fix (Finding 1): title/description are
+{%- comment %} title and description are
 Micropub-supplied, i.e. remote input — every interpolation of them (and of
 ogAlt, which embeds title too) into an attribute value below is `| escape`d.
 Same defect class as _11ty/imageAvatarPlugin.js's escapeAttr fix: an
@@ -171,7 +171,7 @@ above. {% endcomment -%}
 {%- endif %}
 
 		<!-- X / Twitter: og:* covers most of it; these five change the card
-		size and are cheap to add (spec §G.11 — source has none at all). -->
+		size and are cheap to add. -->
 		<meta name="twitter:card" content="summary_large_image">
 		<meta name="twitter:title" content="{{ ogTitle | escape }}">
 		<meta name="twitter:description" content="{{ ogDesc | escape }}">
@@ -241,7 +241,7 @@ ported. {% endcomment %}
 		pluginWebc call triggers eleventyConfig.addBundle("js", ...)), so this
 		shortcode would resolve, not error. Left commented out anyway: this theme
 		now has no .webc components at all — the only one (toggle-button.webc)
-		was deleted with finding 13 — so nothing feeds this bundle and wiring it
+		was deleted, so nothing feeds this bundle and wiring it
 		would render an empty <script type="module"></script> with no observable
 		effect. Wire it together with whichever future component first uses
 		`webc:bundle="js"`.
