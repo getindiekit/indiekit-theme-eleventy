@@ -2,10 +2,16 @@
 The homepage's opening. Without a portrait a look shows .hero-shapes: the four
 forms of the Indiekit logo in the site's own colours, around the initial.
 `nowPage` is the owner's /now/ page; its summary is one line here.
+`leadPost` is the newest photo post: a look can open on its picture. The image is
+lazy, so a look that hides it does not load it.
 {%- endcomment -%}
 {%- assign heroName = site.author.name | default: site.name -%}
 {%- assign heroNote = site.author.note | default: site.description -%}
 <section class="hero">
+{%- if leadPost %}
+	{%- assign lead = leadPost.data.photo | first %}
+	<a class="hero-lead" href="{{ leadPost.url }}" aria-label="Newest photo{% if lead.alt %}: {{ lead.alt | escape }}{% endif %}"><img src="{{ lead.url | escape }}" alt="" sizes="100vw" loading="lazy" decoding="async" eleventy:optional="keep"></a>
+{%- endif %}
 	<div class="hero-text">
 		<h1>{{ heroName | escape }}</h1>
 	{%- if heroNote %}

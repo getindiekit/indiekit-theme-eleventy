@@ -123,6 +123,10 @@ $_link: pick-step($accent, $_bg, 4.5);
 // every dark surface they actually paint onto.
 $_bg-dark: map.get($surface, 900);
 $_link-dark: pick-step-dark($accent, $_bg-dark, 4.5);
+// The exact colour of the configuration where that is readable already.
+@if contrast(cfg.$primary, $_bg-dark) >= 4.5 {
+	$_link-dark: cfg.$primary;
+}
 
 // Primary and secondary at full strength, with the text that goes on them:
 // white where that is readable, else black, one of which always is.

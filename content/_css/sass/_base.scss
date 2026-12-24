@@ -225,6 +225,10 @@ p {
 .hero-portrait {
 	object-fit: cover;
 }
+/* For looks that open on the newest photo. */
+.hero-lead {
+	display: none;
+}
 .follow {
 	display: flex;
 	flex-wrap: wrap;

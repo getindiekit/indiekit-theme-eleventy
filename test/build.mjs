@@ -1752,6 +1752,16 @@ check("the homepage opens with the owner and shows every type as a card", () => 
   }
 });
 
+check("the homepage has the newest photo post for the looks that open on it", () => {
+  const html = readFileSync("_site/index.html", "utf8");
+  const newest = extractHEntryBlocks(html).find((card) => card.includes('data-post-type="photo"'));
+  const url = /<a class="u-url" href="([^"]+)"/.exec(newest)[1];
+  const lead = /<a class="hero-lead" href="([^"]+)" aria-label="Newest photo[^"]*">([\s\S]*?)<\/a>/.exec(html);
+  assert.ok(lead, "no lead photo");
+  assert.equal(lead[1], url);
+  assert.match(lead[2], /loading="lazy"/, "a look that hides the photo would still download it");
+});
+
 check("the archive listing never embeds a full post body — no content-grid/e-content inside any <li>", () => {
   // The first pass at this
   // listing rendered the same content-grid e-content div the permalink page

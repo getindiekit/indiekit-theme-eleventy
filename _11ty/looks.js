@@ -43,6 +43,21 @@ export const LOOKS = {
 			{ family: "Instrument Sans", dir: "instrument-sans", preload: "instrument-sans-latin.woff2" },
 		],
 	},
+	front: {
+		theme: {
+			primary: "#ff6a45",
+			secondary: "#e9dfd2",
+			surface: "#91857a",
+			scheme: "dark",
+			fonts: { heading: "Archivo", body: "Source Serif 4, Georgia, serif", mono: "Consolas, Monaco" },
+			rail: { side: "end", width: "17.5rem" },
+		},
+		fonts: [
+			{ family: "Archivo", dir: "archivo", preload: "archivo-latin.woff2" },
+			{ family: "Source Serif 4", dir: "source-serif-4", preload: "source-serif-4-latin.woff2" },
+			{ family: "Source Sans 3", dir: "source-sans-3", preload: "source-sans-3-latin.woff2" },
+		],
+	},
 };
 
 export const DEFAULT_LOOK = "blocks";

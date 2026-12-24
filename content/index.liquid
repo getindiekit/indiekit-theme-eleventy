@@ -8,6 +8,7 @@ eleventyImport:
 ---
 {%- assign nowPage = collections.page | where: "url", "/now/" | first -%}
 {%- if nowPage.data.defaultPage %}{% assign nowPage = "" %}{% endif -%}
+{%- assign leadPost = collections.post | where: "data.postType", "photo" | last -%}
 {% include "partials/hero.liquid" %}
 {%- if collections.post.size > 0 %}
 {%- comment %} Two steps: LiquidJS applies `limit` before `reversed`, which would

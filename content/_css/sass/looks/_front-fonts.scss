@@ -1,0 +1,7 @@
+@use "face" as *;
+
+// One weight at one width: this look has no other heading.
+@include face(Archivo, "archivo/archivo", 900, $stretch: 80%);
+@include face("Source Serif 4", "source-serif-4/source-serif-4", 400 700);
+@include face("Source Serif 4", "source-serif-4/source-serif-4-italic", 400 700, italic);
+@include face("Source Sans 3", "source-sans-3/source-sans-3", 400 700);
