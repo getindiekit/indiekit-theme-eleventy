@@ -12,9 +12,10 @@ partials/post-type-icon.liquid.
 {%- assign content = post.templateContent -%}
 {%- assign date = post.data.date -%}
 <article class="{% if postType == "event" %}h-event{% else %}h-entry{% endif %} post t-{{ postType }}" data-post-type="{{ postType }}">
+	{%- assign time = date | postTime %}
 	<header class="post-meta">
 		<span class="post-type">{{ iconHtml }}{{ postType | typeLabel }}</span>
-		<a class="u-url" href="{{ page.url }}"><time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | listingDate }}</time></a>
+		<a class="u-url" href="{{ page.url }}"><time class="dt-published" datetime="{{ date | isoInstant }}"><span class="post-day">{{ date | listingDate }}</span>{% if time != "" %} <span class="post-time">{{ time }}</span>{% endif %}</time></a>
 	</header>
 	{% include "partials/author-card.liquid" %}
 {%- case postType %}

@@ -6,6 +6,8 @@ Markdown files into `content/`, and this theme turns them into a website.
 
 ![The homepage in the Blocks look: a purple panel introducing the site owner, a grid of post cards, and the menu on the right](docs/blocks.webp)
 
+![The homepage in the Daybook look: a blue sidebar on the left, and posts on white pages under a large number for the day](docs/daybook.webp)
+
 It started as a **port of [zachleat.com](https://github.com/zachleat/zachleat.com)**
 — Zach Leatherman's personal site — adapted into a general-purpose Indiekit
 theme, and has its own design since. The source repo declares `"license": "MIT"` in its `package.json` but
@@ -164,13 +166,13 @@ Every key:
 | `author.me` | A list of your other profile URLs. Each becomes a `rel="me"` link. |
 | `author.fediverse` | Your fediverse handle, for the `fediverse:creator` meta tag. |
 | `timezone` | An IANA timezone name (e.g. `Europe/Brussels`). All dates render in this zone, regardless of what timezone the build machine is in, so a build is reproducible no matter where it runs. Falls back to UTC if unset. |
-| `theme.look` | The design of the site. `blocks`, the only one so far: solid colour panels and geometric shapes. A look brings its own defaults for the `theme.*` keys below; any key you set wins over them. |
+| `theme.look` | The design of the site. `blocks` (the default): solid colour panels and geometric shapes. `daybook`: a diary, with a coloured sidebar on the left, white pages and the posts under one large number per day. A look brings its own defaults for the `theme.*` keys below; any key you set wins over them. |
 | `theme.primary`, `theme.secondary`, `theme.surface` | Six-digit hex. Every colour on the site is derived from these three; contrast is enforced, so a pale primary is darkened until links pass 4.5:1. Also settable as `INDIEKIT_COLOR_PRIMARY` / `_SECONDARY` / `_SURFACE`. |
 | `theme.scheme` | `auto` (follows the visitor's OS), `light`, or `dark`. Dark is derived from the same three colours. |
 | `theme.schemeToggle` | `true` shows a light/dark toggle beside the site title. A visitor's choice is remembered in their browser and wins over `theme.scheme`; choosing what the site would show anyway clears it. |
-| `theme.fonts.heading`, `.body`, `.mono` | Font-family lists. In the Blocks look, Gabarito for headings and Figtree for text, both shipped with the theme and downloaded only when used. System fallbacks are added for you. |
+| `theme.fonts.heading`, `.body`, `.mono` | Font-family lists. Blocks has Gabarito and Figtree, Daybook has Newsreader. They are shipped with the theme and downloaded only when used. System fallbacks are added for you. |
 | `theme.shape` | `sharp` (square corners) or `rounded`. |
-| `theme.rail.side`, `theme.rail.width` | `end` (right in LTR, the default) or `start`; a CSS length (rem, em, px, ch, vw, vh, %) or a clamp/min/max/calc expression for the rail column. |
+| `theme.rail.side`, `theme.rail.width` | The side the menu is on, `start` (left in English) or `end`, and its width: a CSS length (rem, em, px, ch, vw, vh, %) or a clamp/min/max/calc expression. |
 | `theme.measure` | Content column width — a CSS length (rem, em, px, ch, vw, vh, %) or a clamp/min/max/calc expression. |
 | `theme.signature.anchors` | The `#` links on headings. On by default. |
 | `speedlify.enabled` | Turns the `<speedlify2-score>` Lighthouse-score widget on or off, site-wide. |
@@ -286,18 +288,20 @@ npm run demo:serve      # then open /articles/fixture-article/
 
 ### Previewing the theme variants side by side
 
-Three dev servers, three ports, each a live Eleventy watcher over the same
+Four dev servers, four ports, each a live Eleventy watcher over the same
 source with the demo identity and webmentions loaded:
 
 ```sh
 npm run demo:serve         # :8090  the shipped default — theme.scheme "auto" follows your OS
 npm run demo:serve:light   # :8091  the same default forced to light, for comparing against dark
+npm run demo:serve:daybook # :8093  the Daybook look
 npm run demo:serve:knobs   # :8092  every knob at its non-default: dark, rounded, menu on the left,
                            #        other fonts, no anchors, no toggle
 ```
 
 Run them in separate terminals; each watches the source and rebuilds its own
-output directory (`_site-demo`, `_site-demo-light`, `_site-demo-knobs`). If a
+output directory (`_site-demo`, `_site-demo-light`,
+`_site-demo-daybook`, `_site-demo-knobs`). If a
 port is taken, Eleventy steps to the next free one and prints the URL it chose,
 so read the `Server at` line rather than assuming the number.
 

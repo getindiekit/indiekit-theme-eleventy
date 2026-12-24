@@ -367,6 +367,13 @@ export default function (eleventyConfig) {
     return inZone.toFormat(inZone.year === currentYear ? "d MMM" : "d MMM yyyy");
   });
 
+  // The time of day, for looks that print the day once above its posts. Empty at
+  // midnight: that is a date written without a time.
+  eleventyConfig.addLiquidFilter("postTime", function (dateValue) {
+    const inZone = resolveDate(dateValue, this.page?.inputPath, TIME_ZONE)?.setZone(TIME_ZONE).setLocale(siteData.locale);
+    return !inZone || inZone.hour + inZone.minute === 0 ? "" : inZone.toLocaleString(DateTime.TIME_SIMPLE);
+  });
+
   return {
     dir: {
       input: "content",

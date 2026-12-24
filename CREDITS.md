@@ -53,8 +53,10 @@ Every dependency is MIT licensed.
 | `markdown-it-table-of-contents` | Chris Maas |
 | `sanitize-html` | Apostrophe Technologies |
 
-Fonts: **[Gabarito](https://github.com/naipefoundry/gabarito)** by Naipe Foundry
-and **[Figtree](https://github.com/erikdkennedy/figtree)** by Erik Kennedy, both
+Fonts: **[Gabarito](https://github.com/naipefoundry/gabarito)** by Naipe Foundry,
+**[Figtree](https://github.com/erikdkennedy/figtree)** by Erik Kennedy,
+**[Newsreader](https://github.com/productiontype/Newsreader)** by Production Type and
+**[Instrument Sans](https://github.com/Instrument/instrument-sans)** by Instrument, all
 under the SIL Open Font License, shipped in `fonts/` with their licences.
 
 Icons are **Font Awesome**, via `@11ty/font-awesome`. Avatars in webmention

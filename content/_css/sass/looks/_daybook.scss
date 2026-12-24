@@ -1,0 +1,481 @@
+// Daybook. A bound diary: a coloured cover down one side, white pages, one large
+// numeral per day. Newsreader does the talking, Instrument Sans the labels, and
+// the secondary colour is a highlighter pen.
+@use "../config";
+@use "daybook-fonts";
+
+:root {
+	--gap: 1.25rem;
+	--font-small: "Instrument Sans", system-ui, sans-serif;
+	--c-bg: white;
+	--rule: 3px solid var(--c-link);
+}
+
+body {
+	font-size: 1.1875rem;
+	line-height: 1.55;
+}
+h1,
+h2,
+h3 {
+	font-weight: 400;
+	letter-spacing: -0.02em;
+}
+.body-grid {
+	max-width: none;
+	padding: 0;
+	gap: 0;
+	align-items: stretch;
+}
+.content-main {
+	width: 100%;
+	max-width: 62rem;
+	margin-inline: auto;
+	padding: 0 clamp(1.25rem, 5vw, 4.5rem) 3rem;
+}
+.content-main > :first-child {
+	margin-top: 2.75rem;
+}
+@media (min-width: config.$twoColLayoutMinWidth) {
+	.body-grid {
+		min-height: 100vh;
+	}
+	.content-main > :first-child {
+		margin-top: 5.5rem;
+	}
+}
+
+/* --- Sidebar: the cover --------------------------------------------------- */
+
+.rail {
+	--c-focus: var(--on-primary);
+	gap: 2.125rem;
+	padding: 2.125rem 1.5rem;
+	background-color: var(--primary);
+	color: var(--on-primary);
+	font: 0.9375rem/1.45 var(--font-small);
+}
+.rail-head {
+	align-items: flex-start;
+}
+.scheme-toggle {
+	margin: -0.75rem -0.75rem 0 0;
+}
+.rail-name {
+	flex-direction: column;
+	align-items: flex-start;
+	font: italic 400 1.875rem/1 var(--font-heading);
+	letter-spacing: -0.01em;
+}
+.rail-name img {
+	width: 7rem;
+	height: 8.75rem;
+	object-position: 50% 0;
+	border-radius: var(--radius);
+}
+.menu li {
+	border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.menu a {
+	padding: 0.55rem 0;
+}
+.menu a:hover {
+	text-decoration: underline;
+}
+.menu [aria-current] {
+	padding-inline: 0.5rem;
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+	font-weight: 600;
+}
+.rail h2 {
+	margin: 0 0 var(--space-s);
+	font: italic 400 1.25rem/1.2 var(--font-heading);
+}
+.activity-bars i {
+	background-color: var(--secondary);
+}
+.h-card-identity {
+	font: italic 400 1.25rem/1.2 var(--font-heading);
+}
+.h-card-pronoun {
+	font: 400 0.9375rem var(--font-small);
+}
+.h-card-body > * + * {
+	margin-top: 0.4em;
+}
+
+/* --- Homepage opening ------------------------------------------------------ */
+
+/* The portrait is on the cover. */
+.hero-portrait,
+.hero-shapes {
+	display: none;
+}
+.hero {
+	margin-bottom: 4rem;
+}
+.hero h1 {
+	font-size: clamp(2.75rem, 8cqi, 4.25rem);
+	line-height: 1;
+}
+.hero .hero-note {
+	margin-top: 1.5rem;
+	font-size: clamp(1.5rem, 4.2cqi, 2.125rem);
+	line-height: 1.28;
+	letter-spacing: -0.01em;
+}
+.hero .hero-now {
+	margin-top: 1.5rem;
+	font-size: 1.25rem;
+}
+.hero-now b {
+	margin-inline-end: 0.35em;
+	padding: 0.05em 0.35em;
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+	font-weight: 600;
+}
+.hero .follow {
+	margin-top: 1.75rem;
+}
+.follow {
+	gap: 0.5rem 1.25rem;
+	font: 600 0.9375rem/1.5 var(--font-small);
+}
+.follow a {
+	color: var(--c-link);
+}
+
+/* --- Stream: one leaf per day ---------------------------------------------- */
+
+.day {
+	display: grid;
+	grid-template-columns: 8.5rem minmax(0, 1fr);
+	column-gap: 1.75rem;
+	align-items: start;
+	border-top: var(--rule);
+	padding: 1.25rem 0 4rem;
+}
+.day > * {
+	grid-column: 2;
+}
+/* Beside every post of the day, and in view while they scroll. */
+.day > .day-date {
+	position: sticky;
+	top: 1.25rem;
+	grid-area: 1 / 1 / span 50;
+	margin: 0;
+	color: var(--c-link);
+	font: italic 400 1.125rem/1.25 var(--font-heading);
+	letter-spacing: 0;
+}
+.day-date b {
+	display: block;
+	margin: 0 0 0.12em -0.04em;
+	font: 400 6.5rem/0.8 var(--font-heading);
+	letter-spacing: -0.06em;
+	font-variant-numeric: lining-nums;
+}
+.day-date span {
+	display: block;
+}
+.post + .post {
+	margin-top: 2rem;
+	border-top: 1px solid var(--c-border);
+	padding-top: 1.25rem;
+}
+.post-meta,
+.tag,
+.cite small,
+.cite-meta,
+.event p,
+.track span,
+.syndication,
+.posts .date,
+.collection-count {
+	font-family: var(--font-small);
+}
+.post-meta {
+	color: var(--c-fg-muted);
+}
+.post-type {
+	font-weight: 600;
+}
+.post:has(.post-time) .post-day {
+	display: none;
+}
+.post-time {
+	display: inline;
+}
+.words.is-short {
+	font-size: 1.5rem;
+	line-height: 1.3;
+}
+.t-note .words.is-short {
+	font-size: clamp(1.625rem, 4.4cqi, 1.9375rem);
+	line-height: 1.24;
+	letter-spacing: -0.012em;
+}
+.post-title {
+	font-weight: 600;
+}
+.t-article .post-title {
+	font-size: clamp(1.75rem, 5cqi, 2.1875rem);
+	line-height: 1.1;
+}
+.post-title a:hover {
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+	text-decoration: none;
+}
+.post-photos[data-count="2"] {
+	grid-template-columns: 1fr 1fr;
+}
+.post-photos[data-count="3"] {
+	grid-template: 1fr 1fr / 2fr 1fr;
+}
+.post-photos[data-count="3"] > :first-child {
+	grid-row: span 2;
+}
+.post-photos[data-count="4"] {
+	grid-template: 1fr 1fr / 1fr 1fr;
+}
+.cite > a {
+	padding: 1rem 1.25rem;
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius);
+}
+.cite > a:hover {
+	border-color: var(--c-link);
+}
+.cite small {
+	color: var(--c-fg-muted);
+}
+.cite strong,
+.track strong,
+.event .post-title {
+	display: block;
+	font: 600 1.4375rem/1.2 var(--font-heading);
+	letter-spacing: -0.01em;
+}
+.event-tile {
+	min-width: 4.125rem;
+	padding: 0.3rem;
+	border: 2px solid var(--c-link);
+	color: var(--c-link);
+	font-size: 0.875rem;
+}
+.event-tile b {
+	font: 400 2rem/1 var(--font-heading);
+}
+.answer {
+	font: italic 400 1.9375rem/1.1 var(--font-heading);
+}
+.tags {
+	gap: 0.25rem 0.9rem;
+}
+.tag:not(.tag-social) {
+	color: var(--c-link);
+	font-size: 0.9375rem;
+	text-decoration: underline;
+}
+.tag-social {
+	color: var(--c-fg-muted);
+	font-weight: 600;
+}
+
+.more {
+	margin: 0;
+	border-top: var(--rule);
+	padding-top: 1.25rem;
+	font-size: 1.5rem;
+	font-style: italic;
+}
+.more a {
+	color: var(--c-link);
+}
+.empty {
+	border-top: var(--rule);
+	padding: 1.25rem 0 4rem;
+	font-size: 1.5rem;
+	font-style: italic;
+}
+
+/* --- One post -------------------------------------------------------------- */
+
+.entry {
+	border-top: var(--rule);
+	padding-top: 0.75rem;
+}
+.entry-head .post-meta {
+	color: var(--c-link);
+	font-size: 0.9375rem;
+}
+.entry-head h1:not(.sr-only) {
+	margin-top: 1.75rem;
+	font-size: clamp(2.5rem, 8.4cqi, 4.625rem);
+	line-height: 1.02;
+	letter-spacing: -0.03em;
+}
+.entry-head .entry-summary {
+	margin-top: 1.25rem;
+	color: var(--c-link);
+	font-size: clamp(1.375rem, 3.4cqi, 1.6875rem);
+	font-style: italic;
+	line-height: 1.3;
+}
+.entry-head .entry-updated {
+	margin-top: 1rem;
+	color: var(--c-fg-muted);
+	font: 0.9375rem var(--font-small);
+}
+.entry-body {
+	display: grid;
+	gap: 1.5rem;
+	margin-top: 1.75rem;
+}
+.entry-body > * {
+	min-width: 0;
+	margin: 0;
+}
+.entry-photos img {
+	max-height: 85vh;
+	object-fit: contain;
+	object-position: 0 0;
+}
+.syndication {
+	font-size: 0.9375rem;
+}
+.syndication a {
+	color: var(--c-link);
+	font-weight: 600;
+}
+
+/* --- Text ------------------------------------------------------------------ */
+
+.prose {
+	max-width: var(--measure);
+	font-size: 1.3125rem;
+	line-height: 1.58;
+}
+.prose heading-anchors > * {
+	margin-block: 0;
+}
+.prose heading-anchors > * + * {
+	margin-top: 1em;
+}
+.prose heading-anchors > :is(h2, h3) {
+	margin-top: 1.5em;
+	font-weight: 600;
+}
+.prose h2 {
+	font-size: 2rem;
+}
+.prose h3 {
+	font-size: 1.5rem;
+}
+.prose a {
+	color: var(--c-link);
+}
+.prose.is-short {
+	max-width: none;
+	font-size: clamp(1.875rem, 6.2cqi, 3.5rem);
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+}
+:is(.t-photo, .t-video, .t-audio, .t-reply) .prose.is-short {
+	font-size: clamp(1.625rem, 4.2cqi, 2.25rem);
+	line-height: 1.2;
+}
+/* The first paragraph speaks; the rest reads. */
+.prose.is-short p:not(:first-child) {
+	font-size: 1.3125rem;
+	line-height: 1.5;
+	letter-spacing: 0;
+}
+
+/* --- Pages of lists -------------------------------------------------------- */
+
+.page-title {
+	margin-bottom: 2.5rem;
+	font-size: clamp(2.5rem, 8cqi, 4.25rem);
+	line-height: 1;
+}
+.list-page h2:not(.day-date) {
+	margin: 2.5rem 0 0.75rem;
+	color: var(--c-link);
+	font-size: 2rem;
+	font-style: italic;
+}
+.posts li,
+.collection-list li {
+	border-top: 1px solid var(--c-border);
+	padding: 0.65rem 0;
+}
+.collection-list a {
+	font-size: 1.5rem;
+	line-height: 1.2;
+	text-decoration: none;
+}
+.collection-list a:hover {
+	text-decoration: underline;
+}
+
+@media (max-width: config.$oneColLayoutMaxWidth) {
+	.rail {
+		gap: 0;
+		margin-bottom: 0;
+		padding: 0.75rem 1.25rem;
+	}
+	.rail-head,
+	.rail-name {
+		flex-direction: row;
+		align-items: center;
+	}
+	.scheme-toggle {
+		margin: 0;
+	}
+	.rail-name {
+		font-size: 1.5rem;
+	}
+	.rail-name img {
+		width: 3.25rem;
+		height: 4rem;
+	}
+	.rail > .menu,
+	.rail > .h-card {
+		margin-top: 1rem;
+	}
+}
+@container main (max-width: 36rem) {
+	.day {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 1.25rem;
+		padding-bottom: 3rem;
+	}
+	.day > * {
+		grid-column: 1;
+	}
+	.day > .day-date {
+		position: static;
+		grid-area: auto;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: 0 0.4em;
+	}
+	.day-date b {
+		margin-bottom: 0;
+		font-size: 4.75rem;
+	}
+	.post + .post {
+		margin-top: 0.75rem;
+	}
+	.posts li {
+		flex-wrap: wrap;
+	}
+	.posts .tags {
+		display: none;
+	}
+}

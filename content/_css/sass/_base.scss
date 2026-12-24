@@ -272,6 +272,13 @@ p {
 	font-weight: 700;
 	text-decoration: none;
 }
+.post-day {
+	white-space: nowrap;
+}
+/* For looks that show the day once, above its posts. */
+.post-time {
+	display: none;
+}
 .post-meta .u-url {
 	margin-inline-start: auto;
 	text-decoration: none;
