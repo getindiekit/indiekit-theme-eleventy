@@ -213,6 +213,10 @@ h5 {
 		// https://utopia.fyi/clamp/calculator/?a=960,1600,44%E2%80%9490
 		--fluid-type: clamp(2.75rem, -1.5625rem + 7.1875vw, 5.625rem); /* 44px—90px /23 */
 	}
+	/* A list title labels the posts under it: one size, the same as on mobile. */
+	.layout-list .primary-title {
+		--fluid-type: 2.75rem; /* 44px */
+	}
 }
 
 /* Hyphenation */

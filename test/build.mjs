@@ -206,6 +206,18 @@ check("post title, date and tags share the text column", () => {
   assert.match(css, /\.tmpl-page \.content-main\s*>\s*article\s*>\s*\*\s*\{[^}]*grid-column:\s*2/);
 });
 
+// A list title is a label for the posts under it, so it must not grow with the
+// screen like the hero title does.
+check("list pages have one title each, at a fixed size", () => {
+  const css = readFileSync("_site/_css/initial.css", "utf8");
+  assert.match(css, /\.layout-list \.primary-title\s*\{\s*--fluid-type:\s*2\.75rem/);
+  for (const page of ["archive/index.html", "notes/index.html", "collections/index.html", "search/index.html", "404.html"]) {
+    const html = readFileSync(`_site/${page}`, "utf8");
+    assert.ok(html.includes('class="layout-list"'), `${page} does not use the list layout`);
+    assert.equal(html.match(/<h1\b/g)?.length, 1, `${page} should have exactly one <h1>`);
+  }
+});
+
 check("compiles sass to css", () => {
   // Scoped to this theme's own two bundles. An unscoped glob picks up
   // pagefind's shipped UI CSS (which animates) and opengraph.css,
