@@ -198,6 +198,7 @@ export default function(eleventyConfig) {
 
 	/* Hosted image service to optimize webmention photos */
 	eleventyConfig.addLiquidFilter("eleventyImageServiceAvatar", (url) => {
+		if (url.startsWith("/")) return url; // this site's own, as in the demo
 		return `https://v1.image.11ty.dev/${encodeURIComponent(url)}/jpeg/72/`;
 	});
 

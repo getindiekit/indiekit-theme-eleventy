@@ -1,0 +1,1190 @@
+{
+  "children": [
+    {
+      "type": "entry",
+      "wm-id": 3001,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://ines.example/1",
+      "published": "2026-12-23T08:10:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3002,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://june.example/2",
+      "published": "2026-12-23T09:11:00Z",
+      "author": {
+        "name": "June Okafor",
+        "url": "https://june.example/",
+        "photo": "/media/avatars/june.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3003,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://pavel.example/3",
+      "published": "2026-12-23T10:12:00Z",
+      "author": {
+        "name": "Pavel Novak",
+        "url": "https://pavel.example/",
+        "photo": "/media/avatars/pavel.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3004,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://rosa.example/4",
+      "published": "2026-12-23T11:13:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3005,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://priya.example/5",
+      "published": "2026-12-23T12:14:00Z",
+      "author": {
+        "name": "Priya Nair",
+        "url": "https://priya.example/",
+        "photo": "/media/avatars/priya.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3006,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://noor.example/6",
+      "published": "2026-12-23T13:15:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3007,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://lina.example/7",
+      "published": "2026-12-23T14:16:00Z",
+      "author": {
+        "name": "Lina Berg",
+        "url": "https://lina.example/",
+        "photo": "/media/avatars/lina.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3008,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://ida.example/8",
+      "published": "2026-12-23T15:17:00Z",
+      "author": {
+        "name": "Ida Winther",
+        "url": "https://ida.example/",
+        "photo": "/media/avatars/ida.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3009,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://theo.example/9",
+      "published": "2026-12-23T16:18:00Z",
+      "author": {
+        "name": "Theo Marsh",
+        "url": "https://theo.example/",
+        "photo": "/media/avatars/theo.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3010,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://oskar.example/10",
+      "published": "2026-12-23T17:19:00Z",
+      "author": {
+        "name": "Oskar Lind",
+        "url": "https://oskar.example/",
+        "photo": "/media/avatars/oskar.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3011,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://mika.example/11",
+      "published": "2026-12-23T18:10:00Z",
+      "author": {
+        "name": "Mika Laurent",
+        "url": "https://mika.example/",
+        "photo": "/media/avatars/mika.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3012,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://emil.example/12",
+      "published": "2026-12-23T19:11:00Z",
+      "author": {
+        "name": "Emil Strand",
+        "url": "https://emil.example/",
+        "photo": "/media/avatars/emil.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3013,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://rosa.example/13",
+      "published": "2026-12-23T08:10:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3014,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://priya.example/14",
+      "published": "2026-12-23T09:11:00Z",
+      "author": {
+        "name": "Priya Nair",
+        "url": "https://priya.example/",
+        "photo": "/media/avatars/priya.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3015,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://noor.example/15",
+      "published": "2026-12-23T10:12:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3016,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://lina.example/16",
+      "published": "2026-12-23T11:13:00Z",
+      "author": {
+        "name": "Lina Berg",
+        "url": "https://lina.example/",
+        "photo": "/media/avatars/lina.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3017,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://ida.example/17",
+      "published": "2026-12-23T12:14:00Z",
+      "author": {
+        "name": "Ida Winther",
+        "url": "https://ida.example/",
+        "photo": "/media/avatars/ida.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3020,
+      "wm-property": "in-reply-to",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://noor.example/20",
+      "published": "2026-12-22T19:40:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      },
+      "content": {
+        "text": "“A mistake should have an address” and now this. You are writing the manual for the rest of us, one post at a time."
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3021,
+      "wm-property": "in-reply-to",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://mika.example/21",
+      "published": "2026-12-23T08:05:00Z",
+      "author": {
+        "name": "Mika Laurent",
+        "url": "https://mika.example/",
+        "photo": "/media/avatars/mika.svg"
+      },
+      "content": {
+        "text": "I tried the table on paper before opening the editor. Found two bugs, and I hadn’t written any code yet."
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3022,
+      "wm-property": "in-reply-to",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-letter/",
+      "url": "https://rosa.example/22",
+      "published": "2026-12-23T12:30:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      },
+      "content": {
+        "text": "The wide margin is the best advice in here."
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3023,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://mika.example/23",
+      "published": "2026-12-24T08:10:00Z",
+      "author": {
+        "name": "Mika Laurent",
+        "url": "https://mika.example/",
+        "photo": "/media/avatars/mika.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3024,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://emil.example/24",
+      "published": "2026-12-24T09:11:00Z",
+      "author": {
+        "name": "Emil Strand",
+        "url": "https://emil.example/",
+        "photo": "/media/avatars/emil.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3025,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://ines.example/25",
+      "published": "2026-12-24T10:12:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3026,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://june.example/26",
+      "published": "2026-12-24T11:13:00Z",
+      "author": {
+        "name": "June Okafor",
+        "url": "https://june.example/",
+        "photo": "/media/avatars/june.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3027,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://pavel.example/27",
+      "published": "2026-12-24T12:14:00Z",
+      "author": {
+        "name": "Pavel Novak",
+        "url": "https://pavel.example/",
+        "photo": "/media/avatars/pavel.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3028,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://rosa.example/28",
+      "published": "2026-12-24T13:15:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3029,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://priya.example/29",
+      "published": "2026-12-24T14:16:00Z",
+      "author": {
+        "name": "Priya Nair",
+        "url": "https://priya.example/",
+        "photo": "/media/avatars/priya.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3030,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://noor.example/30",
+      "published": "2026-12-24T15:17:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3031,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://lina.example/31",
+      "published": "2026-12-24T16:18:00Z",
+      "author": {
+        "name": "Lina Berg",
+        "url": "https://lina.example/",
+        "photo": "/media/avatars/lina.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3032,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://emil.example/32",
+      "published": "2026-12-24T08:10:00Z",
+      "author": {
+        "name": "Emil Strand",
+        "url": "https://emil.example/",
+        "photo": "/media/avatars/emil.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3033,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://ines.example/33",
+      "published": "2026-12-24T09:11:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3034,
+      "wm-property": "in-reply-to",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://june.example/34",
+      "published": "2026-12-24T15:02:00Z",
+      "author": {
+        "name": "June Okafor",
+        "url": "https://june.example/",
+        "photo": "/media/avatars/june.svg"
+      },
+      "content": {
+        "text": "Being late has never looked this good."
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3035,
+      "wm-property": "in-reply-to",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-canal/",
+      "url": "https://emil.example/35",
+      "published": "2026-12-24T15:40:00Z",
+      "author": {
+        "name": "Emil Strand",
+        "url": "https://emil.example/",
+        "photo": "/media/avatars/emil.svg"
+      },
+      "content": {
+        "text": "That yellow roof! Which bridge are you standing on?"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3036,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://theo.example/36",
+      "published": "2026-12-24T08:10:00Z",
+      "author": {
+        "name": "Theo Marsh",
+        "url": "https://theo.example/",
+        "photo": "/media/avatars/theo.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3037,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://oskar.example/37",
+      "published": "2026-12-24T09:11:00Z",
+      "author": {
+        "name": "Oskar Lind",
+        "url": "https://oskar.example/",
+        "photo": "/media/avatars/oskar.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3038,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://mika.example/38",
+      "published": "2026-12-24T10:12:00Z",
+      "author": {
+        "name": "Mika Laurent",
+        "url": "https://mika.example/",
+        "photo": "/media/avatars/mika.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3039,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://emil.example/39",
+      "published": "2026-12-24T11:13:00Z",
+      "author": {
+        "name": "Emil Strand",
+        "url": "https://emil.example/",
+        "photo": "/media/avatars/emil.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3040,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://ines.example/40",
+      "published": "2026-12-24T12:14:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3041,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://june.example/41",
+      "published": "2026-12-24T13:15:00Z",
+      "author": {
+        "name": "June Okafor",
+        "url": "https://june.example/",
+        "photo": "/media/avatars/june.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3042,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://pavel.example/42",
+      "published": "2026-12-24T14:16:00Z",
+      "author": {
+        "name": "Pavel Novak",
+        "url": "https://pavel.example/",
+        "photo": "/media/avatars/pavel.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3043,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://noor.example/43",
+      "published": "2026-12-24T08:10:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3044,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://lina.example/44",
+      "published": "2026-12-24T09:11:00Z",
+      "author": {
+        "name": "Lina Berg",
+        "url": "https://lina.example/",
+        "photo": "/media/avatars/lina.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3045,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://ida.example/45",
+      "published": "2026-12-24T10:12:00Z",
+      "author": {
+        "name": "Ida Winther",
+        "url": "https://ida.example/",
+        "photo": "/media/avatars/ida.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3046,
+      "wm-property": "in-reply-to",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-coffee/",
+      "url": "https://theo.example/46",
+      "published": "2026-12-24T11:31:00Z",
+      "author": {
+        "name": "Theo Marsh",
+        "url": "https://theo.example/",
+        "photo": "/media/avatars/theo.svg"
+      },
+      "content": {
+        "text": "Framing this for the kitchen."
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3047,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://june.example/47",
+      "published": "2026-12-18T08:10:00Z",
+      "author": {
+        "name": "June Okafor",
+        "url": "https://june.example/",
+        "photo": "/media/avatars/june.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3048,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://pavel.example/48",
+      "published": "2026-12-18T09:11:00Z",
+      "author": {
+        "name": "Pavel Novak",
+        "url": "https://pavel.example/",
+        "photo": "/media/avatars/pavel.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3049,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://rosa.example/49",
+      "published": "2026-12-18T10:12:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3050,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://priya.example/50",
+      "published": "2026-12-18T11:13:00Z",
+      "author": {
+        "name": "Priya Nair",
+        "url": "https://priya.example/",
+        "photo": "/media/avatars/priya.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3051,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://noor.example/51",
+      "published": "2026-12-18T12:14:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3052,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://lina.example/52",
+      "published": "2026-12-18T13:15:00Z",
+      "author": {
+        "name": "Lina Berg",
+        "url": "https://lina.example/",
+        "photo": "/media/avatars/lina.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3053,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://ines.example/53",
+      "published": "2026-12-18T08:10:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3054,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://june.example/54",
+      "published": "2026-12-18T09:11:00Z",
+      "author": {
+        "name": "June Okafor",
+        "url": "https://june.example/",
+        "photo": "/media/avatars/june.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3055,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://pavel.example/55",
+      "published": "2026-12-18T10:12:00Z",
+      "author": {
+        "name": "Pavel Novak",
+        "url": "https://pavel.example/",
+        "photo": "/media/avatars/pavel.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3056,
+      "wm-property": "repost-of",
+      "wm-target": "http://localhost:8080/notes/fixture-demo-cards/",
+      "url": "https://rosa.example/56",
+      "published": "2026-12-18T11:13:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3057,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-saturday/",
+      "url": "https://priya.example/57",
+      "published": "2026-12-20T08:10:00Z",
+      "author": {
+        "name": "Priya Nair",
+        "url": "https://priya.example/",
+        "photo": "/media/avatars/priya.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3058,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-saturday/",
+      "url": "https://noor.example/58",
+      "published": "2026-12-20T09:11:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3059,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-saturday/",
+      "url": "https://lina.example/59",
+      "published": "2026-12-20T10:12:00Z",
+      "author": {
+        "name": "Lina Berg",
+        "url": "https://lina.example/",
+        "photo": "/media/avatars/lina.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3060,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-saturday/",
+      "url": "https://ida.example/60",
+      "published": "2026-12-20T11:13:00Z",
+      "author": {
+        "name": "Ida Winther",
+        "url": "https://ida.example/",
+        "photo": "/media/avatars/ida.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3061,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-saturday/",
+      "url": "https://theo.example/61",
+      "published": "2026-12-20T12:14:00Z",
+      "author": {
+        "name": "Theo Marsh",
+        "url": "https://theo.example/",
+        "photo": "/media/avatars/theo.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3062,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/videos/fixture-demo-loom/",
+      "url": "https://oskar.example/62",
+      "published": "2026-12-15T08:10:00Z",
+      "author": {
+        "name": "Oskar Lind",
+        "url": "https://oskar.example/",
+        "photo": "/media/avatars/oskar.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3063,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/videos/fixture-demo-loom/",
+      "url": "https://mika.example/63",
+      "published": "2026-12-15T09:11:00Z",
+      "author": {
+        "name": "Mika Laurent",
+        "url": "https://mika.example/",
+        "photo": "/media/avatars/mika.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3064,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/videos/fixture-demo-loom/",
+      "url": "https://emil.example/64",
+      "published": "2026-12-15T10:12:00Z",
+      "author": {
+        "name": "Emil Strand",
+        "url": "https://emil.example/",
+        "photo": "/media/avatars/emil.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3065,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/videos/fixture-demo-loom/",
+      "url": "https://ines.example/65",
+      "published": "2026-12-15T11:13:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3066,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/audio/fixture-demo-bernoulli/",
+      "url": "https://rosa.example/66",
+      "published": "2026-12-13T08:10:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3067,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/audio/fixture-demo-bernoulli/",
+      "url": "https://priya.example/67",
+      "published": "2026-12-13T09:11:00Z",
+      "author": {
+        "name": "Priya Nair",
+        "url": "https://priya.example/",
+        "photo": "/media/avatars/priya.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3068,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/audio/fixture-demo-bernoulli/",
+      "url": "https://noor.example/68",
+      "published": "2026-12-13T10:12:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3069,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-stars/",
+      "url": "https://noor.example/69",
+      "published": "2026-09-28T08:10:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3070,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-stars/",
+      "url": "https://lina.example/70",
+      "published": "2026-09-28T09:11:00Z",
+      "author": {
+        "name": "Lina Berg",
+        "url": "https://lina.example/",
+        "photo": "/media/avatars/lina.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3071,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-stars/",
+      "url": "https://ida.example/71",
+      "published": "2026-09-28T10:12:00Z",
+      "author": {
+        "name": "Ida Winther",
+        "url": "https://ida.example/",
+        "photo": "/media/avatars/ida.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3072,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-stars/",
+      "url": "https://theo.example/72",
+      "published": "2026-09-28T11:13:00Z",
+      "author": {
+        "name": "Theo Marsh",
+        "url": "https://theo.example/",
+        "photo": "/media/avatars/theo.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3073,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-stars/",
+      "url": "https://oskar.example/73",
+      "published": "2026-09-28T12:14:00Z",
+      "author": {
+        "name": "Oskar Lind",
+        "url": "https://oskar.example/",
+        "photo": "/media/avatars/oskar.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3074,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-stars/",
+      "url": "https://mika.example/74",
+      "published": "2026-09-28T13:15:00Z",
+      "author": {
+        "name": "Mika Laurent",
+        "url": "https://mika.example/",
+        "photo": "/media/avatars/mika.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3075,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-stars/",
+      "url": "https://emil.example/75",
+      "published": "2026-09-28T14:16:00Z",
+      "author": {
+        "name": "Emil Strand",
+        "url": "https://emil.example/",
+        "photo": "/media/avatars/emil.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3076,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/photos/fixture-demo-stars/",
+      "url": "https://ines.example/76",
+      "published": "2026-09-28T15:17:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3077,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-own-site/",
+      "url": "https://mika.example/77",
+      "published": "2026-11-29T08:10:00Z",
+      "author": {
+        "name": "Mika Laurent",
+        "url": "https://mika.example/",
+        "photo": "/media/avatars/mika.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3078,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-own-site/",
+      "url": "https://emil.example/78",
+      "published": "2026-11-29T09:11:00Z",
+      "author": {
+        "name": "Emil Strand",
+        "url": "https://emil.example/",
+        "photo": "/media/avatars/emil.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3079,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-own-site/",
+      "url": "https://ines.example/79",
+      "published": "2026-11-29T10:12:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3080,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-own-site/",
+      "url": "https://june.example/80",
+      "published": "2026-11-29T11:13:00Z",
+      "author": {
+        "name": "June Okafor",
+        "url": "https://june.example/",
+        "photo": "/media/avatars/june.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3081,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-own-site/",
+      "url": "https://pavel.example/81",
+      "published": "2026-11-29T12:14:00Z",
+      "author": {
+        "name": "Pavel Novak",
+        "url": "https://pavel.example/",
+        "photo": "/media/avatars/pavel.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3082,
+      "wm-property": "like-of",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-own-site/",
+      "url": "https://rosa.example/82",
+      "published": "2026-11-29T13:15:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3083,
+      "wm-property": "in-reply-to",
+      "wm-target": "http://localhost:8080/articles/fixture-demo-own-site/",
+      "url": "https://priya.example/83",
+      "published": "2026-11-29T09:12:00Z",
+      "author": {
+        "name": "Priya Nair",
+        "url": "https://priya.example/",
+        "photo": "/media/avatars/priya.svg"
+      },
+      "content": {
+        "text": "“If one of those places closes, I lose a copy.” That sentence made me set up my own site this morning."
+      }
+    },
+    {
+      "type": "entry",
+      "wm-id": 3084,
+      "wm-property": "rsvp",
+      "wm-target": "http://localhost:8080/events/fixture-demo-homebrew/",
+      "url": "https://ines.example/84",
+      "published": "2026-12-20T08:10:00Z",
+      "author": {
+        "name": "Inês Duarte",
+        "url": "https://ines.example/",
+        "photo": "/media/avatars/ines.svg"
+      },
+      "rsvp": "yes"
+    },
+    {
+      "type": "entry",
+      "wm-id": 3085,
+      "wm-property": "rsvp",
+      "wm-target": "http://localhost:8080/events/fixture-demo-homebrew/",
+      "url": "https://june.example/85",
+      "published": "2026-12-20T09:11:00Z",
+      "author": {
+        "name": "June Okafor",
+        "url": "https://june.example/",
+        "photo": "/media/avatars/june.svg"
+      },
+      "rsvp": "yes"
+    },
+    {
+      "type": "entry",
+      "wm-id": 3086,
+      "wm-property": "rsvp",
+      "wm-target": "http://localhost:8080/events/fixture-demo-homebrew/",
+      "url": "https://pavel.example/86",
+      "published": "2026-12-20T10:12:00Z",
+      "author": {
+        "name": "Pavel Novak",
+        "url": "https://pavel.example/",
+        "photo": "/media/avatars/pavel.svg"
+      },
+      "rsvp": "yes"
+    },
+    {
+      "type": "entry",
+      "wm-id": 3087,
+      "wm-property": "rsvp",
+      "wm-target": "http://localhost:8080/events/fixture-demo-homebrew/",
+      "url": "https://rosa.example/87",
+      "published": "2026-12-20T11:13:00Z",
+      "author": {
+        "name": "Rosa Keller",
+        "url": "https://rosa.example/",
+        "photo": "/media/avatars/rosa.svg"
+      },
+      "rsvp": "yes"
+    },
+    {
+      "type": "entry",
+      "wm-id": 3088,
+      "wm-property": "rsvp",
+      "wm-target": "http://localhost:8080/events/fixture-demo-homebrew/",
+      "url": "https://priya.example/88",
+      "published": "2026-12-20T12:14:00Z",
+      "author": {
+        "name": "Priya Nair",
+        "url": "https://priya.example/",
+        "photo": "/media/avatars/priya.svg"
+      },
+      "rsvp": "yes"
+    },
+    {
+      "type": "entry",
+      "wm-id": 3089,
+      "wm-property": "rsvp",
+      "wm-target": "http://localhost:8080/events/fixture-demo-homebrew/",
+      "url": "https://noor.example/89",
+      "published": "2026-12-20T08:10:00Z",
+      "author": {
+        "name": "Noor Haddad",
+        "url": "https://noor.example/",
+        "photo": "/media/avatars/noor.svg"
+      },
+      "rsvp": "maybe"
+    },
+    {
+      "type": "entry",
+      "wm-id": 3090,
+      "wm-property": "rsvp",
+      "wm-target": "http://localhost:8080/events/fixture-demo-homebrew/",
+      "url": "https://lina.example/90",
+      "published": "2026-12-20T09:11:00Z",
+      "author": {
+        "name": "Lina Berg",
+        "url": "https://lina.example/",
+        "photo": "/media/avatars/lina.svg"
+      },
+      "rsvp": "maybe"
+    },
+    {
+      "type": "entry",
+      "wm-id": 3091,
+      "wm-property": "rsvp",
+      "wm-target": "http://localhost:8080/events/fixture-demo-homebrew/",
+      "url": "https://pavel.example/91",
+      "published": "2026-12-20T08:10:00Z",
+      "author": {
+        "name": "Pavel Novak",
+        "url": "https://pavel.example/",
+        "photo": "/media/avatars/pavel.svg"
+      },
+      "rsvp": "no"
+    }
+  ]
+}

@@ -152,7 +152,7 @@ h1 {
 	background-color: var(--secondary);
 	color: var(--on-secondary);
 }
-.follow {
+.hero .follow {
 	margin-top: 1.6rem;
 }
 .follow a {
@@ -348,6 +348,10 @@ h1 {
 	}
 	.post:is(.t-photo, .t-video) {
 		grid-row: span 2;
+	}
+	/* Only wide posts, as on /photos/: two by two, with no empty third. */
+	.stream:not(:has(.post:not(.t-article, .t-photo, .t-video))) .post {
+		grid-column: span 3;
 	}
 }
 @container main (max-width: 44rem) {

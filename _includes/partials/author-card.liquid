@@ -25,4 +25,4 @@ eleventy:ignore on the avatar: the eleventy-img transform processes literal
 an IndieAuth profile photo) that the transform would try to fetch at build
 time and fail on. The theme's own content images are unaffected.
 {%- endcomment -%}
-{%- if site.author.name -%}<span class="p-author h-card sr-only">{% if site.author.photo %}<img class="u-photo" src="{{ site.author.photo }}" alt="" width="48" height="48" eleventy:ignore>{% endif %}{% if site.author.url %}<a class="p-name u-url" href="{{ site.author.url }}">{{ site.author.name }}</a>{% else %}<span class="p-name">{{ site.author.name }}</span>{% endif %}</span>{%- endif -%}
+{%- if site.author.name -%}<span class="p-author h-card sr-only" data-pagefind-ignore="all">{% if site.author.photo %}<img class="u-photo" src="{{ site.author.photo }}" alt="" width="48" height="48" eleventy:ignore>{% endif %}{% if site.author.url %}<a class="p-name u-url" href="{{ site.author.url }}">{{ site.author.name }}</a>{% else %}<span class="p-name">{{ site.author.name }}</span>{% endif %}</span>{%- endif -%}
