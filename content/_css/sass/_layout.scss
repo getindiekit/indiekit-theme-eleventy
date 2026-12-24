@@ -157,6 +157,28 @@
 			margin-left: auto;
 			margin-right: auto;
 		}
+		/* The title, date, tags and media of a post line up with its text. Set on
+		   the article because --measure is in em: on each child it would scale
+		   with that child's own font size. */
+		.tmpl-page .content-main > article {
+			display: grid;
+			grid-template-columns: 1fr minmax(0, var(--measure)) 1fr;
+		}
+		.tmpl-page .content-main > article > * {
+			grid-column: 2;
+			min-width: 0;
+			max-width: 100%;
+			margin-left: 0;
+			margin-right: 0;
+			overflow-wrap: break-word; /* an untitled bookmark's title is its URL */
+		}
+		.tmpl-page .content-main > article > .content-grid {
+			grid-column: 1 / -1;
+			width: 100%;
+			max-width: 56.52173913043em; /* 1300px /23 */
+			margin-left: auto;
+			margin-right: auto;
+		}
 		.tmpl-page .content-grid {
 			display: grid;
 			padding: 0;
