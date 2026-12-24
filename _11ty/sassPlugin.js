@@ -53,7 +53,6 @@ export default function(eleventyConfig, pluginOptions = {}) {
 		`$radius-avatar: ${rounded ? "50%" : "0"};`,
 		`$rail-width: ${theme.rail.width};`,
 		`$measure: ${theme.measure};`,
-		`$scheme-toggle: ${theme.schemeToggle};`,
 	].join("\n");
 
 	const themeConfigImporter = {

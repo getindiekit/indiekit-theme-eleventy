@@ -60,6 +60,10 @@ function failTopLevel(key, reason, source) {
 
 const SERVER_URL = /^https?:\/\/[^\s/]+$/;
 
+function validateLook(look) {
+	if (!Object.hasOwn(LOOKS, look)) fail("look", `expected one of ${Object.keys(LOOKS).join(", ")}, got ${JSON.stringify(look)}`);
+}
+
 // Fail the build, name the key. The audience edits JSON and never CSS, so a
 // silent fallback would hide the one mistake they can actually fix.
 // `sources` names, per key, the environment variable a value actually came
@@ -67,6 +71,7 @@ const SERVER_URL = /^https?:\/\/[^\s/]+$/;
 // points at the place a deployer would actually go fix it rather than always
 // blaming site.json even when site.json was never involved.
 export function validateTheme(theme, sources = {}) {
+	validateLook(theme.look);
 	const defaults = themeDefaults(theme.look);
 	for (const key of ["spectrum", "leader"]) {
 		if (key in (theme.signature || {})) fail(`signature.${key}`, "no longer exists, no look uses it; delete it");
@@ -155,7 +160,7 @@ export function loadSiteConfig() {
 
 	// Last wins: the look's defaults, site.json, the environment.
 	const look = config.theme?.look ?? DEFAULT_LOOK;
-	if (!Object.hasOwn(LOOKS, look)) fail("look", `expected one of ${Object.keys(LOOKS).join(", ")}, got ${JSON.stringify(look)}`);
+	validateLook(look);
 	config = merge(config, { theme: merge(themeDefaults(look), config.theme || {}) });
 	validateTheme(config.theme, sources);
 

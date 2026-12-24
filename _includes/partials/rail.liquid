@@ -35,7 +35,7 @@ and profile open below it.
 		</ul>
 	</nav>
 {%- if activity.total >= 10 and activity.recent > 0 %}
-	<section class="activity">
+	<section>
 		<h2>{{ activity.recent }} post{% unless activity.recent == 1 %}s{% endunless %} in the last year</h2>
 		<ol class="activity-bars">
 		{%- for month in activity.months %}

@@ -1,6 +1,5 @@
 ---
 layout: layouts/default.liquid
-tmpl: page
 ---
 {%- comment %} A single post. `lcp` tells the type partials they are the page, not a
    row in a list: their first image loads eagerly.
@@ -57,7 +56,7 @@ tmpl: page
 {%- if olderPost or newerPost %}
 <nav class="nextprev" data-pagefind-ignore aria-label="More posts">
 {%- if olderPost %}
-	<a class="nextprev-older" rel="prev" href="{{ olderPost.url }}"><small>Older</small>{{ olderPost.data.title | escape }}</a>
+	<a rel="prev" href="{{ olderPost.url }}"><small>Older</small>{{ olderPost.data.title | escape }}</a>
 {%- endif %}
 {%- if newerPost %}
 	<a class="nextprev-newer" rel="next" href="{{ newerPost.url }}"><small>Newer</small>{{ newerPost.data.title | escape }}</a>

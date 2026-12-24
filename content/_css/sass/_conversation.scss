@@ -24,6 +24,8 @@
 .webmentions__face,
 .static-comments-img {
 	object-fit: cover;
+	/* The avatar service sends an empty image for a site without one. */
+	background-color: var(--secondary);
 	border-radius: var(--radius-avatar);
 }
 .webmentions summary {

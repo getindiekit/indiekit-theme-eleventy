@@ -23,13 +23,13 @@
 // The one real cost of a computed `layout`: Eleventy resolves a page's
 // layout chain (Template#getData(), node_modules/@11ty/eleventy/src/
 // Template.js) — and merges that layout's OWN front matter, e.g.
-// entry.liquid's `tmpl: page`, default.liquid's `classes.body`/`modules` —
+// default.liquid's `classes.body`/`modules` —
 // by reading a plain, literal `layout` key off the page's front matter or
 // directory data BEFORE eleventyComputed ever runs. A computed `layout` is
-// invisible to that lookup, so entry.liquid's and default.liquid's own
-// front-matter data never merges in on its own. `tmpl`, `classes` and
+// invisible to that lookup, so default.liquid's own
+// front-matter data never merges in on its own. `classes` and
 // `modules` below are that same data, recomputed here so it still reaches
-// every post page; entry.liquid and default.liquid keep declaring it too,
+// every post page; default.liquid keeps declaring it too,
 // since a template not reached through this directory-wide default (a
 // custom layout set in a post's own front matter, say) still needs it from
 // its own layout chain.
@@ -122,8 +122,6 @@ export default {
 			if (isPage(data)) return "layouts/page.liquid";
 			return TYPES[dirOf(data)] ? "layouts/entry.liquid" : undefined;
 		},
-		// entry.liquid's own front matter — see the comment above.
-		tmpl: (data) => data.tmpl || (TYPES[dirOf(data)] || isPage(data) ? "page" : undefined),
 		// default.liquid's own front matter — see the comment above.
 		classes: (data) => data.classes || (TYPES[dirOf(data)] || isPage(data) ? { body: "body-grid" } : undefined),
 		modules: (data) => {

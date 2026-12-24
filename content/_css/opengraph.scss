@@ -46,7 +46,7 @@ body {
   background-image: var(--og-bgimage);
   background-size: cover;
   background-position: center;
-  color: #fff;
+  color: white;
 }
 
 .og-photo::before {
@@ -68,12 +68,12 @@ body {
 // over an arbitrary photo background without a full-bleed scrim.
 .og-box {
   display: inline;
-  padding: 0 0.2em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
 .og-photo .og-box {
+  padding: 0 0.2em;
   background-color: rgba(0, 0, 0, 0.85);
 }
 

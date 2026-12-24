@@ -5,7 +5,7 @@ forms of the Indiekit logo in the site's own colours, around the initial.
 {%- endcomment -%}
 {%- assign heroName = site.author.name | default: site.name -%}
 {%- assign heroNote = site.author.note | default: site.description -%}
-<section class="hero{% unless site.author.photo %} hero-plain{% endunless %}">
+<section class="hero">
 	<div class="hero-text">
 		<h1>{{ heroName | escape }}</h1>
 	{%- if heroNote %}

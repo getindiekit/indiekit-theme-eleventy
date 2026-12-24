@@ -173,6 +173,8 @@ p {
 	width: 2.25rem;
 	height: 2.25rem;
 	object-fit: cover;
+	/* The avatar service sends an empty image for a site without one. */
+	background-color: var(--secondary);
 	border-radius: var(--radius-avatar);
 }
 .h-card p {
@@ -311,7 +313,6 @@ p {
 .entry video {
 	display: block;
 	width: 100%;
-	background: #000;
 }
 .post audio,
 .entry audio {
@@ -365,7 +366,7 @@ p {
 	flex: none;
 	width: 4rem;
 	height: 4rem;
-	border-radius: 50%;
+	clip-path: circle();
 	background: radial-gradient(circle, var(--c-bg) 0 8%, var(--secondary) 9% 34%, var(--primary) 35%);
 }
 .event-tile {

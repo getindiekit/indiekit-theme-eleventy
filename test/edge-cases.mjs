@@ -129,7 +129,7 @@ withBuild("markup", {
     assert.ok(heading.length < 200, `the heading swallowed the page: ${heading.slice(0, 300)}`);
   });
   it("summaries, categories and alt text are escaped", (read) => {
-    assert.ok(read("articles/edge-title/index.html").includes('<p class="p-summary">A &lt;i&gt; &amp; b</p>'));
+    assert.ok(read("articles/edge-title/index.html").match(/<p class="[^"]*p-summary[^"]*">A &lt;i&gt; &amp; b<\/p>/));
     assert.ok(read("articles/edge-title/index.html").includes(">a&lt;b</a>"));
     assert.ok(read("pages/index.html").includes("<p>A &lt;i&gt; &amp; b</p>"));
     for (const page of ["photos/edge-photo/index.html", "photos/index.html"]) {
@@ -153,7 +153,7 @@ withBuild("plain text", {
     assert.equal(ld.articleBody, 'Salt & pepper, "quoted" and 2 < 3, boldly one two');
   });
   it("an excerpt never ends inside an entity", (read) => {
-    assert.match(read("notes/index.html"), /a{66} …/);
+    assert.match(read("archive/index.html"), /a{66} …/);
   });
 });
 
@@ -205,7 +205,7 @@ withBuild("tags", {
       ["/tags/edgethree/", "edgethree"],
     ]);
     for (const [href] of links) {
-      assert.equal(read(`${href.slice(1)}index.html`).match(/<li class="h-entry"/g)?.length, 1, `${href} lists the post once`);
+      assert.equal(read(`${href.slice(1)}index.html`).match(/<article class="h-entry post /g)?.length, 1, `${href} lists the post once`);
     }
     assert.throws(() => read("tags/edgeone-edgetwo-edgethree/index.html"), /ENOENT/);
   });
@@ -247,6 +247,49 @@ for (const [photo, absolute] of [
     });
   });
 }
+
+withBuild("default pages", {
+  posts: {
+    "pages/now": post("title: What I am doing\nsummary: Moving house.", "Boxes everywhere."),
+    "notes/edge-long": post(DATE, "word ".repeat(150)),
+    "events/edge-place": post(`${DATE}\ntitle: Meetup\nstart: 2026-09-05T18:00:00+02:00\nlocation:\n  type: adr\n  locality: Ghent\n  countryName: Belgium`),
+  },
+}, (it) => {
+  it("the owner's Now page replaces the default, and the homepage quotes it", (read) => {
+    assert.ok(read("now/index.html").includes("Boxes everywhere."));
+    assert.ok(!read("now/index.html").includes("Put together from recent posts"));
+    assert.match(read("index.html"), /<p class="hero-now"><a href="\/now\/"><b>Now<\/b> Moving house\./);
+    assert.match(read("index.html"), /<a href="\/now\/"[^>]*>[\s\S]*?What I am doing<\/a>/);
+    assert.ok(read("about/index.html").includes("What I publish here"), "the About default went with it");
+  });
+  it("a long note is cut in the stream and whole on its own page", (read) => {
+    const card = read("notes/index.html").match(/<p class="p-summary words">([\s\S]*?)<\/p>/)[1];
+    assert.match(card, /<a href="\/notes\/edge-long\/">Read more<\/a>/);
+    assert.ok(card.length < 700);
+    assert.equal(read("notes/edge-long/index.html").match(/<div class="e-content[\s\S]*?<\/div>/)[0].match(/word/g).length, 150);
+  });
+  it("an event's address without a name is its place, on the page and in JSON-LD", (read) => {
+    const html = read("events/edge-place/index.html");
+    assert.ok(html.includes('<p class="p-location">Ghent, Belgium</p>'));
+    assert.ok(html.includes('"location":{"@type":"Place","name":"Ghent, Belgium"}'));
+  });
+});
+
+withBuild("no default pages", { site: { defaultPages: [] } }, (it) => {
+  it("an empty defaultPages builds none and leaves them out of the menu", (read) => {
+    for (const slug of ["about", "now"]) {
+      assert.throws(() => read(`${slug}/index.html`), /ENOENT/);
+      assert.ok(!read("index.html").includes(`href="/${slug}/"`), slug);
+    }
+  });
+});
+
+withBuild("a menu without pages", { site: { navigation: [] } }, (it) => {
+  it("an empty navigation keeps the pages and drops them from the menu", (read) => {
+    assert.ok(read("about/index.html").includes("What I publish here"));
+    assert.ok(!read("index.html").includes('href="/about/"'));
+  });
+});
 
 check("an invalid locale fails the build and names the key", () => {
   writeFileSync(TMP_SITE, JSON.stringify({ locale: "not a locale" }));

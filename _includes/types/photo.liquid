@@ -14,17 +14,8 @@
 {%- assign wordCount = content | ogPlain | size %}
 <div class="e-content prose{% if wordCount <= 280 %} is-short{% endif %}"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}
-{%- comment %} A photo is titleless by IndieWeb design (see types/note.liquid for the fallback
-label / visible-link-text reasoning), but its "substance" isn't a sentence —
-it's the photo. The visible link text is the image's own alt text (falling
-back to a plain, non-date-duplicating "Photo" label only when the fixture
-supplies none), matching `.posts-link` like every other type; the thumbnail
-itself still sits in a second, plain (unmarked) link so u-url/p-name resolve
-unambiguously to the one `u-*`-classed anchor. `.posts .spark-img` (already
-ported, sass/theme-posts.scss) is the only rule in this port that constrains
-an image's width *inside* `.posts` — reused here so the thumbnail reads as a
-small preview next to the title instead of a near-full-width image blowing
-out the row. {%- endcomment -%}
+{%- comment %} In a list. A photo has no title: the link is the image's alt text. The
+   thumbnail is a second, unmarked link, so u-url stays on one anchor. {% endcomment -%}
 {%- assign firstPhoto = photo | first -%}
 <a class="posts-link u-url" href="{{ page.url }}">{{ firstPhoto.alt | default: "Photo" | escape }}</a>
 {%- if firstPhoto %}

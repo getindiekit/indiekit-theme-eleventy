@@ -7,7 +7,7 @@
 {%- if lcp -%}
 {% include "partials/event-date.liquid", eventName: "" %}
 {%- if url %}
-<p class="event-link"><a class="u-url" href="{{ url | escape }}">{{ url | prettyUrl | escape }}</a></p>
+<p><a class="u-url" href="{{ url | escape }}">{{ url | prettyUrl | escape }}</a></p>
 {%- endif %}
 <div class="e-content prose"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}

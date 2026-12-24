@@ -128,9 +128,9 @@ $_link-dark: pick-step-dark($accent, $_bg-dark, 4.5);
 // white where that is readable, else black, one of which always is.
 @function on-color($c) {
 	@if contrast(#fff, $c) >= 4.5 {
-		@return #fff;
+		@return #ffffff;
 	}
-	@return #000;
+	@return #000000;
 }
 
 // Every role token rebound against the dark surface. Same ramps, same clamp,

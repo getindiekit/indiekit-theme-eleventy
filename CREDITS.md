@@ -1,17 +1,16 @@
 # Credits
 
-This theme is not original work. It is a port, and the great majority of what
-makes it look and behave the way it does was written by other people. This file
+This theme started as a port, and much of what makes it work was written by
+other people. This file
 records who, and what they are owed.
 
 ## Zach Leatherman — the theme this was ported from
 
-**[zachleat.com](https://zachleat.com/)** is the source of this theme's design
-and the large majority of its implementation: the layout system, the Sass, the
-`.posts` dotted link-list, the typographic scale and fluid title clamps, the
-webmention templates and facepiles, the search UI, the Open Graph card
-mechanism, the image and avatar plugins, the critical/deferred CSS split, and
-the accessibility floor. Where this port diverges it says so in a comment,
+**[zachleat.com](https://zachleat.com/)** is where this theme's implementation
+comes from: the template structure, the webmention templates and facepiles, the
+search UI, the Open Graph card mechanism, the image and avatar plugins, the
+critical/deferred CSS split, and the accessibility floor. Its design was used
+too, until the theme got looks of its own (`_11ty/looks.js`). Where this port diverges it says so in a comment,
 usually citing the source file and line it is departing from.
 
 That codebase is MIT licensed, and its notice is reproduced in full at the
@@ -54,6 +53,10 @@ Every dependency is MIT licensed.
 | `markdown-it-table-of-contents` | Chris Maas |
 | `sanitize-html` | Apostrophe Technologies |
 
+Fonts: **[Gabarito](https://github.com/naipefoundry/gabarito)** by Naipe Foundry
+and **[Figtree](https://github.com/erikdkennedy/figtree)** by Erik Kennedy, both
+under the SIL Open Font License, shipped in `fonts/` with their licences.
+
 Icons are **Font Awesome**, via `@11ty/font-awesome`. Avatars in webmention
 facepiles are resolved at view time by `v1.indieweb-avatar.11ty.dev`.
 
@@ -63,7 +66,8 @@ Not a claim of ownership — the licence above governs the whole of it. Simply a
 record of which parts were written for Indiekit rather than carried over, so
 the next person can tell them apart: the microformats2 templates for Indiekit's
 post types and their data cascade; the titleless-post handling (synthetic
-feed titles, conditional `p-name`, per-type listing excerpts); the date
+feed titles, conditional `p-name`, per-type listing excerpts); the looks and
+their stylesheets; the date
 resolution across YAML forms, explicit offsets and timezones; the neutral
 configuration surface in `_data/site.json`; the `p-author` / `u-syndication` /
 `p-category` layer the source has no equivalent of; and the test suite.

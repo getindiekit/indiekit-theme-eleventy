@@ -2,19 +2,8 @@
 {%- assign wordCount = content | ogPlain | size %}
 <div class="e-content prose{% if wordCount <= 280 %} is-short{% endif %}"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}
-{%- comment %} A note is titleless by IndieWeb design — eleventyComputed.js's fallback title is the
-generic "Note · <date>" label, needed only so the Atom feed's atom:title is
-never empty. That label duplicates the adjacent <time>, so it's never shown
-— but the prior fix hid the ENTIRE anchor (.sr-only), which also matches
-none of the source's `.posts .posts-link` styling: the row rendered as a
-bare dotted rule with nothing on either end. The source's `.posts` system is
-a link list — `.posts-link` is the visible anchor the dotted leader runs
-from — so a note's own substance (its text, truncated to a single line, not
-the full 280-char tweet-length default the `truncate` filter otherwise
-uses) becomes the visible link text instead of the synthetic label,
-matching `.posts-link` the same way article/bookmark's real titles already
-do. `.posts .date` (sass/theme-posts.scss) no longer hides <time> in this
-port — see that rule's own comment for why. {% endcomment -%}
+{%- comment %} In a list. A note has no title: its generated one ("Note · <date>") would
+   repeat the date beside it, so the link is the start of the note itself. {% endcomment -%}
 <a class="posts-link u-url" href="{{ page.url }}">{{ content | strip_html | truncate: 70, false }}</a>
 {{ socialHtml }}
 {%- if date %}<time class="date dt-published" datetime="{{ date | isoInstant }}">{{ date | listingDate }}</time>{% endif %}

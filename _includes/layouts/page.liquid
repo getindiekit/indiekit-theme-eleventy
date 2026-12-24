@@ -1,13 +1,10 @@
 ---
 layout: layouts/default.liquid
-tmpl: page
 ---
 {%- comment %} A page: Indiekit's page post type (/about, /now, /uses). A
    titled, dateless document that is not a post — no h-entry, no date, no
    author card, no webmentions, no prev/next. Every file under content/pages/
-   is routed here by content/content.11tydata.js, which also recomputes this
-   layout's own front matter (tmpl) because a computed layout never merges it;
-   see that file. {% endcomment -%}
+   is routed here by content/content.11tydata.js. {% endcomment -%}
 <article class="entry t-page">
 	<header class="entry-head">
 		<h1>{{ title | escape }}</h1>

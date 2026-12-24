@@ -21,7 +21,7 @@ partials/post-type-icon.liquid.
 {%- when "article" %}
 	<h3 class="post-title p-name"><a href="{{ page.url }}">{{ title | escape }}</a></h3>
 	{%- capture articleSummary %}{% if post.data.summary %}{{ post.data.summary }}{% else %}{{ content | ogPlain | ogTruncate: 200 }}{% endif %}{% endcapture %}
-	<p class="p-summary">{{ articleSummary | escape }}</p>
+	<p class="post-summary p-summary">{{ articleSummary | escape }}</p>
 	{% include "partials/post-tags.liquid", category: post.data.category %}
 {%- when "photo" %}
 	{%- assign photos = post.data.photo %}
