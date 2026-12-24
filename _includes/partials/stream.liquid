@@ -1,0 +1,14 @@
+{%- comment -%} Posts as cards, by day. Pass `posts`, newest first. {%- endcomment -%}
+{%- assign days = posts | groupByDay -%}
+<div class="stream h-feed">
+{%- for day in days %}
+	<section class="day">
+		<h2 class="day-date"><b>{{ day.day }}</b> <span>{{ day.weekday }}</span> <span>{{ day.month }} {{ day.year }}</span></h2>
+	{%- for post in day.posts %}
+		{%- capture iconHtml %}{% include "partials/post-type-icon.liquid", post: post %}{% endcapture -%}
+		{%- capture socialHtml %}{% include "partials/post-social-counts.liquid", post: post %}{% endcapture %}
+		{% include "partials/post-card.liquid", post: post, page: post, iconHtml: iconHtml, socialHtml: socialHtml %}
+	{%- endfor %}
+	</section>
+{%- endfor %}
+</div>

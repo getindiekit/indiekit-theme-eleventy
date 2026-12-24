@@ -1,4 +1,3 @@
-import sanitizeHTML from "sanitize-html";
 import { DateTime } from "luxon";
 
 import webmentionBlockList from "../_data/webmentionsBlockList.json" with { type: "json" };
@@ -8,18 +7,19 @@ const siteData = loadSiteConfig();
 import getBaseUrl from "../_includes/getBaseUrl.js";
 import getHostname from "../_includes/getHostname.js";
 
+const isBlocked = (entry, blockList) => blockList.some((blocked) => `${entry.url}`.includes(blocked));
+
+/** The newest replies to any page, for the sidebar. */
+export function latestReplies(webmentions, limit, blockList = webmentionBlockList) {
+	const received = (entry) => entry.published || entry["wm-received"] || "";
+	return Object.values(webmentions?.mentions || {})
+		.flat()
+		.filter((entry) => entry["wm-property"] === "in-reply-to" && entry.content?.text && !isBlocked(entry, blockList))
+		.sort((a, b) => received(b).localeCompare(received(a)))
+		.slice(0, limit);
+}
+
 export default function(eleventyConfig) {
-
-	const allowedHTML = {
-		allowedTags: ['b', 'i', 'em', 'strong', 'a'],
-		allowedAttributes: {
-			a: ['href']
-		}
-	};
-
-	eleventyConfig.addLiquidFilter('sanitizeHTML', content => {
-		return content ? sanitizeHTML(content, allowedHTML) : "";
-	});
 
 	// The source registers htmlEntities/hostnameFromUrl/readableDateFromISO in
 	// its main eleventy.config.js (using the `html-entities` and `memoize` npm
@@ -76,6 +76,8 @@ export default function(eleventyConfig) {
 		return absoluteUrl.replace(siteData.url, "");
 	});
 
+	eleventyConfig.addLiquidFilter('latestReplies', (webmentions, limit) => latestReplies(webmentions, limit));
+
 	eleventyConfig.addFilter('webmentionIsType', (webmention, type) => {
 		return type === webmention['wm-property'];
 	});
@@ -100,9 +102,7 @@ export default function(eleventyConfig) {
 					return false;
 				}
 
-				if(webmentionBlockList.filter(blockedUrl => {
-					return `${entry.url}`.startsWith(blockedUrl) || entry.url.indexOf(blockedUrl) > -1
-				}).length > 0) {
+				if(isBlocked(entry, webmentionBlockList)) {
 					return false;
 				}
 				if(getBaseUrl(entry['wm-target']) !== url) {

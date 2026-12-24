@@ -1,10 +1,9 @@
 {%- comment %} Shaped like reply.liquid. `rsvp` is yes, no, maybe or interested. {% endcomment -%}
 {%- assign rsvpText = rsvp | rsvpLabel -%}
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>
-{%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
-{%- if inReplyTo %}<p><data class="p-rsvp" value="{{ rsvp | escape }}">{{ rsvpText }}</data> to</p>{% include "partials/link-preview.liquid", linkTarget: inReplyTo, linkClass: "u-in-reply-to" %}{% endif %}
-<div class="content-grid e-content"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
+<p class="answer"><data class="p-rsvp" value="{{ rsvp | escape }}">{{ rsvpText }}</data></p>
+{% if inReplyTo %}{% include "partials/cite.liquid", linkTarget: inReplyTo, linkClass: "u-in-reply-to", linkText: "" %}{% endif %}
+<div class="e-content prose"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}
 <a class="posts-link u-url" href="{{ page.url }}">RSVP: {{ rsvpText }}{% if inReplyTo %} to {{ inReplyTo.url | default: inReplyTo | escape }}{% endif %}</a>
 {{ socialHtml }}

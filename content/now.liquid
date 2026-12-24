@@ -1,0 +1,22 @@
+---
+defaultPage: now
+title: Now
+permalink: /now/
+layout: layouts/pagealign.liquid
+description: The latest posts of each kind.
+tags: page
+eleventyImport:
+  collections: ["post"]
+---
+{%- comment %} The theme's own Now page, until the owner publishes one called "now"
+   (_11ty/sitePages.js). Made only of what has been posted. {% endcomment -%}
+{%- assign latest = collections.post | latestPerType: "note,photo,article,jam,bookmark,event" -%}
+{% include "partials/stream.liquid", posts: latest %}
+{%- assign category = collections.post | topTags: 8, 90 | map: "name" -%}
+{%- if category.size > 0 %}
+<section class="about-tags">
+	<h2>Often on my mind lately</h2>
+	{% include "partials/post-tags.liquid" %}
+</section>
+{%- endif %}
+<p class="page-note">Put together from recent posts. <a href="https://nownownow.com/about">What is a now page?</a></p>

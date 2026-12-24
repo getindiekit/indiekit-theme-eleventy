@@ -1,0 +1,175 @@
+// Blocks: what sits below the first screen.
+.webmentions {
+	margin-top: var(--gap);
+	padding: 2.25rem 2.75rem;
+	background-color: var(--card-bg);
+}
+.webmentions > * + * {
+	margin-top: 1.25rem;
+}
+.webmentions__facepile > h3,
+.webmentions summary {
+	font: 700 1.3125rem/1.2 var(--font-heading);
+}
+.webmentions details p {
+	margin-top: var(--space-s);
+}
+.static-comments-reply {
+	padding: 1.125rem;
+	background-color: var(--c-bg);
+}
+.static-comments-title {
+	font: 700 1.0625rem/1.2 var(--font-body);
+}
+input:not([type="submit"]) {
+	padding: 0.6em 0.8em;
+	border: 2px solid var(--c-fg);
+	background-color: var(--c-bg);
+	color: var(--c-fg);
+}
+button[type="submit"],
+[type="submit"].button {
+	padding: 0.6em 1.2em;
+	border: 0;
+	background-color: var(--c-fg);
+	color: var(--c-bg);
+	font-weight: 700;
+	cursor: pointer;
+}
+.button:hover {
+	background-color: var(--primary);
+	color: var(--on-primary);
+}
+.nextprev {
+	margin-top: var(--gap);
+}
+.nextprev a {
+	padding: 1.5rem;
+	background-color: var(--c-tint);
+	font: 700 1.25rem/1.2 var(--font-heading);
+}
+.nextprev a:only-child {
+	grid-column: 1 / -1;
+}
+.nextprev small {
+	margin-bottom: 0.25em;
+	font: 400 0.9375rem var(--font-body);
+}
+
+pagefind-search {
+	--pagefind-ui-font: var(--font-body);
+	--pagefind-ui-primary: var(--c-fg);
+	--pagefind-ui-text: var(--c-fg);
+	--pagefind-ui-background: var(--card-bg);
+	--pagefind-ui-border: var(--c-fg);
+	--pagefind-ui-tag: var(--c-tint);
+	--pagefind-ui-border-radius: var(--radius);
+	--pagefind-ui-image-border-radius: var(--radius);
+}
+
+.prose blockquote {
+	margin-inline: 0;
+	padding: 1.75rem;
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+	font: 700 1.6875rem/1.2 var(--font-heading);
+}
+.prose blockquote > * {
+	margin: 0;
+}
+figure {
+	margin: 0;
+}
+figcaption {
+	padding-top: 0.5rem;
+	font-size: 0.9375rem;
+}
+hr {
+	height: 5px;
+	border: 0;
+	background-color: var(--primary);
+}
+.table-of-contents {
+	padding: 1.25rem 1.5rem;
+	background-color: var(--card-bg);
+	font-size: 1.0625rem;
+}
+.table-of-contents ul {
+	margin: 0;
+	padding-inline-start: 1.25em;
+}
+
+.about .h-card {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.75rem;
+	padding: 1.75rem;
+	background-color: var(--c-tint);
+	font-size: 1.1875rem;
+}
+.about .h-card-avatar {
+	width: 12rem;
+	height: 12rem;
+	object-fit: cover;
+	border-radius: var(--radius-avatar);
+}
+.about .h-card-body {
+	flex: 1 1 18rem;
+	min-width: 0;
+}
+.about .h-card-identity {
+	font-size: 2rem;
+}
+.about-posts ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+	gap: var(--gap);
+}
+.about-posts a {
+	display: block;
+	padding: 1.125rem;
+	background-color: var(--card-bg);
+	font-weight: 600;
+	text-decoration: none;
+}
+.about-posts a:hover {
+	background-color: var(--primary);
+	color: var(--on-primary);
+}
+.about-posts b {
+	display: block;
+	font: 900 2.5rem/1 var(--font-heading);
+}
+.about-tags .tag {
+	font-size: 1rem;
+}
+.about-follow .follow {
+	margin: 0 0 2rem;
+}
+.about-follow .follow a {
+	background-color: var(--c-tint);
+}
+.about-follow .follow a:hover {
+	background-color: var(--secondary);
+}
+.page-note {
+	margin: 2rem 0 0;
+	color: var(--c-fg-muted);
+}
+
+.footer {
+	margin-top: var(--gap);
+	padding: 1.25rem 1.75rem;
+	background-color: var(--card-bg);
+	font-size: var(--text-sm);
+}
+
+@container main (max-width: 40rem) {
+	.webmentions {
+		padding: 1.5rem;
+	}
+	.prose blockquote {
+		padding: 1.25rem;
+		font-size: 1.375rem;
+	}
+}

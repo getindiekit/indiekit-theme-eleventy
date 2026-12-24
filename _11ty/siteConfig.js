@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { DEFAULT_PAGES } from "./sitePages.js";
+import { DEFAULT_LOOK, LOOKS, themeDefaults } from "./looks.js";
 
 /**
  * Site configuration, with an optional overlay.
@@ -38,29 +40,6 @@ function merge(base, overlay) {
 	return out;
 }
 
-// Every theme key with its shipped value. site.json states the same values so
-// a reader sees them; this is what guarantees an OMITTED key never breaks a
-// build. A test asserts the two stay identical.
-export const THEME_DEFAULTS = Object.freeze({
-	primary: "#9435f4",
-	secondary: "#f0a000",
-	surface: "#ffffff",
-	scheme: "auto",
-	schemeToggle: true,
-	fonts: {
-		heading: "Hex Franklin Tight",
-		body: "Lato",
-		// No trailing ", monospace" here — _tokens.scss's --font-mono token
-		// appends the generic fallback unconditionally, so including it in the
-		// default too produced "monospace, monospace" in the shipped CSS.
-		mono: "Consolas, Monaco",
-	},
-	shape: "sharp",
-	rail: { side: "end", width: "14rem" },
-	measure: "31em",
-	signature: { spectrum: true, leader: true, anchors: true },
-});
-
 const HEX = /^#[0-9a-f]{6}$/i;
 // A plain length, or a clamp()/min()/max()/calc() expression — matches the
 // README's "a CSS length (rem, em, px, ch, vw, vh, %) or a clamp/min/max/calc
@@ -88,6 +67,10 @@ const SERVER_URL = /^https?:\/\/[^\s/]+$/;
 // points at the place a deployer would actually go fix it rather than always
 // blaming site.json even when site.json was never involved.
 export function validateTheme(theme, sources = {}) {
+	const defaults = themeDefaults(theme.look);
+	for (const key of ["spectrum", "leader"]) {
+		if (key in (theme.signature || {})) fail(`signature.${key}`, "no longer exists, no look uses it; delete it");
+	}
 	for (const key of ["primary", "secondary", "surface"]) {
 		if (!HEX.test(theme[key])) fail(key, `expected a six-digit hex colour like #9435f4, got ${JSON.stringify(theme[key])}`, sources[key]);
 	}
@@ -103,23 +86,21 @@ export function validateTheme(theme, sources = {}) {
 	if (!["start", "end"].includes(theme.rail?.side)) fail("rail.side", `expected start or end, got ${JSON.stringify(theme.rail?.side)}`);
 	if (!LENGTH.test(theme.rail?.width)) fail("rail.width", `expected a CSS length like 14rem or clamp(28em, 60vw, 40em), got ${JSON.stringify(theme.rail?.width)}`);
 	if (!LENGTH.test(theme.measure)) fail("measure", `expected a CSS length like 14rem or clamp(28em, 60vw, 40em), got ${JSON.stringify(theme.measure)}`);
-	for (const key of ["spectrum", "leader", "anchors"]) {
-		if (typeof theme.signature?.[key] !== "boolean") fail(`signature.${key}`, `expected true or false, got ${JSON.stringify(theme.signature?.[key])}`);
-	}
+	if (typeof theme.signature?.anchors !== "boolean") fail("signature.anchors", `expected true or false, got ${JSON.stringify(theme.signature?.anchors)}`);
 
 	// Unknown keys are typos otherwise silently ignored — a misspelled
 	// `theme.raill` would just fall back to the default rail with no warning.
 	for (const key of Object.keys(theme)) {
-		if (!(key in THEME_DEFAULTS)) fail(key, `unknown key; valid keys are ${Object.keys(THEME_DEFAULTS).join(", ")}`);
+		if (!(key in defaults)) fail(key, `unknown key; valid keys are ${Object.keys(defaults).join(", ")}`);
 	}
 	for (const key of Object.keys(theme.fonts || {})) {
-		if (!(key in THEME_DEFAULTS.fonts)) fail(`fonts.${key}`, `unknown key; valid keys are ${Object.keys(THEME_DEFAULTS.fonts).join(", ")}`);
+		if (!(key in defaults.fonts)) fail(`fonts.${key}`, `unknown key; valid keys are ${Object.keys(defaults.fonts).join(", ")}`);
 	}
 	for (const key of Object.keys(theme.rail || {})) {
-		if (!(key in THEME_DEFAULTS.rail)) fail(`rail.${key}`, `unknown key; valid keys are ${Object.keys(THEME_DEFAULTS.rail).join(", ")}`);
+		if (!(key in defaults.rail)) fail(`rail.${key}`, `unknown key; valid keys are ${Object.keys(defaults.rail).join(", ")}`);
 	}
 	for (const key of Object.keys(theme.signature || {})) {
-		if (!(key in THEME_DEFAULTS.signature)) fail(`signature.${key}`, `unknown key; valid keys are ${Object.keys(THEME_DEFAULTS.signature).join(", ")}`);
+		if (!(key in defaults.signature)) fail(`signature.${key}`, `unknown key; valid keys are ${Object.keys(defaults.signature).join(", ")}`);
 	}
 
 	return theme;
@@ -172,7 +153,10 @@ export function loadSiteConfig() {
 		indiekitSource = "INDIEKIT_URL";
 	}
 
-	config = merge(config, { theme: merge(THEME_DEFAULTS, config.theme || {}) });
+	// Last wins: the look's defaults, site.json, the environment.
+	const look = config.theme?.look ?? DEFAULT_LOOK;
+	if (!Object.hasOwn(LOOKS, look)) fail("look", `expected one of ${Object.keys(LOOKS).join(", ")}, got ${JSON.stringify(look)}`);
+	config = merge(config, { theme: merge(themeDefaults(look), config.theme || {}) });
 	validateTheme(config.theme, sources);
 
 	if (config.indiekit && !SERVER_URL.test(config.indiekit)) {
@@ -191,16 +175,22 @@ export function loadSiteConfig() {
 		failTopLevel("locale", `expected a language tag like en, fr or pt-BR, got ${JSON.stringify(config.locale)}`);
 	}
 
-	// The rail menu: a list of page paths, in menu order. Nothing is listed by
-	// default; a page exists whether or not it is in the menu. Paths are
-	// normalised to /slug/ so "/about" and "/about/" mean the same page.
-	// Whether each path is a real page is checked where the pages are read
-	// (_data/navigation.js), not here.
-	const navigation = config.navigation ?? [];
-	if (!Array.isArray(navigation) || !navigation.every((p) => typeof p === "string" && p.trim())) {
-		failTopLevel("navigation", `expected a list of paths like ["/about/", "/now/"], got ${JSON.stringify(config.navigation)}`);
+	// The menu: a list of page paths, in order. Paths are normalised to /slug/ so
+	// "/about" and "/about/" mean the same page. Left out, the menu has the default
+	// pages; whether each path is a real page is checked in _data/navigation.js.
+	if (config.navigation !== undefined) {
+		const { navigation } = config;
+		if (!Array.isArray(navigation) || !navigation.every((p) => typeof p === "string" && p.trim())) {
+			failTopLevel("navigation", `expected a list of paths like ["/about/", "/now/"], got ${JSON.stringify(navigation)}`);
+		}
+		config = merge(config, { navigation: navigation.map((p) => `/${p.trim().replace(/^\/+|\/+$/g, "")}/`) });
 	}
-	config = merge(config, { navigation: navigation.map((p) => `/${p.trim().replace(/^\/+|\/+$/g, "")}/`) });
+
+	const pages = Object.keys(DEFAULT_PAGES);
+	config = merge(config, { defaultPages: config.defaultPages ?? pages });
+	if (!Array.isArray(config.defaultPages) || !config.defaultPages.every((slug) => pages.includes(slug))) {
+		failTopLevel("defaultPages", `expected a list with any of ${pages.map((slug) => `"${slug}"`).join(", ")}, got ${JSON.stringify(config.defaultPages)}`);
+	}
 
 	// Only cache once validation has passed, so a throw here does not poison a
 	// later call — with `cached` set before validating, a second

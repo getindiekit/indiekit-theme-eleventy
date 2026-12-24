@@ -21,7 +21,7 @@ site.bridgy.enabled and lists its targets, and the classes are generated from
 that list rather than baked in.
 {%- endcomment -%}
 {%- if summary %}
-<p class="p-summary{% if site.bridgy.enabled %}{% for target in site.bridgy.targets %} e-bridgy-{{ target }}-content{% endfor %}{% endif %}">{{ summary | escape }}</p>
+<p class="p-summary entry-summary{% if site.bridgy.enabled %}{% for target in site.bridgy.targets %} e-bridgy-{{ target }}-content{% endfor %}{% endif %}">{{ summary | escape }}</p>
 {%- endif %}
 {%- if updatedAt %}
 <p class="entry-updated">Updated <time class="dt-updated" datetime="{{ updatedAt | isoInstant }}">{{ updatedAt | humanDate }}</time></p>

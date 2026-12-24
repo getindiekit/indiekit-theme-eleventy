@@ -1,15 +1,6 @@
 @use "mixins";
 
-// Source _theme.scss:622-716
-// ("Code" section, minus the --page-padding/--uln-* :root block, which
-// lives in sass/theme-typography.scss — see that file's comment on why it
-// stayed critical). Prism (already deferred via sass/prism-base16-monokai
-// and sass/syntax-line-highlight, both @use'd from defer.scss) colours
-// tokens but was landing on an unstyled box: no background, no padding, no
-// overflow scroll. This partial is the box. Deferred rather than critical
-// because it exists purely to carry the already-deferred syntax
-// highlighting — no code block is above the fold on any page this theme
-// currently builds.
+// The box around code. The syntax colours are Prism's (prism-base16-monokai).
 code {
 	font-family: var(--font-mono);
 	font-size: .947368421em; /* 18px / 19px */
@@ -18,7 +9,7 @@ code {
 	line-height: 100%;
 	background-color: var(--card-bg);
 	padding: .2em .2em .1em;
-	margin: 0 .25em 0 .1em;
+	margin: 0 .1em;
 	color: var(--c-fg);
 	border-radius: var(--radius);
 
@@ -49,8 +40,9 @@ a[href] > code {
 }
 pre {
 	font-family: var(--font-mono);
-	padding: var(--page-padding);
+	padding: 1.25rem;
 	margin: 0;
+	border-radius: var(--radius);
 	/* Monokai. Deliberately NOT tokenised: a syntax palette encodes language
 	   grammar — keywords, strings, comments — and deriving it from a site's
 	   brand hue would render those distinctions in one colour. Same reasoning
@@ -69,29 +61,9 @@ pre {
 
 	@include mixins.extraunhyphenate;
 }
-pre:has(+ pre) {
-	margin-block-end: var(--page-padding);
-}
-pre {
-	margin-inline: calc(-1 * var(--page-padding));
-	min-width: calc(100% + 2 * var(--page-padding));
-}
 pre > code {
 	padding: 0;
 	margin: 0;
 	background-color: #272822;
 	color: #f8f8f2;
-}
-@media (min-width: 40.625em) { /* 650px */
-	:where(.tmpl-page) pre {
-		border-radius: var(--radius);
-	}
-}
-@media (min-width: 56.25em) { /* 900px */
-	pre {
-		border-radius: var(--radius);
-	}
-	.livedemo pre {
-		border-radius: 0;
-	}
 }

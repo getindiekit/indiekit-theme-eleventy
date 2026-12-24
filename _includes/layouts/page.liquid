@@ -8,11 +8,14 @@ tmpl: page
    is routed here by content/content.11tydata.js, which also recomputes this
    layout's own front matter (tmpl) because a computed layout never merges it;
    see that file. {% endcomment -%}
-<article>
-	<h1 class="primary-title primary-title-smalltitle">{{ title | escape }}</h1>
-	<div class="content-grid">
-		<heading-anchors selector="h2,h3">
-			{{ content }}
-		</heading-anchors>
+<article class="entry t-page">
+	<header class="entry-head">
+		<h1>{{ title | escape }}</h1>
+	{%- if summary %}
+		<p class="entry-summary">{{ summary | escape }}</p>
+	{%- endif %}
+	</header>
+	<div class="entry-body">
+		<div class="prose"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 	</div>
 </article>

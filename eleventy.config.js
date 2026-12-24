@@ -4,12 +4,15 @@ import { DateTime } from "luxon";
 import { resolveDate } from "./_11ty/dateResolver.js";
 import contentDirectoryData from "./content/content.11tydata.js";
 import { htmlToText } from "./_11ty/htmlToText.js";
+import { sitePages } from "./_11ty/sitePages.js";
 import { loadSiteConfig } from "./_11ty/siteConfig.js";
+import { LOOKS } from "./_11ty/looks.js";
 import pluginSass from "./_11ty/sassPlugin.js";
 import pluginSyntaxHighlight from "./_11ty/syntaxHighlightPlugin.js";
 import pluginImage, { OG_CARD_TEMPLATE } from "./_11ty/imagePlugin.js";
 import pluginImageAvatar from "./_11ty/imageAvatarPlugin.js";
 import pluginWebmentions from "./_11ty/webmentionsPlugin.js";
+import pluginStream from "./_11ty/streamPlugin.js";
 import pluginWebc from "@11ty/eleventy-plugin-webc";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import markdownItToc from "markdown-it-table-of-contents";
@@ -74,6 +77,11 @@ export default function (eleventyConfig) {
     if (data.category === undefined || data.category === null) return;
     const names = [data.category].flat().flatMap((name) => String(name).split(","));
     data.category = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
+  });
+
+  // The theme's own About and Now give way to the owner's.
+  eleventyConfig.addPreprocessor("default-pages", "liquid", (data) => {
+    if (data.defaultPage && !sitePages(siteData).defaults.has(`/${data.defaultPage}/`)) return false;
   });
 
   // Indiekit writes `draft: true` for a draft. It shows while serving, marked as
@@ -181,6 +189,7 @@ export default function (eleventyConfig) {
       .replace(/^-+|-+$/g, "");
 
   eleventyConfig.addFilter("slug", slug);
+  eleventyConfig.addPlugin(pluginStream, { slug });
 
   // Post dates for the sitemap's lastmod. The eleventy.after hook that writes it
   // cannot see template data, so the postTypes collection records them here.
@@ -269,8 +278,20 @@ export default function (eleventyConfig) {
   // The fallback avatar in webmention-avatar.liquid.
   eleventyConfig.addPassthroughCopy("web/img");
 
-  // Fonts, the default social image and scripts, copied to the site root.
+  // The default social image and scripts, copied to the site root.
   eleventyConfig.addPassthroughCopy({ static: "/" });
+
+  // Only the chosen look's fonts, and a preload for each one the configured font
+  // lists still use.
+  const { fonts } = siteData.theme;
+  const lookFonts = LOOKS[siteData.theme.look].fonts;
+  for (const { dir } of lookFonts) {
+    eleventyConfig.addPassthroughCopy({ [`fonts/${dir}`]: `fonts/${dir}` });
+  }
+  eleventyConfig.addGlobalData("fontPreloads", () =>
+    lookFonts
+      .filter(({ family }) => `${fonts.heading},${fonts.body}`.includes(family))
+      .map(({ dir, preload }) => `/fonts/${dir}/${preload}`));
 
   // Sample media, at the URL real uploads use.
   eleventyConfig.addPassthroughCopy({ "content/_fixtures": "/media" });
@@ -278,14 +299,13 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "content/media": "/media" });
 
   // Browser components, copied to the site root. carouscroll shows posts with
-  // several photos; browser-window frames links to other sites.
+  // several photos.
   eleventyConfig.addPassthroughCopy({
     [resolveModule("@zachleat/heading-anchors")]: "heading-anchors.js",
   });
 
   eleventyConfig.addPassthroughCopy({
     [resolveModule("@zachleat/carouscroll")]: "carouscroll.js",
-    [resolveModule("@zachleat/browser-window")]: "browser-window.js",
   });
 
   eleventyConfig.addPassthroughCopy({

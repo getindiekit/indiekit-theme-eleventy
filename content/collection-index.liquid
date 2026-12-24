@@ -17,13 +17,4 @@ eleventyImport:
    /<segment>/<slug>/, so an index at /<segment>/ cannot collide with them.
    /archive/ still lists every type together; this is the filtered view.
 {% endcomment -%}
-<ol class="posts h-feed">
-{%- for post in group.posts %}
-  {%- comment %} socialHtml and postTypeIconHtml must be captured HERE, before
-     the `page: post` override below — see post-list-entry.liquid's header
-     comment and post-type-icon.liquid's. {% endcomment -%}
-  {%- capture socialHtml %}{% include "partials/post-social-counts.liquid", post: post %}{% endcapture -%}
-  {%- capture postTypeIconHtml %}{% include "partials/post-type-icon.liquid", post: post %}{% endcapture -%}
-  {%- include "partials/post-list-entry.liquid", post: post, page: post, socialHtml: socialHtml, postTypeIconHtml: postTypeIconHtml -%}
-{%- endfor %}
-</ol>
+{% include "partials/stream.liquid", posts: group.posts %}

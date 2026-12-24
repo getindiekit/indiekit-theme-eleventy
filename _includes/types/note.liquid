@@ -1,8 +1,6 @@
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>{% comment %} sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
-{%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
-{%- comment %} See types/article.liquid for why h2,h3. {% endcomment -%}
-<div class="content-grid e-content"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
+{%- assign wordCount = content | ogPlain | size %}
+<div class="e-content prose{% if wordCount <= 280 %} is-short{% endif %}"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}
 {%- comment %} A note is titleless by IndieWeb design — eleventyComputed.js's fallback title is the
 generic "Note · <date>" label, needed only so the Atom feed's atom:title is

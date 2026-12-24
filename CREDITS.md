@@ -46,7 +46,7 @@ Every dependency is MIT licensed.
 | Package | Author |
 |---|---|
 | `@11ty/eleventy`, `-fetch`, `-img`, `-plugin-rss`, `-plugin-syntaxhighlight`, `-plugin-webc`, `font-awesome`, `is-land` | Zach Leatherman |
-| `@zachleat/browser-window`, `carouscroll`, `heading-anchors`, `pagefind-search` | Zach Leatherman |
+| `@zachleat/carouscroll`, `heading-anchors`, `pagefind-search` | Zach Leatherman |
 | `pagefind` | Pagefind (CloudCannon) |
 | `sass` | Natalie Weizenbaum |
 | `luxon` | Isaac Cambron |

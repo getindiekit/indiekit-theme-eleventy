@@ -35,7 +35,7 @@ video {
 audio {
 	max-width: 100%;
 }
-img[width][height] {
+:where(img[width][height]) {
 	height: auto;
 }
 hr {

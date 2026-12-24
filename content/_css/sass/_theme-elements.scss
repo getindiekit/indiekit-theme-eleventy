@@ -1,8 +1,3 @@
-@use "config";
-
-/* Tables — port source _theme.scss:738-791 verbatim. No fixture exercised a
-   table until now, so this shipped unstyled: a markdown table rendered as
-   unaligned text with no rules or padding. */
 table {
 	border-collapse: collapse;
 	min-width: 100%;
@@ -21,19 +16,15 @@ caption {
 }
 td,
 th {
-	font-size: 0.625em; /* 10px /16 */
+	font-size: 0.8125em;
 	padding: .45em .3em;
 	vertical-align: top;
+	text-align: start;
 }
 td.numeric,
 th.numeric {
 	text-align: right;
 	white-space: nowrap;
-}
-@media ( min-width: 25em ) {
-	td, th {
-		font-size: .8125em;
-	}
 }
 .table-scroll {
 	position: relative;
@@ -52,27 +43,11 @@ th.numeric {
 	border-collapse: collapse;
 }
 
-
-
-
-/* Nested list indentation — port source _theme.scss:414-423. */
-.content-main ol:not(.posts),
-.content-main ul:not(.posts) {
-	padding-left: 1.5em;
-}
-@media (min-width: 41.25em) {
-	.content-main ol,
-	.content-main ul {
-		padding-left: 0;
-	}
+.prose :is(ul, ol) {
+	padding-inline-start: 1.5em;
 }
 
-/* Carousel — port source static/sass/_carousel.scss:33-45,72-74. The audit
-   classed that partial as correctly dropped ("no carousel markup"), which was
-   true until a multi-photo post became the carousel case here. Only the rules
-   for markup this theme actually emits are taken: .carouscroll-meta styles his
-   slide-navigation buttons, and the [data-eleventy-runmode="serve"] and
-   `alt*="Slide "` rules are specific to his slide decks. */
+/* A post with several photos. */
 .carouscroll {
 	display: flex;
 	overflow-x: scroll;

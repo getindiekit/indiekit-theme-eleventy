@@ -24,11 +24,10 @@
     "demo:serve:light": "WEBMENTIONS_FIXTURE=test/fixtures/webmentions-demo.json SITE_FIXTURE=test/fixtures/site-demo.json,test/fixtures/theme-light.json npx @11ty/eleventy --serve --port=8091 --incremental --output=_site-demo-light",
     "demo:serve:knobs": "WEBMENTIONS_FIXTURE=test/fixtures/webmentions-demo.json SITE_FIXTURE=test/fixtures/site-demo.json,test/fixtures/theme-knobs.json npx @11ty/eleventy --serve --port=8092 --incremental --output=_site-demo-knobs",
     "clean": "rm -rf _site .cache",
-    "test": "node test/build.mjs && node test/edge-cases.mjs"
+    "test": "node test/stream.mjs && node test/build.mjs && node test/edge-cases.mjs"
   },
   "dependencies": {
     "@11ty/is-land": "5.0.1",
-    "@zachleat/browser-window": "2.0.0",
     "@zachleat/carouscroll": "1.0.6",
     "@zachleat/heading-anchors": "1.0.5",
     "@zachleat/pagefind-search": "1.0.3"

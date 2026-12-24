@@ -1,12 +1,12 @@
 {% comment %} Ported from the port source's _includes/footer.html, adapted.
-Kept: the <footer class="content-grid-sibling"> + .footer structure that
+Kept: the <footer> + .footer structure that
 _theme.scss:1190-1207 styles, the Eleventy build credit, and the speedlify
 score (already a feature of this theme, gated on site.json config).
 Dropped as source-specific: his licence/style-guide/Twitter-archive links, the
 "edit this page" GitHub link, his page-view counter and blog birthday, the
 built-with-eleventy badge, and the CSS/web-font toggle buttons — all of which
 depend on his data or his repository. {% endcomment %}
-<footer class="content-grid-sibling">
+<footer>
 	<div class="footer">
 {%- comment %} rel=author is the third of mf2's three author-discovery
 	   inputs, and the one that works for pages carrying no h-entry at all
@@ -22,7 +22,7 @@ depend on his data or his repository. {% endcomment %}
 	   one is free to omit titles on titleless posts, so they are not redundant.
 	   The sitemap is listed for people, not crawlers — crawlers find it through
 	   robots.txt — but a reader who wants the shape of a site should not have to
-	   guess the URL. {% endcomment -%}
+	   guess the URL. {% endcomment %}
 		· <a href="/feed.xml" type="application/atom+xml">Atom</a>
 		· <a href="/feed.json" type="application/feed+json">JSON Feed</a>
 		· <a href="/sitemap.xml">Sitemap</a>

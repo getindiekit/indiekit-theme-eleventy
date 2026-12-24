@@ -2,10 +2,19 @@
   "theme": {
     "scheme": "dark",
     "schemeToggle": false,
-    "fonts": { "heading": "Source Sans 3", "body": "Verdana", "mono": "Courier New" },
+    "fonts": {
+      "heading": "Source Sans 3",
+      "body": "Verdana",
+      "mono": "Courier New"
+    },
     "shape": "rounded",
-    "rail": { "side": "start", "width": "18rem" },
+    "rail": {
+      "side": "start",
+      "width": "18rem"
+    },
     "measure": "40em",
-    "signature": { "spectrum": false, "leader": false, "anchors": false }
+    "signature": {
+      "anchors": false
+    }
   }
 }

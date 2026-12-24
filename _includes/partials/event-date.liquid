@@ -1,0 +1,20 @@
+{%- comment -%}
+An event's calendar tile, time and place. eventStart and friends come from
+_data/eleventyComputed.js and keep the author's own offset.
+{%- endcomment -%}
+<div class="event">
+{%- if eventStart %}
+	<p class="event-tile" aria-hidden="true"><b>{{ eventStart | isoPart: "d" }}</b>{{ eventStart | isoPart: "LLL" }}</p>
+{%- endif %}
+	<div>
+	{%- if eventName %}<h3 class="post-title p-name"><a href="{{ page.url }}">{{ eventName | escape }}</a></h3>{% endif %}
+	{%- if eventStart %}
+	<p><time class="dt-start" datetime="{{ eventStart }}">{{ eventStartText }}</time>
+	{%- if eventEnd %} to <time class="dt-end" datetime="{{ eventEnd }}">{{ eventEndText }}</time>{% endif %}</p>
+	{%- endif %}
+	{%- assign place = location | placeName %}
+	{%- if place != "" %}
+	<p class="p-location">{{ place | escape }}</p>
+	{%- endif %}
+	</div>
+</div>

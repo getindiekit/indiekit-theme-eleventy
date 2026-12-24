@@ -63,7 +63,7 @@ through to site.description below — not an error case. {% endcomment -%}
 {%- capture ogTitle %}{{ title }}—{{ site.name }}{% endcapture -%}
 {%- else -%}{%- assign ogTitle = site.name -%}{%- endif -%}
 <!doctype html>
-<html lang="{{ site.locale }}" data-scheme="{{ site.theme.scheme }}" data-scheme-default="{{ site.theme.scheme }}" data-rail="{{ site.theme.rail.side }}"{% if tmpl or templateclass or classes.html or site.theme.signature.spectrum %} class="{% if tmpl %}tmpl-{{ tmpl }}{% endif %}{% if templateclass %} {{ templateclass }}{% endif %}{%- if classes.html %} {{ classes.html }}{% endif -%}{%- if site.theme.signature.spectrum %} page-gradient{% endif -%}"{% endif %}{% if eleventy.env.runMode == "serve" %} data-eleventy-runmode="{{ eleventy.env.runMode }}"{% endif %}>
+<html lang="{{ site.locale }}" data-scheme="{{ site.theme.scheme }}" data-scheme-default="{{ site.theme.scheme }}" data-rail="{{ site.theme.rail.side }}"{% if tmpl or templateclass or classes.html %} class="{% if tmpl %}tmpl-{{ tmpl }}{% endif %}{% if templateclass %} {{ templateclass }}{% endif %}{%- if classes.html %} {{ classes.html }}{% endif -%}"{% endif %}{% if eleventy.env.runMode == "serve" %} data-eleventy-runmode="{{ eleventy.env.runMode }}"{% endif %}>
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -89,14 +89,9 @@ through to site.description below — not an error case. {% endcomment -%}
 		<link rel="webmention" href="https://webmention.io/{{ site.url | hostnameFromUrl }}/webmention">
 		<link rel="pingback" href="https://webmention.io/{{ site.url | hostnameFromUrl }}/xmlrpc">
 		{%- endif %}
-{%- comment %} Preload a bundled face only when the configured stack uses it. {% endcomment %}
-{%- if site.theme.fonts.body contains "Lato" %}
-		<link rel="preload" href="/fonts/lato/2.0/latolatin-regular-subset.woff2" as="font" type="font/woff2" crossorigin>
-{%- endif %}
-{%- if site.theme.fonts.heading contains "Hex Franklin Tight" %}
-		<link rel="preload" href="/fonts/hex-franklin/HEX_Franklin_v0.2_Tyght_Variable-subset.woff2" as="font" type="font/woff2" crossorigin>
-{%- endif %}
-
+{%- for url in fontPreloads %}
+		<link rel="preload" href="{{ url }}" as="font" type="font/woff2" crossorigin>
+{%- endfor %}
 {%- if site.author.name %}
 		<meta name="author" content="{{ site.author.name | escape }}">
 {%- endif %}

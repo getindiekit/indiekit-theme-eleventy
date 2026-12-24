@@ -1,0 +1,11 @@
+{%- comment -%}
+A post's own words in the stream: all of them up to 500 characters, set large
+when they are few. Longer posts show their beginning, which is a summary and is
+marked up as one.
+{%- endcomment -%}
+{%- assign plainWords = content | ogPlain -%}
+{%- if plainWords.size > 500 %}
+<p class="p-summary words">{{ plainWords | ogTruncate: 500 | escape }} <a href="{{ page.url }}">Read more</a></p>
+{%- elsif plainWords.size > 0 %}
+<div class="e-content words{% if plainWords.size <= 180 %} is-short{% endif %}">{{ content }}</div>
+{%- endif -%}

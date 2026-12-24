@@ -1,0 +1,501 @@
+// Structure shared by every look: the two columns, the phone menu, and the
+// arrangement inside each component. No colour fields, no font sizes with
+// character: those are the look's.
+@use "config";
+
+body {
+	font-family: var(--font-body);
+	line-height: 1.5;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--font-heading);
+	line-height: 1.1;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+p {
+	text-wrap: pretty;
+}
+:any-link {
+	color: inherit;
+}
+.content-main :any-link:hover {
+	text-decoration-thickness: 0.15em;
+}
+:focus-visible {
+	outline: 3px solid var(--c-focus);
+	outline-offset: 3px;
+}
+.z-icon {
+	flex: none;
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	overflow: visible;
+}
+
+/* --- Page --------------------------------------------------------------- */
+
+.body-grid {
+	max-width: 1500px;
+	margin-inline: auto;
+	padding: var(--gap);
+}
+.body-grid > * {
+	min-width: 0;
+}
+/* Cards answer to the width of their column, not of the window. */
+.content-main {
+	container: main / inline-size;
+}
+@media (min-width: config.$twoColLayoutMinWidth) {
+	.body-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--rail-width);
+		gap: var(--gap);
+		align-items: start;
+	}
+	.content-main {
+		grid-area: 1 / 1;
+	}
+	.rail {
+		grid-area: 1 / 2;
+	}
+	html[data-rail="start"] .body-grid {
+		grid-template-columns: var(--rail-width) minmax(0, 1fr);
+	}
+	html[data-rail="start"] .content-main {
+		grid-area: 1 / 2;
+	}
+	html[data-rail="start"] .rail {
+		grid-area: 1 / 1;
+	}
+}
+
+/* --- Sidebar ------------------------------------------------------------ */
+
+.rail {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap);
+}
+.rail-head {
+	display: flex;
+	align-items: center;
+}
+.rail-name {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: var(--space-s);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.rail-name img {
+	flex: none;
+	object-fit: cover;
+}
+.scheme-toggle,
+.navigation-toggle {
+	flex: none;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0 var(--space-s);
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+.scheme-toggle-icon {
+	display: grid;
+	place-items: center;
+}
+.menu ul {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.menu a {
+	display: flex;
+	align-items: center;
+	gap: 0.7em;
+	text-decoration: none;
+}
+.menu-count {
+	margin-inline-start: auto;
+	font-variant-numeric: tabular-nums;
+}
+.activity-bars {
+	display: flex;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	text-align: center;
+	font-size: var(--text-xs);
+}
+.activity-bars li {
+	flex: 1;
+	display: grid;
+	grid-template-rows: 4.5rem auto;
+	align-items: end;
+}
+.activity-bars i {
+	min-height: 2px;
+}
+.heard p {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-xs);
+	margin: var(--space-s) 0 0;
+}
+.heard b {
+	display: block;
+}
+.heard span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.heard a {
+	text-decoration: none;
+}
+.heard a:hover {
+	text-decoration: underline;
+}
+.heard-face {
+	flex: none;
+	width: 2.25rem;
+	height: 2.25rem;
+	object-fit: cover;
+	border-radius: var(--radius-avatar);
+}
+.h-card p {
+	margin: 0;
+}
+.h-card-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.75em;
+}
+.h-card a,
+.h-card-links {
+	overflow-wrap: anywhere;
+}
+.h-card > data,
+.rail .h-card-avatar {
+	display: none;
+}
+@media (max-width: config.$oneColLayoutMaxWidth) {
+	.rail {
+		margin-bottom: var(--gap);
+	}
+	.rail > :not(.rail-head) {
+		display: none;
+	}
+	.rail:has(.navigation-toggle[aria-expanded="true"]) > :is(.menu, .h-card) {
+		display: block;
+	}
+}
+@media (min-width: config.$twoColLayoutMinWidth) {
+	.navigation-toggle {
+		display: none;
+	}
+}
+
+/* --- Homepage opening ---------------------------------------------------- */
+
+.hero h1,
+.hero p {
+	margin: 0;
+}
+.hero-now a {
+	text-decoration: none;
+}
+.hero-now a:hover {
+	text-decoration: underline;
+}
+.hero-portrait {
+	object-fit: cover;
+}
+.follow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+	margin: 0;
+}
+.follow a,
+.syndication a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+}
+
+/* --- Stream -------------------------------------------------------------- */
+
+.post {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-s);
+	overflow-wrap: break-word;
+}
+.post > *,
+.words > * {
+	margin: 0;
+	min-width: 0;
+}
+.words > * + * {
+	margin-top: 0.75em;
+}
+.words img {
+	height: auto;
+}
+.post-meta {
+	display: flex;
+	align-items: center;
+	gap: var(--space-s);
+	margin: 0;
+	font-size: var(--text-sm);
+}
+.post-type {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	font-weight: 700;
+	text-decoration: none;
+}
+.post-meta .u-url {
+	margin-inline-start: auto;
+	text-decoration: none;
+}
+.post-meta :any-link:hover {
+	text-decoration: underline;
+}
+.post-title a {
+	text-decoration: none;
+}
+.post-title a:hover {
+	text-decoration: underline;
+}
+.post-photos {
+	position: relative;
+	display: grid;
+	gap: 4px;
+}
+.post-photos img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.post-photos picture {
+	display: block;
+	min-height: 0;
+}
+.post-photos-more {
+	position: absolute;
+	inset: auto var(--space-s) var(--space-s) auto;
+	padding: 0.2em 0.6em;
+	background-color: var(--c-fg);
+	color: var(--c-bg);
+	font-size: var(--text-sm);
+	font-weight: 700;
+}
+.post video,
+.entry video {
+	display: block;
+	width: 100%;
+	background: #000;
+}
+.post audio,
+.entry audio {
+	width: 100%;
+}
+.cite a {
+	overflow-wrap: anywhere;
+}
+.cite > a {
+	display: block;
+	text-decoration: none;
+}
+.cite > a:hover strong {
+	text-decoration: underline;
+}
+.cite small {
+	display: block;
+	margin-bottom: 0.3em;
+	font-size: var(--text-sm);
+}
+.cite-meta {
+	margin: 0.4em 0 0;
+	font-size: var(--text-sm);
+}
+.track,
+.event {
+	display: flex;
+	align-items: center;
+	gap: var(--space-m);
+}
+.track p,
+.event p,
+.event h3 {
+	margin: 0;
+}
+.track p,
+.event > div {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.track span {
+	display: block;
+}
+.track a {
+	text-decoration: none;
+}
+.track a:hover {
+	text-decoration: underline;
+}
+.track > .track-disc {
+	flex: none;
+	width: 4rem;
+	height: 4rem;
+	border-radius: 50%;
+	background: radial-gradient(circle, var(--c-bg) 0 8%, var(--secondary) 9% 34%, var(--primary) 35%);
+}
+.event-tile {
+	flex: none;
+	text-align: center;
+}
+.event-tile b {
+	display: block;
+}
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2xs);
+}
+.tags:not(:has(*)) {
+	display: none;
+}
+.tag {
+	font-size: var(--text-sm);
+	text-decoration: none;
+}
+.tag:any-link:hover {
+	text-decoration: underline;
+}
+.tag-social {
+	display: inline-flex;
+	gap: var(--space-s);
+	font-weight: 700;
+}
+.tag-social > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+}
+.tag-social--boost,
+.tag-social--like,
+.tag-social--reply {
+	font-variant-numeric: tabular-nums;
+}
+
+/* --- One post, one page -------------------------------------------------- */
+
+.entry {
+	overflow-wrap: break-word;
+}
+.entry-head h1,
+.entry-head p {
+	margin: 0;
+}
+.entry-photos img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.prose > heading-anchors,
+.prose {
+	display: block;
+}
+.prose img {
+	height: auto;
+}
+.syndication {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 var(--space-s);
+}
+
+/* --- Lists ---------------------------------------------------------------- */
+
+.posts,
+.collection-list,
+.about-posts ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.posts li {
+	display: flex;
+	align-items: center;
+	gap: var(--space-s);
+}
+.posts-link {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+.posts-link:hover {
+	text-decoration: underline;
+}
+.posts-thumb img {
+	display: block;
+	width: 3rem;
+	height: 3rem;
+	object-fit: cover;
+}
+.posts .date {
+	margin-inline-start: auto;
+	white-space: nowrap;
+	font-size: var(--text-sm);
+}
+.posts .tags + .date {
+	margin-inline-start: 0;
+}
+.posts .tags {
+	margin-inline-start: auto;
+	flex-wrap: nowrap;
+}
+.posts .tags:not(:has(*)) {
+	display: block;
+}
+.posts .posts-thumb + .tags {
+	margin-inline-start: auto;
+}
+.post-type-icon {
+	align-self: center;
+	line-height: 0;
+}
+.collection-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--space-s);
+}
+.collection-list p {
+	flex-basis: 100%;
+	margin: 0;
+}
+.collection-count {
+	margin-inline-start: auto;
+	font-variant-numeric: tabular-nums;
+}

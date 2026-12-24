@@ -1,0 +1,588 @@
+// Blocks. Flat fields of the two configured colours, butted together like a
+// wooden block set: no shadows, no rules, one gap everywhere.
+//
+// The colour of a tile follows what is in it (a note is the secondary colour, an
+// article a tint of the primary, a photo dark), never a colour per type.
+@use "blocks-fonts";
+
+:root {
+	--gap: 14px;
+	/* Photos sit in a dark step of the primary, in both schemes. */
+	--dark: var(--accent-900);
+	--on-dark: var(--accent-50);
+}
+@media (max-width: 40em) {
+	:root {
+		--gap: 10px;
+	}
+}
+
+body {
+	font-size: 1.0625rem;
+}
+h1,
+h2,
+h3 {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+h1 {
+	font-weight: 900;
+}
+
+/* --- Sidebar ------------------------------------------------------------ */
+
+.rail-head {
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+	min-height: 5.375rem;
+}
+.rail-name {
+	align-self: stretch;
+	font: 900 1.5rem/0.95 var(--font-heading);
+	letter-spacing: -0.01em;
+}
+.rail-name > span {
+	padding: var(--space-s) 0;
+}
+.rail-name > span:first-child {
+	padding-inline-start: var(--space-m);
+}
+.rail-name img {
+	width: 5.375rem;
+	height: 5.375rem;
+	object-position: 50% 0;
+	border-start-end-radius: 100%;
+}
+.rail > :not(.rail-head) {
+	background-color: var(--card-bg);
+	padding: 1.125rem;
+}
+.rail > .menu {
+	background-color: var(--c-tint);
+	padding: 0.625rem;
+	font-weight: 600;
+}
+.menu a {
+	padding: 0.55rem 0.75rem;
+}
+.menu a:hover {
+	background-color: var(--c-bg);
+}
+.menu [aria-current] {
+	background-color: var(--primary);
+	color: var(--on-primary);
+}
+.menu [aria-current]:hover {
+	background-color: var(--primary);
+}
+.menu-count {
+	font-weight: 400;
+}
+.rail h2 {
+	margin: 0 0 var(--space-s);
+	font-size: 1.1875rem;
+}
+.activity-bars i {
+	background-color: var(--c-link);
+}
+.heard,
+.rail .h-card {
+	font-size: 0.9375rem;
+	line-height: 1.35;
+}
+.h-card-identity {
+	font: 700 1.1875rem/1.15 var(--font-heading);
+}
+.h-card-pronoun {
+	font: 400 0.9375rem var(--font-body);
+}
+.h-card-body > * + * {
+	margin-top: 0.4em;
+}
+.h-card-meta {
+	color: var(--c-fg-muted);
+}
+
+/* --- Homepage opening ---------------------------------------------------- */
+
+.hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+	min-height: 33rem;
+	margin-bottom: var(--gap);
+	background-color: var(--primary);
+	color: var(--on-primary);
+	overflow: hidden;
+}
+.hero-text {
+	align-self: end;
+	padding: 2.75rem;
+}
+.hero h1 {
+	font-size: clamp(3rem, 10.5cqi, 7rem);
+	line-height: 0.88;
+}
+.hero .hero-note {
+	margin: 1.5rem 0 1rem;
+	max-width: 30em;
+	font-size: 1.3125rem;
+	line-height: 1.4;
+}
+.hero-now {
+	max-width: 34em;
+}
+.hero-now b {
+	margin-inline-end: 0.35em;
+	padding: 0.1em 0.5em;
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+}
+.follow {
+	margin-top: 1.6rem;
+}
+.follow a {
+	padding: 0.55rem 0.95rem;
+	background-color: var(--c-bg);
+	color: var(--c-fg);
+	font-weight: 600;
+	text-decoration: none;
+}
+.follow a:hover {
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+}
+.hero-portrait {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	max-height: 44rem;
+	background-color: var(--secondary);
+	border-start-start-radius: 100% 62%;
+}
+/* The forms of the Indiekit logo: disc, quarter, square, triangle. */
+.hero-shapes {
+	display: grid;
+	grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+	align-self: end;
+	aspect-ratio: 1;
+}
+.hero-shapes i {
+	background-color: var(--secondary);
+}
+.hero-shapes i:nth-child(1) {
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background-color: var(--on-primary);
+	color: var(--primary);
+	font: 900 clamp(3rem, 15cqi, 9.5rem)/1 var(--font-heading);
+}
+.hero-shapes i:nth-child(2) {
+	border-end-end-radius: 100%;
+}
+.hero-shapes i:nth-child(3) {
+	background-color: var(--accent-300);
+}
+.hero-shapes i:nth-child(4) {
+	clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+/* --- Stream -------------------------------------------------------------- */
+
+.stream {
+	display: grid;
+	gap: var(--gap);
+	grid-auto-flow: dense;
+}
+.day {
+	display: contents;
+}
+/* Every tile shows its own date; the day stays for screen readers. */
+.day-date {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.post {
+	padding: 1.25rem;
+	background-color: var(--card-bg);
+}
+.post .tags:has(.tag-social) {
+	margin-top: auto;
+	padding-top: var(--space-2xs);
+}
+.words.is-short {
+	font-size: 1.1875rem;
+	line-height: 1.4;
+}
+
+.post.t-note {
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+}
+.t-note .words.is-short {
+	font: 700 1.6875rem/1.14 var(--font-heading);
+	letter-spacing: -0.01em;
+}
+
+.post.t-article {
+	padding: 1.75rem;
+	background-color: var(--c-tint);
+}
+.t-article .post-title {
+	font-size: clamp(1.875rem, 5cqi, 2.875rem);
+	line-height: 1.02;
+	font-weight: 900;
+}
+.t-article .p-summary {
+	max-width: 58ch;
+}
+
+.post:is(.t-photo, .t-video) {
+	padding: 0 0 1.25rem;
+	background-color: var(--dark);
+	color: var(--on-dark);
+}
+.post:is(.t-photo, .t-video) > :not(.post-photos, video) {
+	margin-inline: 1.25rem;
+}
+.post:is(.t-photo, .t-video) > :is(.post-photos, video) {
+	order: -1;
+	flex: 1;
+	min-height: 0;
+}
+:is(.t-photo, .t-video) .words.is-short {
+	font: 700 1.5rem/1.2 var(--font-heading);
+}
+.post-photos {
+	min-height: 15rem;
+}
+.post-photos[data-count="2"] {
+	grid-template-columns: 1fr 1fr;
+}
+.post-photos[data-count="3"] {
+	grid-template: 1fr 1fr / 2fr 1fr;
+}
+.post-photos[data-count="3"] > :first-child {
+	grid-row: span 2;
+}
+.post-photos[data-count="4"] {
+	grid-template: 1fr 1fr / 1fr 1fr;
+}
+
+.cite > a {
+	padding: 1rem;
+	background-color: var(--c-bg);
+	color: var(--c-fg);
+	border-bottom: 5px solid var(--primary);
+}
+.cite strong {
+	display: block;
+	font: 700 1.3125rem/1.15 var(--font-heading);
+}
+.track strong,
+.event .post-title {
+	font: 700 1.3125rem/1.15 var(--font-heading);
+	margin-bottom: 0.15em;
+}
+.track strong {
+	display: block;
+}
+.event-tile {
+	padding: 0.5rem 0.875rem;
+	background-color: var(--primary);
+	color: var(--on-primary);
+	font-weight: 600;
+}
+.event-tile b {
+	font: 900 2.125rem/1 var(--font-heading);
+}
+.answer {
+	font: 700 1.6875rem/1.1 var(--font-heading);
+}
+.tag:not(.tag-social) {
+	padding: 0.15em 0.65em;
+	background-color: var(--c-fg);
+	color: var(--c-bg);
+	font-weight: 600;
+}
+
+@container main (min-width: 34rem) {
+	.stream {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+	.post {
+		grid-column: span 3;
+	}
+	.post:is(.t-article, .t-photo, .t-video) {
+		grid-column: span 6;
+	}
+	.post-photos {
+		min-height: 24rem;
+	}
+}
+@container main (min-width: 60rem) {
+	.post {
+		grid-column: span 2;
+	}
+	.post:is(.t-article, .t-photo, .t-video) {
+		grid-column: span 4;
+	}
+	.post:is(.t-photo, .t-video) {
+		grid-row: span 2;
+	}
+}
+@container main (max-width: 44rem) {
+	.hero {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+	}
+	.hero-text {
+		grid-row: 2;
+		padding: 1.5rem;
+	}
+	.hero h1 {
+		font-size: clamp(3rem, 17cqi, 6rem);
+	}
+	.hero-portrait {
+		height: 21rem;
+	}
+	.hero-shapes {
+		grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr));
+		aspect-ratio: 4;
+	}
+}
+
+/* A stream of one fills its row. */
+.stream:not(:has(.post ~ .post, .day ~ .day)) .post {
+	grid-column: 1 / -1;
+}
+
+.more {
+	margin: var(--gap) 0 0;
+}
+.more a {
+	display: block;
+	padding: 1.25rem;
+	background-color: var(--c-fg);
+	color: var(--c-bg);
+	font: 700 1.375rem var(--font-heading);
+	text-align: center;
+	text-decoration: none;
+}
+.more a:hover {
+	background-color: var(--primary);
+	color: var(--on-primary);
+}
+.empty {
+	margin: 0;
+	padding: 2.75rem;
+	background-color: var(--c-tint);
+	font-size: 1.3125rem;
+}
+
+/* --- One post ------------------------------------------------------------- */
+
+.entry {
+	background-color: var(--c-tint);
+}
+.entry-head,
+.entry-body {
+	padding: 2.75rem;
+}
+.entry-head:has(+ .entry-body) {
+	padding-bottom: 0;
+}
+.entry-head .post-meta {
+	gap: var(--space-m);
+	font-size: 0.9375rem;
+}
+.entry-head .post-meta .u-url {
+	margin-inline-start: 0;
+}
+.entry-head h1:not(.sr-only) {
+	margin: 1.75rem 0 0;
+	font-size: clamp(2.5rem, 7.5cqi, 5.5rem);
+	line-height: 0.94;
+}
+.entry-head .entry-summary {
+	margin-top: 1.25rem;
+	max-width: 36em;
+	font-size: 1.4375rem;
+	line-height: 1.35;
+}
+.entry-head .entry-updated {
+	margin-top: 0.75rem;
+	font-size: var(--text-sm);
+}
+.entry-body {
+	display: grid;
+	gap: 1.5rem;
+	padding-top: 1.5rem;
+}
+.entry-body > * {
+	min-width: 0;
+	margin: 0;
+}
+.entry-body > .cite,
+.entry-body > audio {
+	max-width: 40rem;
+}
+.syndication a {
+	font-weight: 600;
+}
+
+.entry:is(.t-article, .t-page) {
+	background-color: var(--c-bg);
+}
+.entry:is(.t-article, .t-page) .entry-head {
+	padding-bottom: 2.75rem;
+	background-color: var(--primary);
+	color: var(--on-primary);
+}
+.entry:is(.t-article, .t-page) .entry-body {
+	max-width: calc(var(--measure) * 1.1875);
+	margin-inline: auto;
+	padding-inline: 1.5rem;
+	padding-top: 2.75rem;
+}
+.entry.t-note {
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+}
+.entry:is(.t-photo, .t-video) {
+	display: flex;
+	flex-direction: column;
+	background-color: var(--dark);
+	color: var(--on-dark);
+}
+/* The picture first, then who, when and what. */
+.entry:is(.t-photo, .t-video) .entry-body {
+	display: contents;
+}
+.entry:is(.t-photo, .t-video) :is(.entry-photos, video) {
+	order: -1;
+}
+.entry:is(.t-photo, .t-video) .entry-body > :not(.entry-photos, video) {
+	margin: 1.25rem 2.75rem 0;
+}
+.entry:is(.t-photo, .t-video) .entry-body > :last-child {
+	margin-bottom: 2.75rem;
+}
+.entry:is(.t-photo, .t-video) .tag:not(.tag-social),
+.t-photo.post .tag:not(.tag-social) {
+	background-color: var(--secondary);
+	color: var(--on-secondary);
+}
+.entry-photos img {
+	max-height: 78vh;
+	object-fit: contain;
+}
+.entry-photos > picture > img,
+.entry-photos > img {
+	object-fit: cover;
+}
+
+/* --- Text ------------------------------------------------------------------ */
+
+.prose {
+	max-width: var(--measure);
+	font-size: 1.1875rem;
+	line-height: 1.6;
+}
+.prose heading-anchors > * {
+	margin-block: 0;
+}
+.prose heading-anchors > * + * {
+	margin-top: 1.1em;
+}
+.prose heading-anchors > :is(h2, h3) {
+	margin-top: 1.5em;
+}
+.prose h2 {
+	font-size: 2.125rem;
+	line-height: 1.05;
+}
+.prose h3 {
+	font-size: 1.5rem;
+}
+.prose.is-short {
+	max-width: none;
+	font: 900 clamp(1.875rem, 5.4cqi, 4rem)/1.03 var(--font-heading);
+	letter-spacing: -0.015em;
+	text-wrap: balance;
+}
+:is(.t-photo, .t-video, .t-audio, .t-reply) .prose.is-short {
+	font-size: clamp(1.625rem, 3.8cqi, 2.75rem);
+}
+
+/* The first paragraph speaks; the rest reads. */
+.prose.is-short p:not(:first-child),
+:is(.t-photo, .t-video) .words.is-short p:not(:first-child) {
+	font: 400 1.1875rem/1.5 var(--font-body);
+	letter-spacing: 0;
+}
+
+/* --- Pages of lists --------------------------------------------------------- */
+
+.page-title {
+	margin: 0 0 var(--gap);
+	padding: 1.75rem;
+	background-color: var(--primary);
+	color: var(--on-primary);
+	font-size: clamp(2.25rem, 6cqi, 4rem);
+	line-height: 0.95;
+}
+.list-page h2 {
+	margin: 2rem 0 0.75rem;
+	font-size: 2rem;
+}
+.list-page .day-date {
+	margin: 0;
+}
+.posts li,
+.collection-list li {
+	padding: 0.7rem 1rem;
+	background-color: var(--card-bg);
+}
+.posts li + li,
+.collection-list li + li {
+	margin-top: 4px;
+}
+.collection-list a {
+	font: 700 1.3125rem/1.2 var(--font-heading);
+	text-decoration: none;
+}
+.collection-list a:hover {
+	text-decoration: underline;
+}
+
+@container main (max-width: 40rem) {
+	.entry-head,
+	.entry-body,
+	.entry:is(.t-article, .t-page) .entry-head {
+		padding: 1.5rem;
+	}
+	.entry-head:has(+ .entry-body) {
+		padding-bottom: 0;
+	}
+	.entry:is(.t-article, .t-page) .entry-head {
+		padding-bottom: 1.5rem;
+	}
+	.entry:is(.t-photo, .t-video) .entry-body > :not(.entry-photos, video) {
+		margin-inline: 1.5rem;
+	}
+	.empty,
+	.page-title {
+		padding: 1.5rem;
+	}
+	.posts li {
+		flex-wrap: wrap;
+	}
+	.posts .tags {
+		display: none;
+	}
+}
