@@ -1,3 +1,4 @@
+import { globSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { DateTime } from "luxon";
@@ -5,6 +6,7 @@ import { resolveDate } from "./_11ty/dateResolver.js";
 import contentDirectoryData from "./content/content.11tydata.js";
 import { htmlToText } from "./_11ty/htmlToText.js";
 import { sitePages } from "./_11ty/sitePages.js";
+import { isDemo, isHiddenSample } from "./_11ty/samplePosts.js";
 import { loadSiteConfig } from "./_11ty/siteConfig.js";
 import { LOOKS } from "./_11ty/looks.js";
 import pluginSass from "./_11ty/sassPlugin.js";
@@ -107,10 +109,10 @@ export default function (eleventyConfig) {
     eleventyConfig.ignores.add(OG_CARD_TEMPLATE);
   }
 
-  // A live site keeps the fixture posts for the test suite but must not render
-  // them. Delete content/*/fixture-*.md, or set THEME_SAMPLE_POSTS=0 at build.
-  if (process.env.THEME_SAMPLE_POSTS === "0") {
-    eleventyConfig.ignores.add("content/*/fixture-*.md");
+  // A live site must render none of the sample posts. Delete
+  // content/*/fixture-*.md, or set THEME_SAMPLE_POSTS=0 at build.
+  for (const file of globSync("content/*/fixture-*.md")) {
+    if (isHiddenSample(file)) eleventyConfig.ignores.add(file);
   }
 
   eleventyConfig.setLiquidOptions({
@@ -294,7 +296,7 @@ export default function (eleventyConfig) {
       .map(({ dir, preload }) => `/fonts/${dir}/${preload}`));
 
   // Sample media, at the URL real uploads use.
-  eleventyConfig.addPassthroughCopy({ "content/_fixtures": "/media" });
+  eleventyConfig.addPassthroughCopy({ [isDemo ? "demo/media" : "content/_fixtures"]: "/media" });
   // Uploads: Indiekit's file-system store writes content/media/<type>/.
   eleventyConfig.addPassthroughCopy({ "content/media": "/media" });
 

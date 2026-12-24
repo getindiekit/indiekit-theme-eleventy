@@ -90,6 +90,7 @@ body {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   overflow: hidden;
+  text-wrap: balance;
 }
 
 // note/reply: the post's own words, not a headline — smaller, lighter,

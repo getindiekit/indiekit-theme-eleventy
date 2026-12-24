@@ -3,7 +3,7 @@ The sidebar. On a phone it is a bar with the name and a Menu button, and the men
 and profile open below it.
 {%- endcomment -%}
 {%- assign activity = collections.post | postActivity -%}
-<div class="rail" data-pagefind-ignore>
+<div class="rail" data-pagefind-ignore="all">
 	<header class="rail-head">
 		<a href="/" class="rail-name">
 		{%- if site.author.photo %}<img src="{{ site.author.photo | escape }}" alt="" width="86" height="86" eleventy:ignore>{% endif -%}

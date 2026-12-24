@@ -4,7 +4,7 @@
 {%- assign isBookmark = webmention | webmentionIsType: "bookmark-of" %}
 {%- if isBookmark and webmention.url %}
   {% indieAvatarBare webmention.url, imageClass %}
-{%- elsif webmention.author and webmention.author.photo != "" -%}
+{%- elsif webmention.author.photo and webmention.author.photo != "" -%}
   <img class="{{ imageClass }}" src="{{ webmention.author.photo | eleventyImageServiceAvatar }}" alt="{{ webmention.author.name | htmlEntities }}" width="48" height="48" loading="lazy" decoding="async" eleventy:ignore>
 {%- elsif webmention.url -%}
   {% indieAvatarBare webmention.url, imageClass %}

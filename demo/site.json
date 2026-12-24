@@ -1,0 +1,23 @@
+{
+  "name": "Ada Lovelace",
+  "description": "Engines, looms and long walks.",
+  "indiekit": "http://localhost:3000",
+  "author": {
+    "name": "Ada Lovelace",
+    "url": "http://localhost:8080/",
+    "photo": "/media/ada.jpg",
+    "note": "I write about analytical engines, notation, and why it matters to publish on your own site.",
+    "pronoun": "she/her",
+    "jobTitle": "Mathematician",
+    "locality": "London",
+    "country": "England",
+    "org": "Analytical Society",
+    "email": "ada@example.com",
+    "fediverse": "@ada@example.social",
+    "me": [
+      "https://github.com/example",
+      "https://example.social/@ada",
+      "https://bsky.app/profile/example.com"
+    ]
+  }
+}

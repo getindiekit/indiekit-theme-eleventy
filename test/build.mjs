@@ -5327,6 +5327,44 @@ check("the scheme toggle's server-rendered state matches a dark default", () => 
   }
 });
 
+check("a webmention whose author has no photo never asks the image service for one", () => {
+  for (const file of globSync("_site/**/*.html")) {
+    assert.ok(!readFileSync(file, "utf8").includes("image.11ty.dev/undefined"), `${file}: an avatar of "undefined"`);
+  }
+});
+
+check("the demo is a whole site: its own posts and Now page, and every photo and webmention lands", () => {
+  const outDir = "_site-demo-check";
+  try {
+    execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"], {
+      stdio: "pipe",
+      env: { ...process.env, THEME_SAMPLE_POSTS: "demo", SITE_FIXTURE: "demo/site.json", WEBMENTIONS_FIXTURE: "demo/webmentions.json" },
+    });
+    const pages = globSync(`${outDir}/*/fixture-*/index.html`);
+    assert.equal(pages.length, globSync("content/*/fixture-demo-*.md").length - 1, "not the demo's posts, or not all of them");
+    assert.ok(pages.every((file) => file.includes("/fixture-demo-")), "a test fixture is in the demo");
+    assert.match(readFileSync(`${outDir}/now/index.html`, "utf8"), /everything Mary recommends/i);
+    for (const file of [...pages, `${outDir}/index.html`]) {
+      const own = readFileSync(file, "utf8").matchAll(/<(?:img|video|audio|source)\b[^>]*?\s(?:src|poster)="(?!https?:|data:)([^"]+)"/g);
+      for (const [, url] of own) {
+        assert.ok(url.startsWith("/") && existsSync(outDir + url), `${file}: ${url} does not exist`);
+      }
+    }
+    // A search result shows its post's own picture, never the owner's portrait
+    // or a responder's face.
+    const images = globSync(`${outDir}/pagefind/fragment/*`).map(
+      (file) => gunzipSync(readFileSync(file)).toString().match(/"image":"([^"]+)"/)?.[1] ?? "",
+    );
+    assert.ok(images.some((url) => url.includes("canal")), "no search result has a picture");
+    assert.deepEqual(images.filter((url) => /ada\.jpg|avatars/.test(url)), [], "a search result shows a portrait");
+    for (const { "wm-target": target } of JSON.parse(readFileSync("demo/webmentions.json", "utf8")).children) {
+      assert.ok(existsSync(`${outDir}${new URL(target).pathname}index.html`), `a webmention for ${target}, which is not a post`);
+    }
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
 check("SITE_FIXTURE accepts a comma-separated list, merged left to right", () => {
   // The demo scripts stack the sample identity with a theme variant. Both
   // halves must land: the author from the first file, the scheme from the second.

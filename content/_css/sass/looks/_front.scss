@@ -371,6 +371,10 @@ summary,
 	.post:is(.t-photo, .t-video) {
 		grid-row: span 2;
 	}
+	/* Only wide posts, as on /photos/: two by two, with no empty third. */
+	.stream:not(:has(.post:not(.t-article, .t-photo, .t-video))) .post {
+		grid-column: span 3;
+	}
 }
 @container main (max-width: 40rem) {
 	.hero-text {

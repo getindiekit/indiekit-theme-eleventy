@@ -16,6 +16,14 @@ usually citing the source file and line it is departing from.
 That codebase is MIT licensed, and its notice is reproduced in full at the
 bottom of this file, as the licence requires.
 
+It declares `"license": "MIT"` in its `package.json` but ships no `LICENSE`
+file. Files translated closely from it say so in a comment, and where code is
+used close to verbatim (for example `static/js/speedlify2-score.js`, from
+[zachleat/speedlify-score](https://github.com/zachleat/speedlify-score)) the
+credit in the file is kept: do not remove or reword it. What is specific to
+Zach's own site was not ported: his content, analytics, fundraising and talk
+pages, and his `eleventy-*.html` partials.
+
 Zach also wrote **Eleventy**, which this theme is built on, and **12 of the 18
 npm dependencies** it installs (see the table below). Attribution here is not a
 formality: without that body of work this theme would not exist in any form.
@@ -64,6 +72,29 @@ under the SIL Open Font License, shipped in `fonts/` with their licences.
 
 Icons are **Font Awesome**, via `@11ty/font-awesome`. Avatars in webmention
 facepiles are resolved at view time by `v1.indieweb-avatar.11ty.dev`.
+
+## The demo site
+
+The photos in `demo/media/`, and in the screenshots, are from
+[Unsplash](https://unsplash.com/license), under its licence:
+
+| Photo | Photographer |
+|---|---|
+| [`canal.jpg`](https://unsplash.com/photos/agkblvPff5U) | Linh Nguyen |
+| [`teapot.jpg`](https://unsplash.com/photos/hGO27G5tZJ8) | Vee O |
+| [`clock.jpg`](https://unsplash.com/photos/8hgm6mKK04U) | petradr |
+| [`camera.jpg`](https://unsplash.com/photos/irUQaBK3ydI) | Nicola Perantoni |
+| [`letters.jpg`](https://unsplash.com/photos/B6yDtYs2IgY) | Joanna Kosinska |
+| [`london.jpg`](https://unsplash.com/photos/xS_RzdD5CFE) | Vadim Sherbakov |
+| [`hills.jpg`](https://unsplash.com/photos/Kt5hRENuotI) | Andrew Ridley |
+| [`rails.jpg`](https://unsplash.com/photos/vCqmY3bfqfo) | Tiago Gerken |
+| [`stars.jpg`](https://unsplash.com/photos/55xd_uiUYEE) | ahmadreza sajadi |
+| [`typewriter.jpg`](https://unsplash.com/photos/E0Spm6XXn2Y) | Sergey Zolkin |
+
+The portrait of Ada Lovelace (`ada.jpg`) is by Alfred Edward Chalon, about
+1840, and is in the public domain. The posts are not Lovelace's words: they were
+written for the demo, as were the people who reply. The video, the melody and
+the faces were generated for it.
 
 ## What this port adds
 
