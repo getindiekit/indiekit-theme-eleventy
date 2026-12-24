@@ -314,6 +314,11 @@ p {
 	display: block;
 	width: 100%;
 }
+/* A tall photo or video does not take over the stream; its page shows all of it. */
+.post video,
+.post-photos[data-count="1"] img {
+	max-height: 34rem;
+}
 .post audio,
 .entry audio {
 	width: 100%;
