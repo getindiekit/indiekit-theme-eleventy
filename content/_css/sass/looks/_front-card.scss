@@ -1,0 +1,31 @@
+// Front page: the image shown when a post is shared.
+@use "front-fonts";
+
+.og {
+	background-color: var(--surface-950);
+	color: var(--surface-100);
+}
+.og::after {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto;
+	height: 20px;
+	background-color: var(--primary);
+}
+.og-hed {
+	font-weight: 900;
+	letter-spacing: -0.02em;
+	line-height: 0.92;
+	word-spacing: 0.08em;
+	text-transform: uppercase;
+}
+/* The post's own words, in the text font: opengraph.scss sets the heading font. */
+.og .og-hed:is(.og-hed-body, .og-hed-photo) {
+	font-family: var(--font-body);
+	font-style: italic;
+	font-weight: 400;
+	letter-spacing: 0;
+	line-height: 1.2;
+	text-transform: none;
+	word-spacing: 0;
+}

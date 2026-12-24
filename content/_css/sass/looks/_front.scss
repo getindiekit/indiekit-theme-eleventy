@@ -1,0 +1,609 @@
+// Front page. The site as the cover of a magazine: the newest photo behind the
+// owner's name, headlines in heavy capitals, everything else in a quiet serif.
+// Colour is only an accent; thin rules separate the posts.
+@use "../config";
+@use "front-fonts";
+
+:root {
+	--gap: 2.25rem;
+	--pad: clamp(1.25rem, 3.5vw, 3.5rem);
+	--font-small: "Source Sans 3", system-ui, sans-serif;
+	--rule: 1px solid var(--c-border);
+}
+
+body {
+	font-size: 1.125rem;
+	line-height: 1.55;
+}
+h1,
+h2,
+h3 {
+	font-weight: 900;
+	letter-spacing: -0.015em;
+	line-height: 0.95;
+	text-transform: uppercase;
+}
+/* The capitals are set tight; the words need their distance. */
+h1,
+h2,
+h3,
+summary,
+.rail-name,
+.h-card-identity,
+.collection-list a {
+	word-spacing: 0.08em;
+}
+.body-grid {
+	max-width: none;
+	padding: 0;
+	gap: 0;
+	align-items: stretch;
+}
+.content-main {
+	padding: 0 var(--pad) 3rem;
+}
+.content-main > :first-child:not(.hero, .entry) {
+	margin-top: var(--pad);
+}
+@media (min-width: config.$twoColLayoutMinWidth) {
+	.body-grid {
+		min-height: 100vh;
+	}
+}
+
+/* --- Sidebar --------------------------------------------------------------- */
+
+.rail {
+	padding: 1.5rem;
+	background-color: var(--card-bg);
+	font: 1rem/1.4 var(--font-small);
+}
+.rail-head {
+	position: relative;
+	align-items: flex-end;
+}
+.rail-name {
+	font: 900 2.375rem/0.92 var(--font-heading);
+	letter-spacing: -0.015em;
+	text-transform: uppercase;
+}
+.rail h2 {
+	margin: 0 0 var(--space-s);
+	font-size: 1.375rem;
+}
+.menu li {
+	border-top: var(--rule);
+}
+.menu a {
+	padding: 0.5rem 0;
+}
+.menu a:hover,
+.menu [aria-current] {
+	color: var(--c-link);
+}
+.menu [aria-current] {
+	font-weight: 700;
+}
+.menu-count,
+.h-card-meta {
+	color: var(--c-fg-muted);
+}
+.activity-bars i {
+	background-color: var(--c-link);
+}
+.heard span {
+	color: var(--c-fg-muted);
+}
+.heard b {
+	color: var(--c-fg);
+}
+.h-card-identity {
+	font: 900 1.375rem/1 var(--font-heading);
+	text-transform: uppercase;
+}
+.h-card-pronoun {
+	font: 400 1rem var(--font-small);
+	text-transform: none;
+}
+.h-card-body > * + * {
+	margin-top: 0.4em;
+}
+@media (min-width: config.$twoColLayoutMinWidth) {
+	.rail-name {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.rail-name img {
+		width: 100%;
+		height: 15rem;
+		object-position: 50% 0;
+		border-radius: var(--radius);
+	}
+	/* Beside the name, not beside the portrait. */
+	.rail-name span {
+		padding-inline-end: 2rem;
+	}
+	.scheme-toggle {
+		position: absolute;
+		inset: auto -0.75rem -0.35rem auto;
+	}
+}
+
+/* --- Homepage opening ------------------------------------------------------ */
+
+/* The portrait is in the sidebar. */
+.hero-portrait,
+.hero-shapes {
+	display: none;
+}
+.hero {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: min(86vh, 54rem);
+	margin: 0 calc(-1 * var(--pad)) var(--gap);
+}
+.hero:has(.hero-lead) .hero-text {
+	/* Whatever the photo, there is page colour behind the words. */
+	padding-top: 9rem;
+	background-image: linear-gradient(
+		transparent,
+		color-mix(in srgb, var(--c-bg) 72%, transparent) 9rem,
+		var(--c-bg)
+	);
+}
+.hero:not(:has(.hero-lead)) {
+	--c-focus: var(--on-primary);
+	min-height: min(60vh, 34rem);
+	background-color: var(--primary);
+	color: var(--on-primary);
+}
+.hero-lead {
+	display: block;
+	position: absolute;
+	inset: 0;
+}
+.hero-lead:focus-visible {
+	outline-offset: -6px;
+	z-index: 2;
+}
+.hero-lead img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.hero-text {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: 1rem 2.5rem;
+	align-items: end;
+	margin-top: auto;
+	padding: var(--pad) var(--pad) 2rem;
+	/* The photo stays a link where it shows through. */
+	pointer-events: none;
+}
+.hero-text > * > a {
+	pointer-events: auto;
+}
+.hero h1 {
+	grid-column: 1 / -1;
+	font-size: clamp(3.5rem, 15cqi, 13rem);
+	line-height: 0.82;
+	letter-spacing: -0.025em;
+}
+.hero-note {
+	font-size: 1.375rem;
+	line-height: 1.4;
+}
+.hero-now b {
+	margin-inline-end: 0.3em;
+}
+.hero:has(.hero-lead) .hero-now b,
+.hero:has(.hero-lead) .follow a:hover {
+	color: var(--c-link);
+}
+.hero .follow {
+	grid-column: 1 / -1;
+}
+.follow {
+	gap: 0.25rem 1.5rem;
+	font: 600 1rem/1.5 var(--font-small);
+}
+.follow a {
+	min-height: 2rem;
+	text-decoration: none;
+}
+.follow a:hover {
+	text-decoration: underline;
+}
+
+/* --- Stream ---------------------------------------------------------------- */
+
+.stream {
+	display: grid;
+	gap: 2.75rem 2rem;
+	grid-auto-flow: dense;
+}
+.day {
+	display: contents;
+}
+/* Every post shows its own date; the day stays for screen readers. */
+.day-date {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.post {
+	border-top: var(--rule);
+	padding-top: 0.75rem;
+}
+.post-meta,
+.tag,
+.cite small,
+.cite-meta,
+.track span,
+.event > div p,
+.syndication,
+.posts .date,
+.collection-count {
+	font-family: var(--font-small);
+}
+.post-meta {
+	color: var(--c-fg-muted);
+	font-size: 0.9375rem;
+}
+.post-type,
+.post-type:any-link {
+	color: var(--c-link);
+}
+.words.is-short {
+	font-size: 1.6875rem;
+	font-style: italic;
+	line-height: 1.26;
+}
+.words.is-short p:not(:first-child) {
+	font-size: 1.125rem;
+	font-style: normal;
+	line-height: 1.5;
+}
+.cite + .words.is-short {
+	font-size: 1.3125rem;
+}
+.t-article .post-title {
+	font-size: clamp(2.375rem, 6.4cqi, 4.75rem);
+}
+.t-article .post-summary {
+	max-width: 58ch;
+	font-size: 1.25rem;
+}
+.post-title a:hover {
+	color: var(--c-link);
+	text-decoration: none;
+}
+.post-photos {
+	flex: 1;
+}
+.post-photos[data-count="2"] {
+	grid-template-columns: 1fr 1fr;
+}
+.post-photos[data-count="3"] {
+	grid-template: 1fr 1fr / 2fr 1fr;
+}
+.post-photos[data-count="3"] > :first-child {
+	grid-row: span 2;
+}
+.post-photos[data-count="4"] {
+	grid-template: 1fr 1fr / 1fr 1fr;
+}
+.cite > a {
+	padding: 1.125rem 1.25rem;
+	background-color: var(--card-bg);
+	border-radius: var(--radius);
+}
+.cite > a:hover strong {
+	color: var(--c-link);
+}
+.cite small,
+.cite-meta,
+.track span,
+.event > div p {
+	color: var(--c-fg-muted);
+}
+.cite strong,
+.track strong {
+	display: block;
+	font-size: 1.4375rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+.event .post-title {
+	font-size: 1.625rem;
+}
+.event-tile {
+	padding: 0.5rem 0.8rem;
+	background-color: var(--primary);
+	color: var(--on-primary);
+	font: 600 0.9375rem/1.2 var(--font-small);
+}
+.event-tile b {
+	font: 900 2.5rem/0.95 var(--font-heading);
+}
+.answer {
+	font: 900 2.375rem/0.95 var(--font-heading);
+	text-transform: uppercase;
+}
+.tags {
+	gap: 0.25rem 0.9rem;
+}
+.tag {
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+.tag:not(.tag-social) {
+	color: var(--c-link);
+}
+.tag-social {
+	color: var(--c-fg-muted);
+}
+
+@container main (min-width: 40rem) {
+	.stream {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+	.post {
+		grid-column: span 3;
+	}
+	.post:is(.t-article, .t-photo, .t-video) {
+		grid-column: span 6;
+	}
+}
+@container main (min-width: 60rem) {
+	.post {
+		grid-column: span 2;
+	}
+	.post:is(.t-article, .t-photo, .t-video) {
+		grid-column: span 4;
+	}
+	.post:is(.t-photo, .t-video) {
+		grid-row: span 2;
+	}
+}
+@container main (max-width: 40rem) {
+	.hero-text {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.hero h1 {
+		font-size: clamp(3.25rem, 19cqi, 7rem);
+	}
+}
+/* The newest photo is the opening already: its card keeps the words. */
+.hero:has(.hero-lead)
+	~ .stream
+	.day:not(.day:has(.t-photo) ~ .day)
+	.t-photo:has(.post-photos[data-count="1"] ~ .words):not(.t-photo ~ .t-photo) {
+	.post-photos {
+		display: none;
+	}
+	@container main (min-width: 40rem) {
+		grid-column: span 3;
+	}
+	@container main (min-width: 60rem) {
+		grid-area: auto / span 2;
+	}
+}
+/* A stream of one fills its row. */
+.stream:not(:has(.post ~ .post, .day ~ .day)) .post {
+	grid-column: 1 / -1;
+}
+
+.more {
+	margin: 3.5rem 0 0;
+	border-top: var(--rule);
+	padding-top: 1.25rem;
+	font: 900 2.75rem/0.95 var(--font-heading);
+	text-transform: uppercase;
+}
+.more a {
+	color: var(--c-link);
+	text-decoration: none;
+}
+.empty {
+	margin: 0;
+	font-size: 1.6875rem;
+	font-style: italic;
+}
+
+/* --- One post --------------------------------------------------------------- */
+
+.entry {
+	display: flex;
+	flex-direction: column;
+	padding-top: var(--pad);
+}
+.entry-head .post-meta {
+	gap: var(--space-m);
+	font-size: 1rem;
+}
+.entry-head .post-meta .u-url {
+	margin-inline-start: 0;
+}
+.entry-head h1:not(.sr-only) {
+	margin-top: 1.5rem;
+	font-size: clamp(2.75rem, 10cqi, 8rem);
+	line-height: 0.88;
+	letter-spacing: -0.025em;
+}
+.entry-head .entry-summary {
+	margin-top: 1.5rem;
+	max-width: 32em;
+	color: var(--c-fg-muted);
+	font-size: clamp(1.375rem, 3cqi, 1.6875rem);
+	font-style: italic;
+	line-height: 1.35;
+}
+.entry-head .entry-updated {
+	margin-top: 1rem;
+	color: var(--c-fg-muted);
+	font: 0.9375rem var(--font-small);
+}
+.entry-body {
+	display: grid;
+	gap: 1.5rem;
+	margin-top: 1.75rem;
+}
+.entry-body > * {
+	min-width: 0;
+	margin: 0;
+}
+.entry-body > .cite,
+.entry-body > audio {
+	max-width: 42rem;
+}
+/* The picture first and edge to edge, then who, when and what. */
+.entry:is(.t-photo, .t-video) {
+	padding-top: 0;
+}
+.entry:is(.t-photo, .t-video) .entry-body {
+	display: contents;
+}
+.entry:is(.t-photo, .t-video) .entry-body > * {
+	margin-top: 1.5rem;
+}
+.entry:is(.t-photo, .t-video) .entry-body > :is(.entry-photos, video) {
+	order: -1;
+	width: auto;
+	margin: 0 calc(-1 * var(--pad)) 1.75rem;
+}
+.entry-photos img,
+.entry video {
+	max-height: 82vh;
+	object-fit: contain;
+}
+.entry-photos > picture > img,
+.entry-photos > img {
+	object-fit: cover;
+}
+.syndication {
+	font-size: 1rem;
+}
+.syndication a {
+	color: var(--c-link);
+	font-weight: 600;
+}
+
+/* --- Text ------------------------------------------------------------------- */
+
+.prose {
+	max-width: var(--measure);
+	font-size: 1.25rem;
+	line-height: 1.62;
+}
+.prose heading-anchors > * {
+	margin-block: 0;
+}
+.prose heading-anchors > * + * {
+	margin-top: 1em;
+}
+.prose heading-anchors > :is(h2, h3) {
+	margin-top: 1.3em;
+}
+.prose h2 {
+	font-size: 2.75rem;
+}
+.prose h3 {
+	font-size: 1.75rem;
+}
+.prose a {
+	color: var(--c-link);
+}
+.prose.is-short {
+	max-width: none;
+	font-size: clamp(2.125rem, 6.4cqi, 4.25rem);
+	font-style: italic;
+	line-height: 1.12;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+:is(.t-photo, .t-video, .t-audio, .t-reply) .prose.is-short {
+	font-size: clamp(1.625rem, 4cqi, 2.375rem);
+	line-height: 1.2;
+}
+/* The first paragraph speaks; the rest reads. */
+.prose.is-short p:not(:first-child) {
+	max-width: var(--measure);
+	font-size: 1.25rem;
+	font-style: normal;
+	line-height: 1.55;
+	letter-spacing: 0;
+}
+
+/* --- Pages of lists ----------------------------------------------------------- */
+
+.page-title {
+	margin: 0 0 var(--gap);
+	font-size: clamp(3rem, 11cqi, 8rem);
+	line-height: 0.88;
+	letter-spacing: -0.025em;
+}
+.list-page h2:not(.day-date) {
+	margin: 2.5rem 0 0.75rem;
+	font-size: 2.25rem;
+}
+.posts li,
+.collection-list li {
+	border-top: var(--rule);
+	padding: 0.7rem 0;
+}
+.post-type-icon {
+	color: var(--c-link);
+}
+.collection-list a {
+	font: 900 1.625rem/1 var(--font-heading);
+	text-decoration: none;
+	text-transform: uppercase;
+}
+.posts-link:hover,
+.collection-list a:hover {
+	color: var(--c-link);
+	text-decoration: none;
+}
+.posts .date,
+.collection-count,
+.collection-list p {
+	color: var(--c-fg-muted);
+}
+
+@media (max-width: config.$oneColLayoutMaxWidth) {
+	.rail {
+		gap: 0;
+		margin-bottom: 0;
+		padding: 0.75rem 1.25rem;
+	}
+	.rail-head {
+		align-items: center;
+	}
+	.rail-name {
+		font-size: 1.625rem;
+	}
+	.rail-name img {
+		width: 3.25rem;
+		height: 3.25rem;
+		object-position: 50% 0;
+	}
+	.rail > .menu,
+	.rail > .h-card {
+		margin-top: 1rem;
+	}
+}
+@container main (max-width: 36rem) {
+	.posts li {
+		flex-wrap: wrap;
+	}
+	.posts .tags {
+		display: none;
+	}
+}

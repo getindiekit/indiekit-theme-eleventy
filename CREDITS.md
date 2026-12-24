@@ -55,8 +55,11 @@ Every dependency is MIT licensed.
 
 Fonts: **[Gabarito](https://github.com/naipefoundry/gabarito)** by Naipe Foundry,
 **[Figtree](https://github.com/erikdkennedy/figtree)** by Erik Kennedy,
-**[Newsreader](https://github.com/productiontype/Newsreader)** by Production Type and
-**[Instrument Sans](https://github.com/Instrument/instrument-sans)** by Instrument, all
+**[Newsreader](https://github.com/productiontype/Newsreader)** by Production Type,
+**[Instrument Sans](https://github.com/Instrument/instrument-sans)** by Instrument,
+**[Archivo](https://github.com/Omnibus-Type/Archivo)** by Omnibus-Type, and
+**[Source Serif 4](https://github.com/adobe-fonts/source-serif)** and
+**[Source Sans 3](https://github.com/adobe-fonts/source-sans)** by Adobe, all
 under the SIL Open Font License, shipped in `fonts/` with their licences.
 
 Icons are **Font Awesome**, via `@11ty/font-awesome`. Avatars in webmention
