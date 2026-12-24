@@ -194,6 +194,18 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({
   },
 );
 
+// Everything in a post (title, date, tags, media) lines up with its text. The
+// column width is in em, so it has to be set once on the article: on each child
+// it would scale with that child's own font size.
+check("post title, date and tags share the text column", () => {
+  const css = readFileSync("_site/_css/initial.css", "utf8");
+  const article = /\.tmpl-page \.content-main\s*>\s*article\s*\{([^}]*)\}/.exec(css);
+  assert.ok(article, "no layout rule for the article itself");
+  assert.match(article[1], /display:\s*grid/);
+  assert.match(article[1], /grid-template-columns:[^;}]*var\(--measure\)/);
+  assert.match(css, /\.tmpl-page \.content-main\s*>\s*article\s*>\s*\*\s*\{[^}]*grid-column:\s*2/);
+});
+
 check("compiles sass to css", () => {
   // Scoped to this theme's own two bundles. An unscoped glob picks up
   // pagefind's shipped UI CSS (which animates) and opengraph.css,
