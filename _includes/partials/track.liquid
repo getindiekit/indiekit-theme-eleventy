@@ -1,0 +1,10 @@
+{%- comment -%} A jam: a record, and the track when its name is known. {%- endcomment -%}
+{%- assign trackUrl = jamOf.url | default: jamOf -%}
+{%- assign trackName = jamOf.name -%}
+{%- if title_isReal and trackName == blank %}{% assign trackName = title %}{% endif -%}
+{%- assign trackArtist = jamOf.author.name | default: jamOf.author -%}
+<div class="track">
+	<span class="track-disc" aria-hidden="true"></span>
+	<p><a class="u-jam-of" href="{{ trackUrl | escape }}"><strong>{{ trackName | default: trackUrl | prettyUrl | escape }}</strong></a>
+	{%- if trackArtist %}<span>{{ trackArtist | escape }}</span>{% elsif trackName %}<span>{{ trackUrl | hostnameFromUrl | escape }}</span>{% endif %}</p>
+</div>

@@ -1,0 +1,27 @@
+// Blocks: the image shown when a post is shared.
+@use "blocks-fonts";
+
+.og {
+	background-color: var(--primary);
+	color: var(--on-primary);
+}
+/* A quarter disc from the logo, where no text reaches. */
+.og::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 190px;
+	height: 190px;
+	background-color: var(--secondary);
+	border-end-start-radius: 100%;
+}
+.og-hed {
+	font-weight: 900;
+	line-height: 1.02;
+}
+.og-hed-body,
+.og-hed-photo {
+	font-weight: 700;
+	line-height: 1.12;
+}

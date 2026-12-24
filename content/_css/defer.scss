@@ -1,19 +1,8 @@
-// Deferred CSS entry point — loaded non-render-blocking via the
-// media="print" onload="this.media='all'" swap in base.liquid, with a
-// <noscript> fallback. Holds what the first screen does not need; anything
-// above the fold belongs in initial.scss.
-//
-// sass/theme-code styles the box around code blocks, so it sits directly above
-// the prism partials that colour what is inside it.
-// The webmention comment styling — see _disqus.scss for why it is named that.
-@use "sass/disqus";
-@use "sass/webmention";
+// Loaded without blocking the first paint (base.liquid).
 @use "sass/theme-code";
 @use "sass/prism-base16-monokai.dark";
 @use "sass/syntax-line-highlight";
-@use "sass/pagination";
-@use "sass/printed-page";
-@use "sass/lists";
-@use "sass/simple-blockquotes";
-@use "sass/speedlify";
 @use "sass/theme-elements";
+@use "sass/conversation";
+@use "sass/speedlify";
+@use "theme-look-defer";

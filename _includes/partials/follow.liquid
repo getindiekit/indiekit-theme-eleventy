@@ -1,0 +1,8 @@
+{%- comment -%} The feed, then the owner's profiles elsewhere. {%- endcomment -%}
+<p class="follow">
+	<a href="/feed.xml">{% icon "fas:rss" %}Subscribe</a>
+{%- for meUrl in site.author.me %}
+	{%- assign profile = meUrl | profileLink %}
+	<a rel="me" href="{{ profile.url | escape }}">{% assign profileIcon = profile.icon %}{% icon profileIcon %}{{ profile.label | escape }}</a>
+{%- endfor %}
+</p>

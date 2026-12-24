@@ -1,0 +1,24 @@
+{%- comment -%}
+The homepage's opening. Without a portrait a look shows .hero-shapes: the four
+forms of the Indiekit logo in the site's own colours, around the initial.
+`nowPage` is the owner's /now/ page; its summary is one line here.
+{%- endcomment -%}
+{%- assign heroName = site.author.name | default: site.name -%}
+{%- assign heroNote = site.author.note | default: site.description -%}
+<section class="hero">
+	<div class="hero-text">
+		<h1>{{ heroName | escape }}</h1>
+	{%- if heroNote %}
+		<p class="hero-note">{{ heroNote | escape }}</p>
+	{%- endif %}
+	{%- if nowPage.data.summary %}
+		<p class="hero-now"><a href="{{ nowPage.url }}"><b>Now</b> {{ nowPage.data.summary | escape }}</a></p>
+	{%- endif %}
+		{% include "partials/follow.liquid" %}
+	</div>
+{%- if site.author.photo %}
+	<img class="hero-portrait" src="{{ site.author.photo | escape }}" alt="{{ heroName | escape }}" eleventy:ignore>
+{%- else %}
+	<div class="hero-shapes" aria-hidden="true"><i>{{ heroName | slice: 0 | upcase | escape }}</i><i></i><i></i><i></i></div>
+{%- endif %}
+</section>

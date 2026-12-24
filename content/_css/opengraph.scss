@@ -11,7 +11,7 @@
 // undefined. Cheap: ~25 declarations in a stylesheet nothing but a social
 // scraper ever downloads.
 @use "sass/tokens";
-@use "sass/config";
+@use "theme-look-card";
 
 * {
   box-sizing: border-box;
@@ -28,7 +28,7 @@ body {
   width: 1200px;
   height: 630px;
   overflow: hidden;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
 }
 
 .og {
@@ -39,15 +39,14 @@ body {
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--space-m);
-  color: var(--surface-50);
   font-size: var(--text-xl);
-  background: linear-gradient(160deg, config.$primaryColor, var(--accent-950));
 }
 
 .og-photo {
   background-image: var(--og-bgimage);
   background-size: cover;
   background-position: center;
+  color: white;
 }
 
 .og-photo::before {
@@ -69,24 +68,24 @@ body {
 // over an arbitrary photo background without a full-bleed scrim.
 .og-box {
   display: inline;
-  padding: 0 0.2em;
-  background-color: rgba(0, 0, 0, 0.85);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
+.og-photo .og-box {
+  padding: 0 0.2em;
+  background-color: rgba(0, 0, 0, 0.85);
+}
+
 .og-kicker {
   margin: 0;
-  font-size: 0.6em;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.9em;
 }
 
 .og-hed {
   margin: 0;
-  font-size: 2.2em;
-  line-height: 1.25;
-  font-weight: 800;
+  font-size: 2.6em;
+  font-family: var(--font-heading);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
@@ -96,15 +95,13 @@ body {
 // note/reply: the post's own words, not a headline — smaller, lighter,
 // clamped to more lines.
 .og-hed-body {
-  font-weight: 500;
-  font-size: 1.6em;
+  font-size: 1.9em;
   -webkit-line-clamp: 6;
 }
 
 // photo: a short caption over the photo itself, not competing with it.
 .og-hed-photo {
-  font-weight: 500;
-  font-size: 1.3em;
+  font-size: 1.5em;
   -webkit-line-clamp: 2;
 }
 
@@ -113,7 +110,7 @@ body {
   display: flex;
   align-items: baseline;
   gap: var(--space-m);
-  font-size: 0.65em;
+  font-size: 0.8em;
 }
 
 .og-meta > :last-child {

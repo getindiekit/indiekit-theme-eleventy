@@ -4,12 +4,11 @@ An [Eleventy](https://www.11ty.dev/) theme built to be consumed by
 [Indiekit](https://getindiekit.com/): Indiekit's Micropub endpoint writes
 Markdown files into `content/`, and this theme turns them into a website.
 
-<img width="1600" height="996" alt="Image" src="https://github.com/user-attachments/assets/44888098-0b21-4cc2-8553-4d69b1310002" />
-<img width="1584" height="999" alt="Image" src="https://github.com/user-attachments/assets/b9b53d09-5e1e-4fc8-acae-7ee6ab947736" />
+![The homepage in the Blocks look: a purple panel introducing the site owner, a grid of post cards, and the menu on the right](docs/blocks.webp)
 
-It is a **port of [zachleat.com](https://github.com/zachleat/zachleat.com)**
+It started as a **port of [zachleat.com](https://github.com/zachleat/zachleat.com)**
 — Zach Leatherman's personal site — adapted into a general-purpose Indiekit
-theme. The source repo declares `"license": "MIT"` in its `package.json` but
+theme, and has its own design since. The source repo declares `"license": "MIT"` in its `package.json` but
 ships no `LICENSE` file; this port carries that same MIT licensing forward,
 and files translated closely from the source say so in a comment. Where a
 piece of source code is used close to verbatim (for example
@@ -23,8 +22,9 @@ transcript pages, and his `eleventy-*.html` prose partials.
 
 ## Credit
 
-This theme is a port, not original work. The design, the Sass, the layout
-system, the webmention templates and most of the implementation are
+The look is this theme's own. What it is built on is not: the build setup, the
+webmention handling, the search, the image and share-card plugins and much of
+the template code are
 [Zach Leatherman](https://zachleat.com/)'s, MIT licensed — as is Eleventy
 itself, and 12 of the 18 dependencies this theme installs. It exists to serve
 [Indiekit](https://getindiekit.com/) by Paul Robert Lloyd.
@@ -112,22 +112,34 @@ Every page is listed at `/pages/` by title with its summary, whether or not
 it is in the menu, and the Collections hub links there with the count. That
 is where an operator finds everything they have created.
 
+Two pages come with the theme until you write your own:
+
+- `/about/` is made from the `author` details in `site.json`.
+- `/now/` is made from your recent posts, and appears once you have one.
+
+Create a page in Indiekit with the slug `about` or `now` and it replaces the
+theme's one. To have neither, set `"defaultPages": []` in `site.json`; to keep
+only one, list it (`["about"]`).
+
+Other pages people often add: `/uses/`, `/colophon/`, `/blogroll/`. See
+[slashpages.net](https://slashpages.net/) for more.
+
 ### Menu
 
-The rail menu is Home, then the pages you list, then Collections and Search.
-Nothing is listed by default: creating a page does not put it in the menu,
-and a page can stay out of the menu on purpose. To list pages, name their
-paths in `site.json`, in the order you want:
+The menu is Home, then pages, then each type of post you have published with its
+count, then Collections and Search. The pages are About and Now, when they exist.
+To choose the pages yourself, name their paths in `site.json`, in the order you
+want:
 
 ```json
-"navigation": ["/about/", "/now/"]
+"navigation": ["/about/", "/uses/"]
 ```
 
-Each entry must be a page Indiekit has written to `content/pages/`; a path
-that is not one, or a draft, fails the build with a message naming it, so
-the menu can never hold a dead link. The label is the page's title. Every
-build prints one line naming the pages that exist but are not listed, so
-the choice is visible either way.
+The menu then has exactly those pages; `[]` means none. Each entry must be a
+page that exists: a path that is not one, or a draft, fails the build with a
+message naming it, so the menu can never hold a dead link. The label is the
+page's title. Every build prints one line naming the pages you wrote that are
+not in the menu.
 
 Eleventy's input directory is `content/`; the built site is written to
 `_site/`.
@@ -144,21 +156,23 @@ Every key:
 | `indiekit` | URL of your Indiekit server, no trailing slash (e.g. `https://indiekit.example.com`, or your site's own URL when Indiekit is proxied under it). When set, the homepage advertises the Micropub, authorization and token endpoints so clients can find it. Also settable as `INDIEKIT_URL`. Empty by default. |
 | `locale` | The site's language as a tag (`en`, `fr`, `pt-BR`). Sets `<html lang>`, the feed language and the month names in dates. The theme's own words ("Home", "Newest", "Search") stay English. Defaults to `en`. |
 | `description` | Default site/page description, used as a fallback for OG/Twitter meta. |
-| `navigation` | The pages in the rail menu, in order, as a list of paths (`["/about/", "/now/"]`). Empty by default: a page is never in the menu unless listed here. See [Menu](#menu). |
+| `navigation` | The pages in the menu, in order, as a list of paths (`["/about/", "/now/"]`). Left out, the menu has About and Now; `[]` means no pages. See [Menu](#menu). |
+| `defaultPages` | Which of the theme's own pages to publish while you have not written yours: any of `"about"` and `"now"`. Both by default. See [Pages](#pages). |
 | `author.name`, `author.url` | Site owner identity. `author.url` also renders a `rel="me"` link for IndieAuth. |
 | `author.photo`, `.pronoun`, `.jobTitle`, `.locality`, `.country`, `.note`, `.org`, `.keyUrl` | Optional details for the profile card in the side menu. An empty one is left out. |
 | `author.email` | Shown on the profile card and published in the Atom feed. |
 | `author.me` | A list of your other profile URLs. Each becomes a `rel="me"` link. |
 | `author.fediverse` | Your fediverse handle, for the `fediverse:creator` meta tag. |
 | `timezone` | An IANA timezone name (e.g. `Europe/Brussels`). All dates render in this zone, regardless of what timezone the build machine is in, so a build is reproducible no matter where it runs. Falls back to UTC if unset. |
+| `theme.look` | The design of the site. `blocks`, the only one so far: solid colour panels and geometric shapes. A look brings its own defaults for the `theme.*` keys below; any key you set wins over them. |
 | `theme.primary`, `theme.secondary`, `theme.surface` | Six-digit hex. Every colour on the site is derived from these three; contrast is enforced, so a pale primary is darkened until links pass 4.5:1. Also settable as `INDIEKIT_COLOR_PRIMARY` / `_SECONDARY` / `_SURFACE`. |
 | `theme.scheme` | `auto` (follows the visitor's OS), `light`, or `dark`. Dark is derived from the same three colours. |
 | `theme.schemeToggle` | `true` shows a light/dark toggle beside the site title. A visitor's choice is remembered in their browser and wins over `theme.scheme`; choosing what the site would show anyway clears it. |
-| `theme.fonts.heading`, `.body`, `.mono` | Font-family lists. Defaults are the shipped Hex Franklin Tight and Lato; the shipped system fallbacks are appended automatically. A heading font other than the default also turns off the uppercase and variable-font treatment that belongs to Hex Franklin. |
-| `theme.shape` | `sharp` (no radii, the logo's hard edges) or `rounded`. |
+| `theme.fonts.heading`, `.body`, `.mono` | Font-family lists. In the Blocks look, Gabarito for headings and Figtree for text, both shipped with the theme and downloaded only when used. System fallbacks are added for you. |
+| `theme.shape` | `sharp` (square corners) or `rounded`. |
 | `theme.rail.side`, `theme.rail.width` | `end` (right in LTR, the default) or `start`; a CSS length (rem, em, px, ch, vw, vh, %) or a clamp/min/max/calc expression for the rail column. |
 | `theme.measure` | Content column width — a CSS length (rem, em, px, ch, vw, vh, %) or a clamp/min/max/calc expression. |
-| `theme.signature.spectrum`, `.leader`, `.anchors` | The ported site's signatures: the rainbow edge strip, the dotted leader on listing rows, the `#` heading anchors. All on by default. |
+| `theme.signature.anchors` | The `#` links on headings. On by default. |
 | `speedlify.enabled` | Turns the `<speedlify2-score>` Lighthouse-score widget on or off, site-wide. |
 | `speedlify.url` | Base URL of the Speedlify instance to query, e.g. `https://www.speedlify.dev/`. |
 | `opengraph.defaultImage` | The bundled fallback `og:image`/`twitter:image`, used whenever a screenshot card isn't available. |
@@ -220,8 +234,8 @@ them. Uploads land in `content/media/` and are served at `/media/`.
 ### Previewing the populated state — `npm run demo`
 
 A fresh checkout has no webmentions, so the parts of the theme that only appear
-once a site has been out in the world — the like/repost/reply counts on listing
-rows, the reposts/likes/bookmarks facepiles and the comment list on a
+once a site has been out in the world — the like/repost/reply counts in the
+archive, the reposts/likes/bookmarks facepiles and the comment list on a
 permalink — all render as nothing. That is correct, and it also makes them
 impossible to look at, review, or restyle.
 
@@ -253,26 +267,18 @@ environment through, so any palette can be previewed without editing anything:
 
 ```sh
 INDIEKIT_COLOR_PRIMARY="#0d7d7d" INDIEKIT_COLOR_SURFACE="#fdf6ec" npm run demo
-npm run demo    # back to the committed default (Indiekit purple on white)
+npm run demo    # back to the committed default
 ```
 
 ```sh
 SITE_FIXTURE=test/fixtures/site-demo.json,test/fixtures/theme-knobs.json npm run demo   # every knob at its non-default, with the demo identity
 ```
 
-Every surface follows from the three colour values — links, the site title, borders,
-the dotted leader, muted text, focus rings, the active nav pill and the h-card.
-The surface value tints the neutral ramp; its lightness is normalised, so a dark
-surface does not make a dark page. Use theme.scheme for that.
-Contrast is enforced while it happens: a primary too pale to read is darkened
-until it meets 4.5:1 rather than shipped as configured, so no combination
-produces an unreadable site.
-
-Two things deliberately do NOT follow the brand, because their colours carry
-information rather than identity: the syntax-highlighting palette (which encodes
-language grammar) and the social-count pill (whose three segments distinguish
-boosts, likes and replies). Deriving either from one hue would render those
-distinctions in a single colour.
+Every colour follows from these three values, except in code blocks, where the
+colours show the grammar of the language. The surface value tints the neutral
+colours; its lightness is normalised, so a dark surface does not make a dark
+page. Use `theme.scheme` for that. Contrast is enforced: a primary too pale to
+read is darkened until it meets 4.5:1.
 
 ```sh
 npm run demo:serve      # then open /articles/fixture-article/
@@ -286,8 +292,8 @@ source with the demo identity and webmentions loaded:
 ```sh
 npm run demo:serve         # :8090  the shipped default — theme.scheme "auto" follows your OS
 npm run demo:serve:light   # :8091  the same default forced to light, for comparing against dark
-npm run demo:serve:knobs   # :8092  every knob at its non-default: dark, rounded, rail on the left,
-                           #        Georgia headings, no strip, no leader, no anchors, no toggle
+npm run demo:serve:knobs   # :8092  every knob at its non-default: dark, rounded, menu on the left,
+                           #        other fonts, no anchors, no toggle
 ```
 
 Run them in separate terminals; each watches the source and rebuilds its own
@@ -300,7 +306,7 @@ how the variants stack `site-demo.json` (identity) with `theme-light.json` or
 `theme-knobs.json` (theme). Any combination of fixtures works the same way.
 
 Two things a dev server does not do until restarted: pick up a new key added
-to `_data/site.json` or `THEME_DEFAULTS` (the loaded config is cached for the
+to `_data/site.json` or `_11ty/looks.js` (the loaded config is cached for the
 life of the process), and re-index Pagefind after content edits (the index is
 built once, on the first build of the session).
 
@@ -314,7 +320,7 @@ populated preview and the suite can never collide.
 That page carries the fullest set: 6 reposts, 14 likes, 2 bookmarks and 3
 comments. Nothing is fetched at build time — the fixture is read from disk, so
 the demo works offline. Avatars are resolved client-side by
-`v1.indieweb-avatar.11ty.dev` and degrade to a fallback when unreachable.
+`v1.indieweb-avatar.11ty.dev`; a site without one gets a plain coloured box.
 
 The fixture is sample data for previewing, **not** test data: the suite reads
 `test/fixtures/webmentions.json`, which is separate and asserted against.
@@ -401,8 +407,9 @@ since nothing needs it there and it costs a full extra render per post.
 npm test
 ```
 
-Runs two files, one after the other:
+Runs three files, one after the other:
 
+- `test/stream.mjs` checks the functions behind the homepage and the Now page.
 - `test/build.mjs` checks the site in `_site/`, and makes extra builds of its
   own for some checks.
 - `test/edge-cases.mjs` builds it again with difficult input written for the
@@ -413,7 +420,7 @@ Runs two files, one after the other:
 data file at a local fixture instead of the webmention.io API. Set it for the
 build as well as the tests, or the webmention checks fail. CI sets it for both.
 
-The first file reads an existing build, so build before testing:
+`test/build.mjs` reads an existing build, so build before testing:
 
 ```sh
 export WEBMENTIONS_FIXTURE=test/fixtures/webmentions.json

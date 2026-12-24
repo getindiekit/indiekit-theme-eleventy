@@ -16,6 +16,7 @@
 // feed's <title>, bypassing bookmark.liquid's fallback entirely; without
 // this, a titleless bookmark's feed entry ships as <title></title>, the
 // exact bug this fallback exists to prevent.
+import { placeName } from "../_11ty/streamPlugin.js";
 import { loadSiteConfig } from "../_11ty/siteConfig.js";
 
 const siteData = loadSiteConfig();
@@ -61,7 +62,12 @@ export default {
   eventStart: (data) => eventTime(data, "start")?.toISO(),
   eventEnd: (data) => eventTime(data, "end")?.toISO(),
   eventStartText: (data) => eventTime(data, "start")?.setLocale(siteData.locale).toFormat("d MMMM yyyy, HH:mm"),
-  eventEndText: (data) => eventTime(data, "end")?.setLocale(siteData.locale).toFormat("d MMMM yyyy, HH:mm"),
+  // An event that ends the day it starts does not repeat the date.
+  eventEndText: (data) => {
+    const start = eventTime(data, "start");
+    const end = eventTime(data, "end");
+    return end?.setLocale(siteData.locale).toFormat(start?.toISODate() === end.toISODate() ? "HH:mm" : "d MMMM yyyy, HH:mm");
+  },
 
   // When the post was last edited, as an ISO string. Resolved once, against its
   // own front-matter line, so the page, JSON-LD and JSON Feed cannot disagree.
@@ -181,8 +187,8 @@ export default {
       const end = eventTime(data, "end");
       if (start) ld.startDate = start.toISO();
       if (end) ld.endDate = end.toISO();
-      const place = data.location?.name || data.location;
-      if (place) ld.location = { "@type": "Place", name: String(place) };
+      const place = placeName(data.location);
+      if (place) ld.location = { "@type": "Place", name: place };
     }
 
     if (data.postType === "photo" && Array.isArray(data.photo) && data.photo[0]) {

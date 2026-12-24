@@ -1,8 +1,8 @@
 // Design tokens.
 //
-// Two configured inputs — site.theme.primary and site.theme.surface, reaching
+// Configured colours — site.theme.primary, secondary and surface, reaching
 // Sass through the virtual "theme-config" module (see _11ty/sassPlugin.js) —
-// derive two 11-step OKLCH ramps, and the semantic tokens below point at steps
+// give two 11-step OKLCH ramps (primary and surface), and the semantic tokens below point at steps
 // of those ramps. Components use ONLY the semantic tokens, never a ramp step
 // and never a literal.
 //
@@ -22,7 +22,6 @@
 // than an unreadable one: amber (#f0a000, 2.16:1 on white) walks down to a step
 // that passes, while purple (5.15:1) is used essentially as given.
 @use "sass:color";
-@use "sass:list";
 @use "sass:map";
 @use "sass:math";
 @use "theme-config" as cfg;
@@ -83,7 +82,6 @@ $_steps: (50: 97%, 100: 94%, 200: 86%, 300: 78%, 400: 65%, 500: 55%,
 }
 
 $accent: ramp(cfg.$primary);
-$secondary: ramp(cfg.$secondary);
 $surface: ramp(cfg.$surface);
 
 // The lightest step meeting $min against $bg — the clamp. Walks light to dark
@@ -100,8 +98,8 @@ $surface: ramp(cfg.$surface);
 }
 
 // Clamped against surface-100, not surface-50: --c-link/--c-fg-muted/--c-focus/
-// --c-danger are painted on tinted surfaces too (--rail-bg, --footer-bg,
-// --card-bg all resolve to surface-100), and surface-100 is the DARKER of the
+// --c-danger are painted on cards too (--card-bg
+// is surface-100), and surface-100 is the DARKER of the
 // two — a step that passes there passes surface-50 by construction, but the
 // reverse is not true.
 $_bg: map.get($surface, 100);
@@ -119,25 +117,20 @@ $_link: pick-step($accent, $_bg, 4.5);
 	@return map.get($ramp, 50);
 }
 
-// Same reasoning, dark scheme: --rail-bg/--footer-bg/--card-bg resolve to
+// Same reasoning, dark scheme: --card-bg resolves to
 // surface-900 there, the LIGHTER of the two dark surfaces, so clamping
 // against it (rather than surface-950) is what makes the same tokens pass on
 // every dark surface they actually paint onto.
 $_bg-dark: map.get($surface, 900);
 $_link-dark: pick-step-dark($accent, $_bg-dark, 4.5);
 
-// The highlight sits UNDER link text, so it is clamped against the link, not
-// the page: the lightest secondary step (light scheme) or darkest (dark) that
-// keeps the already-clamped link at 4.5:1. The default lands on the same
-// step as before, so nothing changes visually until a config needs it.
-@function pick-highlight($ramp, $on, $steps) {
-	@each $key in $steps {
-		$candidate: map.get($ramp, $key);
-		@if contrast($candidate, $on) >= 4.5 {
-			@return $candidate;
-		}
+// Primary and secondary at full strength, with the text that goes on them:
+// white where that is readable, else black, one of which always is.
+@function on-color($c) {
+	@if contrast(#fff, $c) >= 4.5 {
+		@return #ffffff;
 	}
-	@return map.get($ramp, list.nth($steps, -1));
+	@return #000000;
 }
 
 // Every role token rebound against the dark surface. Same ramps, same clamp,
@@ -146,28 +139,13 @@ $_link-dark: pick-step-dark($accent, $_bg-dark, 4.5);
 	--c-bg: var(--surface-950);
 	--c-fg: var(--surface-100);
 	--c-fg-muted: #{pick-step-dark($surface, $_bg-dark, 4.5)};
-	--c-heading: var(--surface-50);
 	--c-border: var(--surface-800);
 
 	--c-link: #{$_link-dark};
-	--c-link-hover: var(--accent-300);
-	--c-link-visited: var(--accent-200);
 	--c-focus: #{pick-step-dark($accent, $_bg-dark, 3)};
-	--c-on-accent: var(--surface-950);
 
-	--c-accent-fill: var(--secondary-900);
-	--c-accent-fill-fg: var(--secondary-100);
-	--c-highlight: #{pick-highlight($secondary, $_link-dark, (900, 950))};
-
-	--c-social-fg: var(--c-fg-muted);
-	--c-marker: var(--c-fg-muted);
-
-	--rail-bg: var(--surface-900);
-	--rail-fg: var(--surface-100);
-	--rail-edge: var(--c-link);
-	--footer-bg: var(--surface-900);
-	--footer-fg: var(--surface-100);
 	--card-bg: var(--surface-900);
+	--c-tint: var(--accent-900);
 
 	--c-danger: #{pick-step-dark(ramp(#ff2f0f), $_bg-dark, 4.5)};
 }
@@ -205,9 +183,10 @@ $_text: (xs: 0.8125rem, sm: 0.875rem, base: 1rem, lg: 1.25rem, xl: 2rem);
 	@each $key, $value in $surface {
 		--surface-#{$key}: #{$value};
 	}
-	@each $key, $value in $secondary {
-		--secondary-#{$key}: #{$value};
-	}
+	--primary: #{cfg.$primary};
+	--on-primary: #{on-color(cfg.$primary)};
+	--secondary: #{cfg.$secondary};
+	--on-secondary: #{on-color(cfg.$secondary)};
 	@each $key, $value in $_space {
 		--space-#{$key}: #{$value};
 	}
@@ -218,7 +197,7 @@ $_text: (xs: 0.8125rem, sm: 0.875rem, base: 1rem, lg: 1.25rem, xl: 2rem);
 	// Fonts. The configured stack first, the shipped fallback after it, so a
 	// name that fails to load degrades to the same system face the default does.
 	--font-heading: #{cfg.$font-heading}, system-ui, sans-serif;
-	--font-body: #{cfg.$font-body}, Numero, system-ui, sans-serif;
+	--font-body: #{cfg.$font-body}, system-ui, sans-serif;
 	--font-mono: #{cfg.$font-mono}, monospace;
 
 	// Shape. One corner radius for boxes, one for avatars (a circle when rounded,
@@ -230,79 +209,21 @@ $_text: (xs: 0.8125rem, sm: 0.875rem, base: 1rem, lg: 1.25rem, xl: 2rem);
 	--rail-width: #{cfg.$rail-width};
 	--measure: #{cfg.$measure};
 
-	// The dotted leader on listing rows is a signature of the port; off, the
-	// leader's flex spacer stays and only the rule disappears.
-	@if cfg.$leader {
-		--leader-border: 1px dotted var(--c-border);
-	} @else {
-		--leader-border: 0;
-	}
-
 	// Surfaces and text. Named by ROLE, so a dark variant later swaps which step
 	// each points at without renaming anything.
 	--c-bg: var(--surface-50);
 	--c-fg: var(--surface-900);
 	--c-fg-muted: #{pick-step($surface, $_bg, 4.5)};
-	--c-heading: var(--surface-900);
 	--c-border: var(--surface-200);
 
 	// Interactive. 4.5:1 for text, 3:1 for non-text UI, per WCAG.
 	--c-link: #{$_link};
-	--c-link-hover: var(--accent-700);
-	// Visited is a real distinction in the port source (:link and :visited were
-	// different greens), so it keeps its own token rather than collapsing into
-	// --c-link and losing the signal. Darker, so it reads as "already been
-	// there" and still passes AA.
-	--c-link-visited: var(--accent-800);
 	--c-focus: #{pick-step($accent, $_bg, 3)};
 
-	// Text placed ON the accent, for any filled accent surface a site adds.
-	// Guaranteed readable for free: --c-link is clamped to >=4.5:1 against
-	// --c-bg, and contrast is symmetric, so the background colour reversed out
-	// against surface-50 passes by the same margin.
-	--c-on-accent: var(--surface-50);
-
-	// The secondary colour's two jobs: filled surfaces that carry text (this
-	// pair), and the text highlight below. Filled surfaces are all the raw hue
-	// can safely do — amber is 2.16:1 on white and fails even the 3:1 non-text
-	// threshold as a foreground. A light step gives the fill, a dark step of
-	// the same hue gives the text on it, so the pair is legible by
-	// construction whatever secondary is configured to.
-	--c-accent-fill: var(--secondary-100);
-	--c-accent-fill-fg: var(--secondary-900);
-	// Text highlight (the homepage description's links). The secondary's second
-	// job: a tint of the same hue as the pills, so the two read as one family.
-	// Clamped against --c-link (the text sitting on it), not against the page.
-	--c-highlight: #{pick-highlight($secondary, $_link, (100, 50))};
-
-	// The social-count pill is neutral. Its icons already distinguish boosts,
-	// likes and replies; three saturated hues for three counts was decoration
-	// competing with the rest of the page.
-	--c-social-fg: var(--c-fg-muted);
-	--c-social-bg: transparent;
-
-	// POST-TYPE MARKERS. One muted colour for the per-type icon on listing rows
-	// (partials/post-type-icon.liquid). Colour and shape were both tried and
-	// rejected; the icon distinguishes without competing.
-	--c-marker: var(--c-fg-muted);
-
-	// COMPONENT LAYER. The third tier of primitive -> semantic -> component.
-	// The inverted surfaces previously only rebound global semantics inside their
-	// own scope, which works and is invisible: nothing in the token list said a
-	// rail existed, so restyling it meant reading the stylesheet to discover that
-	// it redefines --c-link. These name the seam. Rebinding still happens — it is
-	// what makes descendants follow — but it is no longer the only door in.
-	// Large areas stay quiet. A full-saturation rail forces every other accent
-	// to fight it; a tint with an accent edge reads as chrome without shouting.
-	--rail-bg: var(--surface-100);
-	--rail-fg: var(--c-fg);
-	--rail-edge: var(--c-link);
-	--footer-bg: var(--surface-100);
-	--footer-fg: var(--c-fg);
-	// Cards: the raised-but-flat blocks — the rail h-card, the prev/next panel,
-	// the webmention facepiles. A tint rather than a border, because the design
-	// has no shadows to separate them with.
+	// Raised but flat blocks, plain and in a tint of the primary. No look has
+	// shadows, so a surface is all that separates them from the page.
 	--card-bg: var(--surface-100);
+	--c-tint: var(--accent-100);
 
 	--c-danger: #{pick-step(ramp(#ff2f0f), $_bg, 4.5)};
 }

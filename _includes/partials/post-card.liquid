@@ -1,0 +1,69 @@
+{%- comment -%}
+One post in the stream. Each type shows what it is made of. Nothing here contacts
+another site: a card holds what the post holds.
+
+Pass `post`, `page: post` (the date filters read the post's own front matter),
+and iconHtml and socialHtml captured before that override: see
+partials/post-type-icon.liquid.
+{%- endcomment -%}
+{%- assign postType = post.data.postType -%}
+{%- assign title = post.data.title -%}
+{%- assign title_isReal = post.data.title_isReal -%}
+{%- assign content = post.templateContent -%}
+{%- assign date = post.data.date -%}
+<article class="{% if postType == "event" %}h-event{% else %}h-entry{% endif %} post t-{{ postType }}" data-post-type="{{ postType }}">
+	<header class="post-meta">
+		<span class="post-type">{{ iconHtml }}{{ postType | typeLabel }}</span>
+		<a class="u-url" href="{{ page.url }}"><time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | listingDate }}</time></a>
+	</header>
+	{% include "partials/author-card.liquid" %}
+{%- case postType %}
+{%- when "article" %}
+	<h3 class="post-title p-name"><a href="{{ page.url }}">{{ title | escape }}</a></h3>
+	{%- capture articleSummary %}{% if post.data.summary %}{{ post.data.summary }}{% else %}{{ content | ogPlain | ogTruncate: 200 }}{% endif %}{% endcapture %}
+	<p class="post-summary p-summary">{{ articleSummary | escape }}</p>
+	{% include "partials/post-tags.liquid", category: post.data.category %}
+{%- when "photo" %}
+	{%- assign photos = post.data.photo %}
+	<a class="post-photos" data-count="{% if photos.size > 4 %}4{% else %}{{ photos.size }}{% endif %}" href="{{ page.url }}">
+	{%- for image in photos limit: 4 %}<img class="u-photo" src="{{ image.url | escape }}" alt="{{ image.alt | default: '' | escape }}" loading="lazy" decoding="async" eleventy:optional="keep">{% endfor -%}
+	{%- if photos.size > 4 %}<span class="post-photos-more">{{ photos.size | minus: 4 }} more</span>{% endif -%}
+	</a>
+	{% include "partials/words.liquid" %}
+{%- when "video" %}
+	{%- for clip in post.data.video limit: 1 %}
+	<video controls preload="metadata" class="u-video" src="{{ clip.url | default: clip | escape }}"{% if post.data.poster %} poster="{{ post.data.poster | escape }}"{% endif %}></video>
+	{%- endfor %}
+	{% include "partials/words.liquid" %}
+{%- when "audio" %}
+	{%- for track in post.data.audio limit: 1 %}
+	<audio controls preload="metadata" class="u-audio" src="{{ track.url | default: track | escape }}"></audio>
+	{%- endfor %}
+	{% include "partials/words.liquid" %}
+{%- when "bookmark" %}
+	{%- if title_isReal and title != post.data.bookmarkOf %}<data class="p-name" value="{{ title | escape }}"></data>{% endif %}
+	{% include "partials/cite.liquid", linkTarget: post.data.bookmarkOf, linkClass: "u-bookmark-of", linkText: title %}
+	{% include "partials/words.liquid" %}
+{%- when "like" %}
+	{% include "partials/cite.liquid", linkTarget: post.data.likeOf, linkClass: "u-like-of", linkText: "" %}
+	{% include "partials/words.liquid" %}
+{%- when "repost" %}
+	{% include "partials/cite.liquid", linkTarget: post.data.repostOf, linkClass: "u-repost-of", linkText: "" %}
+	{% include "partials/words.liquid" %}
+{%- when "reply" %}
+	{% include "partials/cite.liquid", linkTarget: post.data.inReplyTo, linkClass: "u-in-reply-to", linkText: "" %}
+	{% include "partials/words.liquid" %}
+{%- when "rsvp" %}
+	<p class="answer"><data class="p-rsvp" value="{{ post.data.rsvp | escape }}">{{ post.data.rsvp | rsvpLabel }}</data></p>
+	{% include "partials/cite.liquid", linkTarget: post.data.inReplyTo, linkClass: "u-in-reply-to", linkText: "" %}
+	{% include "partials/words.liquid" %}
+{%- when "jam" %}
+	{% include "partials/track.liquid", jamOf: post.data.jamOf %}
+	{% include "partials/words.liquid" %}
+{%- when "event" %}
+	{% include "partials/event-date.liquid", eventName: title, eventStart: post.data.eventStart, eventEnd: post.data.eventEnd, eventStartText: post.data.eventStartText, eventEndText: post.data.eventEndText, location: post.data.location %}
+{%- else %}
+	{% include "partials/words.liquid" %}
+{%- endcase %}
+	{{ socialHtml }}
+</article>

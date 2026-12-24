@@ -1,0 +1,46 @@
+// The pages of the site: the ones the owner wrote in Indiekit
+// (content/pages/<slug>.md), and the theme's defaults for the ones they have not.
+// The owner's page always replaces the default at the same address.
+import { globSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
+import contentDirectoryData from "../content/content.11tydata.js";
+
+// In menu order. Each has a template of the same name, content/<slug>.liquid.
+export const DEFAULT_PAGES = { about: "About", now: "Now" };
+
+const POST_DIRS = Object.keys(contentDirectoryData.TYPES).join(",");
+
+const frontMatter = (file) => /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, "utf8"))?.[1] ?? "";
+const isDraft = (head) => /^draft:[ \t]*(?!false\b)\S/m.test(head);
+
+// Indiekit quotes a title only when YAML needs it.
+const titleOf = (head) => /^title:[ \t]*(.+?)[ \t]*$/m.exec(head)?.[1].replace(/^(['"])(.*)\1$/, "$2");
+
+// Same rules as eleventy.config.js: sample files are not built on a live site,
+// and drafts are built only while serving.
+const isSample = (file) => process.env.THEME_SAMPLE_POSTS === "0" && basename(file).startsWith("fixture-");
+const isBuilt = (draft) => !draft || process.env.ELEVENTY_RUN_MODE !== "build";
+
+const hasPosts = () =>
+	globSync(`content/{${POST_DIRS}}/*.md`).some((file) => !isSample(file) && isBuilt(isDraft(frontMatter(file))));
+
+export function sitePages(site) {
+	const written = new Map();
+	for (const file of globSync("content/pages/*.md").sort()) {
+		if (isSample(file)) continue;
+		const slug = basename(file, ".md");
+		const head = frontMatter(file);
+		const draft = isDraft(head);
+		written.set(`/${slug}/`, { url: `/${slug}/`, title: titleOf(head) || slug, draft, built: isBuilt(draft), file });
+	}
+
+	const defaults = new Map();
+	for (const [slug, title] of Object.entries(DEFAULT_PAGES)) {
+		const url = `/${slug}/`;
+		if (!site.defaultPages.includes(slug) || written.get(url)?.built) continue;
+		// A Now page is made of recent posts: without any there is nothing to say.
+		if (slug === "now" && !hasPosts()) continue;
+		defaults.set(url, { url, title, built: true });
+	}
+	return { written, defaults };
+}

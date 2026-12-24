@@ -1,0 +1,42 @@
+---
+defaultPage: about
+title: About
+permalink: /about/
+layout: layouts/pagealign.liquid
+eleventyComputed:
+  description: "{{ site.author.note }}"
+tags: page
+eleventyImport:
+  collections: ["post"]
+---
+{%- comment %} The theme's own About page, until the owner publishes one called
+   "about" (_11ty/sitePages.js). Made only of site.json and what has been posted. {% endcomment -%}
+{%- assign activity = collections.post | postActivity -%}
+<div class="about">
+{%- if site.author.name %}
+	{% include "partials/h-card.liquid" %}
+{%- elsif site.description %}
+	<p>{{ site.description | escape }}</p>
+{%- endif %}
+</div>
+{%- if activity.total > 0 %}
+<section class="about-posts">
+	<h2>What I publish here</h2>
+	<ul>
+	{%- for type in activity.types %}{% assign typeIconName = type.icon %}
+		<li><a href="/{{ type.segment }}/">{% icon typeIconName %}<b>{{ type.count }}</b> {{ type.label }}</a></li>
+	{%- endfor %}
+	</ul>
+</section>
+{%- assign category = collections.post | topTags: 12, 36500 | map: "name" -%}
+{%- if category.size > 0 %}
+<section class="about-tags">
+	<h2>What I write about</h2>
+	{% include "partials/post-tags.liquid" %}
+</section>
+{%- endif %}
+{%- endif %}
+<section class="about-follow">
+	<h2>How to follow</h2>
+	{% include "partials/follow.liquid" %}
+</section>

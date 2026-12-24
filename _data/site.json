@@ -4,29 +4,12 @@
   "locale": "en",
   "indiekit": "",
   "description": "A reference Eleventy theme for Indiekit.",
-  "navigation": [],
+  "defaultPages": [
+    "about",
+    "now"
+  ],
   "theme": {
-    "primary": "#9435f4",
-    "secondary": "#f0a000",
-    "surface": "#ffffff",
-    "scheme": "auto",
-    "schemeToggle": true,
-    "fonts": {
-      "heading": "Hex Franklin Tight",
-      "body": "Lato",
-      "mono": "Consolas, Monaco"
-    },
-    "shape": "sharp",
-    "rail": {
-      "side": "end",
-      "width": "14rem"
-    },
-    "measure": "31em",
-    "signature": {
-      "spectrum": true,
-      "leader": true,
-      "anchors": true
-    }
+    "look": "blocks"
   },
   "author": {
     "name": "",

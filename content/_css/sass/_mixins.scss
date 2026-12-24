@@ -5,61 +5,11 @@
 	overflow: hidden;
 	clip: rect(1px, 1px, 1px, 1px);
 }
-@mixin undo-a11y-only($position: static) {
-	position: $position;
-	height: auto;
-	width: auto;
-	overflow: visible;
-	clip: auto;
-}
 
-// The port source wires this mixin up to a real .sr-only
-// class in _theme.scss:17-19 — no _theme.scss exists in this port (see
-// initial.scss's own comment on that), so the class rule is applied
-// directly here instead. Without it, .sr-only was used in two places in
-// markup (page.liquid's removeTitle heading, webmentionlist.liquid's form
-// label) with no CSS backing it at all — a class name that did nothing.
-// undo-a11y-only is not wired to anything: this theme has no focus-revealed
-// element (e.g. footnote backlinks) to pair it with.
 .sr-only {
 	@include a11y-only;
 }
-@mixin webfont {
-	& {
-		font-family: var(--font-body);
-		font-weight: 400;
-	}
-}
-@mixin webfontBold {
-	& {
-		font-family: var(--font-body);
-		font-weight: 700;
-	}
-}
-/* TODO remove .exempt classes from markup */
 
-@mixin clearfix {
-	&:before,
-	&:after {
-		content: " ";
-		display: table;
-	}
-	&:after {
-		clear: both;
-	}
-}
-
-@mixin hyphenate {
-	& {
-		-ms-word-break: break-all;
-		word-break: break-all;
-		word-break: break-word;
-
-		-webkit-hyphens: auto;
-		-moz-hyphens: auto;
-		hyphens: auto;
-	}
-}
 @mixin unhyphenate {
 	& {
 		-ms-word-break: normal;

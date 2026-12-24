@@ -1,6 +1,6 @@
 import * as sass from 'sass'
 import path from "node:path";
-import { THEME_DEFAULTS } from "./siteConfig.js";
+import { pathToFileURL } from "node:url";
 
 // Memoised result of the one-off critical-CSS compile below (module scope,
 // so it survives across the many calls the "inlineCriticalCss" shortcode
@@ -46,7 +46,6 @@ export default function(eleventyConfig, pluginOptions = {}) {
 		`$primary: ${theme.primary};`,
 		`$secondary: ${theme.secondary};`,
 		`$surface: ${theme.surface};`,
-		`$heading-font-default: ${theme.fonts.heading === THEME_DEFAULTS.fonts.heading};`,
 		`$font-heading: ${JSON.stringify(quoteFamilies(theme.fonts.heading))};`,
 		`$font-body: ${JSON.stringify(quoteFamilies(theme.fonts.body))};`,
 		`$font-mono: ${JSON.stringify(quoteFamilies(theme.fonts.mono))};`,
@@ -54,9 +53,6 @@ export default function(eleventyConfig, pluginOptions = {}) {
 		`$radius-avatar: ${rounded ? "50%" : "0"};`,
 		`$rail-width: ${theme.rail.width};`,
 		`$measure: ${theme.measure};`,
-		`$leader: ${theme.signature.leader};`,
-		`$spectrum: ${theme.signature.spectrum};`,
-		`$scheme-toggle: ${theme.schemeToggle};`,
 	].join("\n");
 
 	const themeConfigImporter = {
@@ -69,6 +65,18 @@ export default function(eleventyConfig, pluginOptions = {}) {
 				: null;
 		},
 	};
+
+	// `@use "theme-look"`, "theme-look-defer" and "theme-look-card" are the
+	// configured look's stylesheets. Only that look is compiled.
+	const lookImporter = {
+		findFileUrl(url) {
+			const suffix = { "theme-look": "", "theme-look-defer": "-defer", "theme-look-card": "-card" }[url];
+			return suffix === undefined
+				? null
+				: pathToFileURL(path.resolve(`content/_css/sass/looks/_${theme.look}${suffix}.scss`));
+		},
+	};
+	const importers = [themeConfigImporter, lookImporter];
 
 	eleventyConfig.addTemplateFormats("scss");
 
@@ -90,7 +98,7 @@ export default function(eleventyConfig, pluginOptions = {}) {
 					parsed.dir || ".",
 					this.config.dir.includes
 				],
-				importers: [themeConfigImporter],
+				importers,
 			});
 
 			this.addDependencies(inputPath, result.loadedUrls);
@@ -121,7 +129,7 @@ export default function(eleventyConfig, pluginOptions = {}) {
 		if (!criticalCssResult) {
 			criticalCssResult = sass.compile("content/_css/initial.scss", {
 				loadPaths: ["content/_css", "_includes"],
-				importers: [themeConfigImporter],
+				importers,
 			});
 		}
 		return criticalCssResult.css;

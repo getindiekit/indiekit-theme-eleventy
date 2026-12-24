@@ -1,9 +1,7 @@
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>{% comment %} sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
-{%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
-{%- if inReplyTo %}<p>In reply to</p>{% include "partials/link-preview.liquid", linkTarget: inReplyTo, linkClass: "u-in-reply-to" %}{% endif %}
-{%- comment %} See types/article.liquid for why h2,h3. {% endcomment -%}
-<div class="content-grid e-content"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
+{% if inReplyTo %}{% include "partials/cite.liquid", linkTarget: inReplyTo, linkClass: "u-in-reply-to", linkText: "" %}{% endif %}
+{%- assign wordCount = content | ogPlain | size %}
+<div class="e-content prose{% if wordCount <= 280 %} is-short{% endif %}"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}
 {%- comment %} A reply is titleless by IndieWeb design (see types/note.liquid for the fallback
 label / visible-link-text reasoning). Its own words, if it has any, are its

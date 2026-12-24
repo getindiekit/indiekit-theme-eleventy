@@ -1,32 +1,11 @@
-// Critical CSS entry point — inlined in <head> on production builds, linked
-// as a plain file under `--serve` (base.liquid; livereload can't hot-swap an
-// inlined <style>). Holds what the first screen needs, including the post
-// listing (sass/theme-posts), which the homepage opens with; everything else
-// is in defer.scss.
+// Critical CSS: inlined in <head> by a build, linked while serving. What the first
+// screen of any page needs; the rest is in defer.scss.
 //
-// Colour and breakpoint values live in sass/_config.scss, which the partials
-// `@use` themselves, so it has no entry here.
-//
-// Tokens first: everything below resolves colours through the custom
-// properties this emits, so the :root block has to exist before any rule
-// that references it. It is in the CRITICAL bundle deliberately — tokens
-// arriving in the deferred stylesheet would mean a flash of unstyled colour.
+// Tokens first: everything below reads its colours from them. The look last: it
+// overrides at equal specificity.
 @use "sass/tokens";
 @use "sass/reset";
-@use "sass/fonts";
-@use "sass/theme-typography";
-@use "sass/theme-posts";
-@use "sass/layout";
-@use "sass/navigation";
+@use "sass/mixins";
 @use "sass/skiplink";
-@use "sass/avatars";
-@use "sass/webmention-initial";
-@use "sass/theme-chrome";
-
-// The design layer, GENUINELY last. It was previously placed mid-list with a
-// comment claiming it was last, and three ported partials were imported after
-// it — so at equal specificity those won. The rail and footer survived only
-// because their selectors are unique; `.tags .tag` collided with
-// sass/theme-chrome and the category pill silently kept the ported colour.
-// Anything this layer deliberately overrides depends on it being last.
-@use "sass/geometric";
+@use "sass/base";
+@use "theme-look";

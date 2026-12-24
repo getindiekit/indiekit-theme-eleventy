@@ -1,4 +1,4 @@
-<div class="webmentions content-grid-sibling" id="webmentions" data-pagefind-ignore>
+<div class="webmentions" id="webmentions" data-pagefind-ignore>
   {% comment %}Note thie combines both repost and mention, similar to how Twitter now combines retweet and quote tweet{% endcomment %}
   {%- assign reposts = webmentions | webmentionsForUrl: absoluteUrl, "repost-of,mention-of" -%}
   {%- assign repostsSize = reposts | size -%}
@@ -6,7 +6,7 @@
   {%- assign likesSize = likes | size -%}
   {% if repostsSize > 0 %}
   <div class="webmentions__facepile">
-    <h3{% if repostsSize > 11 or likesSize > 11 %} class="webmentions__facepile__hedlg"{% endif %}>{{ repostsSize }} Repost{% if repostsSize != 1 %}s{% endif %}</h3>
+    <h3>{{ repostsSize }} Repost{% if repostsSize != 1 %}s{% endif %}</h3>
     {%- for webmention in reposts -%}
       {%- if webmention.url != "" -%}
       <a class="h-card u-url" href="{{ webmention.url | escape }}" target="_blank" rel="noopener noreferrer">
@@ -21,7 +21,7 @@
 
   {% if likesSize > 0 %}
   <div class="webmentions__facepile">
-    <h3{% if repostsSize > 11 or likesSize > 11 %} class="webmentions__facepile__hedlg"{% endif %}>{{ likesSize }} Like{% if likesSize != 1 %}s{% endif %}</h3>
+    <h3>{{ likesSize }} Like{% if likesSize != 1 %}s{% endif %}</h3>
     {%- for webmention in likes -%}
       {%- if webmention.url != "" -%}
       <a class="h-card u-url" href="{{ webmention.url | escape }}" target="_blank" rel="noopener noreferrer">
@@ -39,7 +39,7 @@
 
   {% if bookmarksSize > 0 %}
   <div class="webmentions__facepile">
-    <h3{% if bookmarksSize > 11 %} class="webmentions__facepile__hedlg"{% endif %}>{{ bookmarksSize }} Bookmark{% if bookmarksSize != 1 %}s{% endif %}</h3>
+    <h3>{{ bookmarksSize }} Bookmark{% if bookmarksSize != 1 %}s{% endif %}</h3>
     {%- for webmention in bookmarks -%}
       {%- if webmention.url != "" -%}
       <a class="h-card u-url" href="{{ webmention.url | escape }}" target="_blank" rel="noopener noreferrer">
@@ -73,22 +73,14 @@
   {%- endfor %}
 
   {%- assign replies = webmentions | webmentionsForUrl: absoluteUrl, 'in-reply-to' -%}
-  {% assign disqusCommentSize = 0 %}
-  {% if disqus %}{% assign disqusCommentSize = disqus.commentCount %}{% endif %}
-  {%- assign repliesSize = replies | size | plus: disqusCommentSize -%}
+  {%- assign repliesSize = replies | size -%}
   {% if repliesSize > 0 %}
-  <details id="comments">
-    <summary class="hed-h3">{{ repliesSize }} Comment{% if repliesSize != 1 and repliesSize != "1" %}s{% endif %}</summary>
-    <ol class="static-comments static-comments-webmentions">
+  <details id="comments" open>
+    <summary>{{ repliesSize }} Comment{% if repliesSize != 1 and repliesSize != "1" %}s{% endif %}</summary>
+    <ol class="static-comments">
       {% for webmention in replies %}
         {% include "webmention" %}
       {% endfor %}
-    </ol>
-
-    <ol class="static-comments">
-    {% for comment in disqus.comments %}
-      {% include "comment-entry.html" %}
-    {% endfor %}
     </ol>
   </details>
   {% endif %}
@@ -98,7 +90,7 @@
        is the port author's own personal voice, not neutral theme copy — it
        shipped verbatim (found by screenshot review). Replaced with wording
        that describes what the form beneath it actually does. {% endcomment %}
-    <summary class="hed-h4"><strong>Respond with a webmention</strong></summary>
+    <summary><strong>Respond with a webmention</strong></summary>
 
     <p>These are <a href="https://indieweb.org/Webmention">webmentions</a> via the <a href="https://indieweb.org/">IndieWeb</a> and <a href="https://webmention.io/">webmention.io</a>.</p>
 

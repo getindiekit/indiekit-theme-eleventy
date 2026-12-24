@@ -1,0 +1,98 @@
+// Webmentions, and the links to the neighbouring posts. Shared arrangement.
+.webmentions {
+	--webmention-avatar-size: 2.75rem;
+}
+.webmentions h3,
+.webmentions p {
+	margin: 0;
+}
+.webmentions__facepile {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+.webmentions__facepile > h3 {
+	min-width: 7.5rem;
+}
+.webmentions__facepile > a,
+.webmentions__face {
+	display: block;
+	width: var(--webmention-avatar-size);
+	height: var(--webmention-avatar-size);
+}
+.webmentions__face,
+.static-comments-img {
+	object-fit: cover;
+	/* The avatar service sends an empty image for a site without one. */
+	background-color: var(--secondary);
+	border-radius: var(--radius-avatar);
+}
+.webmentions summary {
+	cursor: pointer;
+}
+.static-comments {
+	display: grid;
+	gap: var(--space-xs);
+	margin: var(--space-m) 0 0;
+	padding: 0;
+	list-style: none;
+}
+.static-comments-hed {
+	display: flex;
+	align-items: center;
+	gap: var(--space-s);
+}
+.static-comments-img {
+	flex: none;
+	width: 2.25rem;
+	height: 2.25rem;
+}
+.static-comments-title {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.static-comments-date {
+	font-size: var(--text-sm);
+	font-style: normal;
+}
+.static-comments-msg {
+	margin-top: var(--space-xs);
+	overflow-wrap: anywhere;
+}
+.tag-inline {
+	font-size: var(--text-xs);
+	font-weight: 700;
+}
+.form-webmention {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+	margin-top: var(--space-s);
+}
+.form-webmention [type="url"] {
+	flex: 1 1 14rem;
+	min-width: 0;
+}
+.nextprev {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--gap);
+}
+.nextprev a {
+	display: block;
+	height: 100%;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.nextprev a:hover {
+	text-decoration: underline;
+}
+.nextprev small {
+	display: block;
+}
+.nextprev-newer {
+	grid-column: 2;
+	text-align: end;
+}

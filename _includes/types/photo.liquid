@@ -1,60 +1,21 @@
 {%- if lcp -%}
-<a class="u-url sr-only" href="{{ page.url }}">{{ title | escape }}</a>{% comment %} sr-only so the permalink's own title isn't printed twice (h1 above already carries p-name) — see types/article.liquid's comment. {% endcomment %}
-{%- if date %}<time class="dt-published" datetime="{{ date | isoInstant }}">{{ date | humanDate }}</time>{% endif %}
-{%- comment %} The image loop used to sit as a sibling
-*before* `.content-grid`, so it inherited no width constraint beyond the
-bare `img{max-width:100%}` reset — 100% of `.content-main`, which at
-tmpl-page desktop widths is unbounded (sass/_layout.scss's own
-`.tmpl-page .content-main{max-width:none}`), not the reading-measure column.
-Moving the loop inside `.content-grid` gives it
-the same already-ported width clamp every other in-content image gets — no
-new CSS, just putting the image where the existing grid can reach it.
-{% endcomment -%}
-<div class="content-grid e-content">
-{%- comment %} A photo post's `photo` is an array, so a post with more than one
-   image is the carousel case. Wrapped the way the source wraps its own carousel
-   (eleventy.config.js's `slides` shortcode): <is-land> defers the component
-   until idle/visible, and <template data-island> means the module is only
-   fetched if the island activates. Without JS the images are plain <img>
-   elements in document order — <carou-scroll> is an unknown element and
-   renders its children as-is. A single-photo post gets no carousel.
-   {% endcomment -%}
+{%- comment %} Several photos are a carousel once its script loads; without it they
+   are plain images in order. The first image is the page's largest: eager. {% endcomment -%}
 {%- assign isCarousel = photo.size > 1 -%}
+<div class="entry-photos">
 {%- if isCarousel %}<is-land on:idle on:visible>
 {%- if JS_ENABLED %}<template data-island><script type="module" src="/carouscroll.js"></script></template>{% endif %}
 <carou-scroll tabindex="0" class="carouscroll">{% endif %}
 {%- for image in photo %}
-{%- comment %} The port source marks exactly one LCP image
-   per page loading="eager" fetchpriority="high" (its own site avatar,
-   default.liquid:16 in the source — this theme has no equivalent avatar).
-   This partial's own image IS that page's LCP image, but only when
-   rendered as the whole point of the page (entry.liquid, which sets
-   `lcp`) — not when the same partial repeats down the homepage's h-feed
-   (post-list-entry.liquid, which does not set it), where marking every
-   listed photo eager would fight the real LCP image for priority instead
-   of being one. Only the first image of a multi-photo post counts. {% endcomment -%}
-{%- if forloop.first %}
-<img class="u-photo" src="{{ image.url | escape }}" alt="{{ image.alt | default: '' | escape }}" loading="eager" fetchpriority="high" eleventy:optional="keep">
-{%- else %}
-<img class="u-photo" src="{{ image.url | escape }}" alt="{{ image.alt | default: '' | escape }}" loading="lazy" decoding="async" eleventy:optional="keep">
-{%- endif %}
+<img class="u-photo" src="{{ image.url | escape }}" alt="{{ image.alt | default: '' | escape }}" {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %} eleventy:optional="keep">
 {%- endfor %}
 {%- if isCarousel %}</carou-scroll></is-land>{% endif %}
-{%- comment %} See types/article.liquid for why h2,h3. {% endcomment -%}
-<heading-anchors selector="h2,h3">{{ content }}</heading-anchors>
 </div>
+{%- assign wordCount = content | ogPlain | size %}
+<div class="e-content prose{% if wordCount <= 280 %} is-short{% endif %}"><heading-anchors selector="h2,h3">{{ content }}</heading-anchors></div>
 {%- else -%}
-{%- comment %} A photo is titleless by IndieWeb design (see types/note.liquid for the fallback
-label / visible-link-text reasoning), but its "substance" isn't a sentence —
-it's the photo. The visible link text is the image's own alt text (falling
-back to a plain, non-date-duplicating "Photo" label only when the fixture
-supplies none), matching `.posts-link` like every other type; the thumbnail
-itself still sits in a second, plain (unmarked) link so u-url/p-name resolve
-unambiguously to the one `u-*`-classed anchor. `.posts .spark-img` (already
-ported, sass/theme-posts.scss) is the only rule in this port that constrains
-an image's width *inside* `.posts` — reused here so the thumbnail reads as a
-small preview next to the title instead of a near-full-width image blowing
-out the row. {%- endcomment -%}
+{%- comment %} In a list. A photo has no title: the link is the image's alt text. The
+   thumbnail is a second, unmarked link, so u-url stays on one anchor. {% endcomment -%}
 {%- assign firstPhoto = photo | first -%}
 <a class="posts-link u-url" href="{{ page.url }}">{{ firstPhoto.alt | default: "Photo" | escape }}</a>
 {%- if firstPhoto %}

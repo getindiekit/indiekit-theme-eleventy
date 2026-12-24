@@ -1,0 +1,58 @@
+{%- comment -%}
+The sidebar. On a phone it is a bar with the name and a Menu button, and the menu
+and profile open below it.
+{%- endcomment -%}
+{%- assign activity = collections.post | postActivity -%}
+<div class="rail" data-pagefind-ignore>
+	<header class="rail-head">
+		<a href="/" class="rail-name">
+		{%- if site.author.photo %}<img src="{{ site.author.photo | escape }}" alt="" width="86" height="86" eleventy:ignore>{% endif -%}
+			<span>{{ site.name | escape }}</span>
+		</a>
+{%- if site.theme.schemeToggle %}
+		{%- comment %} The server renders the configured scheme; the script in
+		   default.liquid corrects it for `auto` and a stored choice. {% endcomment -%}
+		{%- assign toggleDark = false -%}
+		{%- if site.theme.scheme == "dark" -%}{%- assign toggleDark = true -%}{%- endif -%}
+		<button type="button" class="scheme-toggle" aria-pressed="{{ toggleDark }}" aria-label="{% if toggleDark %}Switch to light scheme{% else %}Switch to dark scheme{% endif %}">
+			<span class="scheme-toggle-icon" aria-hidden="true">{% icon "fas:circle-half-stroke" %}</span>
+		</button>
+{%- endif %}
+		<button type="button" class="navigation-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+	</header>
+	<nav class="menu" id="site-nav" aria-label="Main">
+		<ul>
+			<li><a href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>{% icon "fas:house" %}Home</a></li>
+{%- for item in navigation %}
+			<li><a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{% if item.url == "/about/" %}{% icon "far:user" %}{% elsif item.url == "/now/" %}{% icon "far:clock" %}{% else %}{% icon "far:file" %}{% endif %}{{ item.title | escape }}</a></li>
+{%- endfor %}
+{%- for type in activity.types %}
+			{%- capture typeUrl %}/{{ type.segment }}/{% endcapture %}{% assign typeIconName = type.icon %}
+			<li><a href="{{ typeUrl }}"{% if page.url == typeUrl %} aria-current="page"{% endif %}>{% icon typeIconName %}{{ type.label }}<span class="menu-count">{{ type.count }}</span></a></li>
+{%- endfor %}
+			<li><a href="/collections/"{% if page.url == "/collections/" %} aria-current="page"{% endif %}>{% icon "fas:layer-group" %}Collections</a></li>
+			<li><a href="/search/"{% if page.url == "/search/" %} aria-current="page"{% endif %}>{% icon "fas:magnifying-glass" %}Search</a></li>
+		</ul>
+	</nav>
+{%- if activity.total >= 10 and activity.recent > 0 %}
+	<section>
+		<h2>{{ activity.recent }} post{% unless activity.recent == 1 %}s{% endunless %} in the last year</h2>
+		<ol class="activity-bars">
+		{%- for month in activity.months %}
+			<li title="{{ month.name }}: {{ month.count }}"><i style="height:{{ month.percent }}%"></i><span aria-hidden="true">{{ month.initial }}</span><span class="sr-only">{{ month.name }}: {{ month.count }}</span></li>
+		{%- endfor %}
+		</ol>
+	</section>
+{%- endif %}
+{%- assign replies = webmentions | latestReplies: 3 -%}
+{%- if replies.size > 0 %}
+	<section class="heard">
+		<h2>Latest replies</h2>
+	{%- for reply in replies %}
+		{%- capture replyName %}{% if reply.author.name %}{{ reply.author.name | htmlEntities }}{% else %}{{ reply.url | hostnameFromUrl | escape }}{% endif %}{% endcapture %}
+		<p>{% render "webmention-avatar.liquid", webmention: reply, imageClass: "heard-face" %}<span><b>{{ replyName }}</b> <a href="{{ reply["wm-target"] | localUrl | escape }}#comments">{{ reply.content.text | ogTruncate: 90 | escape }}</a></span></p>
+	{%- endfor %}
+	</section>
+{%- endif %}
+	{% include "partials/h-card.liquid" %}
+</div>

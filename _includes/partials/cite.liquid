@@ -1,0 +1,24 @@
+{%- comment -%}
+The page a post is about: bookmarked, liked, reposted, replied to. An h-cite,
+which mf2 accepts wherever a plain URL would do. Indiekit stores plain URLs, but
+`linkTarget` may also be an object with a name, author and date.
+
+Pass linkTarget, linkClass (u-in-reply-to, …) and, if the post has one, linkText.
+A URL is never claimed as the name of the page it points to.
+{%- endcomment -%}
+{%- assign citeUrl = linkTarget.url | default: linkTarget -%}
+{%- assign citeName = linkTarget.name | default: linkText -%}
+{%- if citeName == citeUrl %}{% assign citeName = "" %}{% endif -%}
+<div class="{{ linkClass }} h-cite cite">
+	<a class="u-url" href="{{ citeUrl | escape }}">
+		{%- if citeName %}<small>{{ citeUrl | hostnameFromUrl | escape }}</small><strong class="p-name">{{ citeName | escape }}</strong>
+		{%- else %}<strong>{{ citeUrl | prettyUrl | escape }}</strong>{% endif -%}
+	</a>
+{%- if linkTarget.author or linkTarget.published %}
+	<p class="cite-meta">
+	{%- if linkTarget.author %}<span class="p-author h-card">{% if linkTarget.author.url %}<a class="p-name u-url" href="{{ linkTarget.author.url | escape }}">{{ linkTarget.author.name | default: linkTarget.author.url | escape }}</a>{% else %}<span class="p-name">{{ linkTarget.author.name | default: linkTarget.author | escape }}</span>{% endif %}</span>{% endif -%}
+	{%- if linkTarget.author and linkTarget.published %} · {% endif -%}
+	{%- if linkTarget.published %}<time class="dt-published" datetime="{{ linkTarget.published | isoInstant }}">{{ linkTarget.published | humanDate }}</time>{% endif -%}
+	</p>
+{%- endif %}
+</div>

@@ -197,23 +197,21 @@ process.stdout.write("\\nPROBE_RESULT:" + JSON.stringify({
 // Everything in a post (title, date, tags, media) lines up with its text. The
 // column width is in em, so it has to be set once on the article: on each child
 // it would scale with that child's own font size.
-check("post title, date and tags share the text column", () => {
+check("an article's text sits in a column of --measure, and its title in the same post", () => {
   const css = readFileSync("_site/_css/initial.css", "utf8");
-  const article = /\.tmpl-page \.content-main\s*>\s*article\s*\{([^}]*)\}/.exec(css);
-  assert.ok(article, "no layout rule for the article itself");
-  assert.match(article[1], /display:\s*grid/);
-  assert.match(article[1], /grid-template-columns:[^;}]*var\(--measure\)/);
-  assert.match(css, /\.tmpl-page \.content-main\s*>\s*article\s*>\s*\*\s*\{[^}]*grid-column:\s*2/);
+  assert.match(css, /\.prose\s*\{[^}]*max-width:\s*var\(--measure\)/);
+  const html = readFileSync("_site/articles/fixture-article/index.html", "utf8");
+  const entry = extractHEntryBlocks(html)[0];
+  for (const part of ["entry-head", "entry-body", "prose", 'class="tags']) assert.ok(entry.includes(part), `${part} is outside the entry`);
 });
 
 // A list title is a label for the posts under it, so it must not grow with the
 // screen like the hero title does.
-check("list pages have one title each, at a fixed size", () => {
-  const css = readFileSync("_site/_css/initial.css", "utf8");
-  assert.match(css, /\.layout-list \.primary-title\s*\{\s*--fluid-type:\s*2\.75rem/);
+check("list pages have one title each, styled as a page title", () => {
+  assert.match(readFileSync("_site/_css/initial.css", "utf8"), /\.page-title\s*\{[^}]*font-size:/);
   for (const page of ["archive/index.html", "notes/index.html", "collections/index.html", "search/index.html", "404.html"]) {
     const html = readFileSync(`_site/${page}`, "utf8");
-    assert.ok(html.includes('class="layout-list"'), `${page} does not use the list layout`);
+    assert.ok(html.includes('class="page-title"'), `${page} has no page title`);
     assert.equal(html.match(/<h1\b/g)?.length, 1, `${page} should have exactly one <h1>`);
   }
 });
@@ -309,50 +307,20 @@ check("every @font-face src referenced by compiled CSS resolves to a real file i
 // styling: a rule existing is not enough — a selector
 // with no properties, or matched against the wrong stylesheet (see the
 // opengraph.css trap noted on PAGE_CSS_GLOB above), proves nothing.
-check("compiled CSS styles h1/h2 distinctly from body text", () => {
-  const css = globSync(PAGE_CSS_GLOB)
-    .map((file) => readFileSync(file, "utf8"))
-    .join("\n");
-  assert.ok(css.length > 0, `${PAGE_CSS_GLOB} matched no files — check is vacuous`);
-
-  const h1Rule = /\bh1\s*,\s*\.hed-h1\s*\{([^}]*)\}/.exec(css);
-  assert.ok(h1Rule, "no `h1, .hed-h1 { ... }` rule found in compiled page CSS");
-  assert.ok(
-    /font-size\s*:/.test(h1Rule[1]),
-    "h1's rule has no font-size — indistinguishable from body text",
-  );
-
-  const h2Rule = /\bh2\s*,\s*\.hed-h2\s*\{([^}]*)\}/.exec(css);
-  assert.ok(h2Rule, "no `h2, .hed-h2 { ... }` rule found in compiled page CSS");
-  assert.ok(
-    /font-size\s*:/.test(h2Rule[1]),
-    "h2's rule has no font-size — indistinguishable from body text",
-  );
+check("titles are sized wherever one is shown, and headings use the heading font", () => {
+  const css = readFileSync("_site/_css/initial.css", "utf8") + readFileSync("_site/_css/defer.css", "utf8");
+  assert.match(css, /h1,\s*h2,\s*h3\s*\{[^}]*font-family:\s*var\(--font-heading\)/);
+  for (const selector of [".hero h1", ".entry-head h1:not(.sr-only)", ".page-title", ".prose h2", ".prose h3", ".t-article .post-title"]) {
+    assert.ok(css.split("}").some((rule) => rule.includes(selector) && /font(-size)?:/.test(rule)), `${selector} has no size`);
+  }
 });
 
-check("compiled CSS gives links a non-default colour with hover/focus feedback", () => {
-  const css = globSync(PAGE_CSS_GLOB)
-    .map((file) => readFileSync(file, "utf8"))
-    .join("\n");
-  assert.ok(css.length > 0, `${PAGE_CSS_GLOB} matched no files — check is vacuous`);
-
-  // The source styles links via `:link`/`:visited`, not a bare `a` selector
-  // — `:link` matches the same rendered `<a href>` elements the UA default
-  // #0000EE applies to.
-  const linkRule = /:link\s*\{([^}]*)\}/.exec(css);
-  assert.ok(linkRule, "no `:link { ... }` rule found in compiled page CSS");
-  const colorMatch = /color\s*:\s*([^;]+);/.exec(linkRule[1]);
-  assert.ok(colorMatch, "`:link` rule sets no color");
-  assert.notEqual(
-    colorMatch[1].trim().toLowerCase(),
-    "#0000ee",
-    "`:link` colour is still the UA default #0000EE",
-  );
-
-  assert.ok(
-    /:link:active\s*,\s*:link:hover\s*,\s*:link:focus\s*,\s*:visited:hover\s*\{/.test(css),
-    "no hover/focus rule for links — every link still only gets default browser feedback",
-  );
+check("links take the text's colour, stay underlined in text, and show hover and focus", () => {
+  const css = readFileSync("_site/_css/initial.css", "utf8") + readFileSync("_site/_css/defer.css", "utf8");
+  assert.match(css, /:any-link\s*\{\s*color:\s*inherit/, "links keep the browser's blue");
+  assert.ok(!/(^|\})\s*(a|:any-link)\s*\{[^}]*text-decoration:\s*none/.test(css), "links in text lost their underline");
+  assert.match(css, /:any-link:hover\s*\{/, "no hover feedback");
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:[^}]*var\(--c-focus\)/, "no focus ring");
 });
 
 check("compiled CSS gives pre/code a styled box", () => {
@@ -388,8 +356,8 @@ check("compiled CSS styles figure/figcaption", () => {
   const figureRule = /\bfigure\s*\{([^}]*)\}/.exec(css);
   assert.ok(figureRule, "no `figure { ... }` rule found in compiled page CSS");
 
-  const figcaptionRule = /\bfigcaption\s*,\s*\.caption\s*\{([^}]*)\}/.exec(css);
-  assert.ok(figcaptionRule, "no `figcaption, .caption { ... }` rule found in compiled page CSS");
+  const figcaptionRule = /\bfigcaption\s*\{([^}]*)\}/.exec(css);
+  assert.ok(figcaptionRule, "no `figcaption { ... }` rule found in compiled page CSS");
   assert.ok(
     /font-size\s*:/.test(figcaptionRule[1]),
     "figcaption's rule has no font-size — indistinguishable from body text",
@@ -525,6 +493,8 @@ check("every class the markup emits has a rule in the compiled CSS", () => {
   // from site.bridgy.targets, so the set is open-ended by design and cannot be
   // enumerated here. They are vocabulary for a third-party service, not styling
   // hooks — matched by prefix for the same reason the mf2 list exists.
+  // Every post says its type; a look styles the ones it wants to.
+  const isTypeHook = (c) => /^t-[a-z]+$/.test(c);
   const isBridgyContent = (c) => /^e-bridgy-[a-z0-9-]+-content$/.test(c);
 
   const unstyled = [...used].filter(
@@ -533,6 +503,7 @@ check("every class the markup emits has a rule in the compiled CSS", () => {
       !mf2.has(c) &&
       !unstyledInSource.has(c) &&
       !isFontAwesomeInternal(c) &&
+      !isTypeHook(c) &&
       !isBridgyContent(c),
   );
   assert.deepEqual(
@@ -986,7 +957,7 @@ check("/pages/ lists every built page by title with its summary, and the hub lin
   assert.ok(html.includes('<a href="/fixture-about/">About this site</a>'), "/pages/ does not list the sample page by title");
   assert.ok(html.includes("A page about this site, the person behind it, and how to get in touch."), "/pages/ does not show the page's summary");
   const hub = readFileSync("_site/collections/index.html", "utf8");
-  assert.match(hub, /<a href="\/pages\/">Pages<\/a>\s*<span class="collection-count">1<\/span>/, "the hub does not link to /pages/ with the page count");
+  assert.match(hub, /<a href="\/pages\/">Pages<\/a>\s*<span class="collection-count">3<\/span>/, "the hub does not link to /pages/ with the page count");
   assert.ok(!existsSync("_site/tags/page"), "tagging pages must not build a /tags/page/ tag page");
   assert.ok(!readFileSync("_site/archive/index.html", "utf8").includes("/pages/"), "the archive is for posts, not the pages index");
 });
@@ -1284,14 +1255,10 @@ check("navigation has an accessible mobile toggle", () => {
   // The toggle is an ICON button. Its visible label was replaced by three CSS
   // bars, so the accessible name now depends entirely on the sr-only span —
   // drop that and the control becomes an unlabelled button to a screen reader.
-  assert.ok(
-    html.includes('class="navigation-toggle-icon"'),
-    "nav toggle has no hamburger icon element",
-  );
   assert.match(
     html,
-    /<button[^>]*class="navigation-toggle"[\s\S]*?<span class="sr-only">\s*Menu\s*<\/span>[\s\S]*?<\/button>/,
-    "nav toggle has no accessible name — an icon-only button with no sr-only label",
+    /<button[^>]*class="navigation-toggle"[^>]*>Menu<\/button>/,
+    "nav toggle has no visible name",
   );
 });
 
@@ -1306,27 +1273,14 @@ check("navigation styling ships, with no animation", () => {
   // real nav id and read the real toggle attribute, or the CSS could pass
   // while styling something disconnected from the markup.
   assert.ok(
-    css.includes("#site-nav") && /\[aria-expanded[=~|^$*]*"?true"?\]/.test(css),
-    "toggle styling isn't wired to #site-nav via aria-expanded",
+    /:has\(\.navigation-toggle\[aria-expanded=true\]\)[^{]*\.menu/.test(css),
+    "opening the toggle does not show the menu",
   );
   assert.ok(
     !/\banimation\s*:/.test(css.replace(/prefers-reduced-motion[^}]*}/g, "")),
     "an animation property was introduced — the source's motion was rejected",
   );
-  // The toggle used to render as a stray left-aligned button UNDER the site
-  // name, because it lives in <aside> while the title lives in <header>. The
-  // single-column layout puts those two on one row and pushes the toggle right;
-  // without this rule it silently falls back to stacking.
-  const sticky = /\.rail-sticky\s*\{([^}]*)\}/g;
-  const stickyRules = [...css.matchAll(sticky)].map((m) => m[1]);
-  assert.ok(
-    stickyRules.some((r) => /display:\s*flex/.test(r) && /justify-content:\s*space-between/.test(r)),
-    "no .rail-sticky flex row — the mobile toggle will stack under the title instead of aligning right with it",
-  );
-  assert.ok(
-    /\.navigation-toggle-icon\s*\{/.test(css),
-    "the hamburger icon has no CSS — the button renders empty",
-  );
+  assert.match(css, /\.rail-head\s*\{[^}]*display:\s*flex/, "the phone bar is not a row");
 });
 
 const mf2 = {
@@ -1359,7 +1313,7 @@ for (const [type, classes] of Object.entries(mf2)) {
     // The wrapper class belongs on the <article> that starts the entry, not
     // anywhere on the page.
     const wanted = type === "events" ? "h-event" : "h-entry";
-    assert.match(html, new RegExp(`<article class="${wanted}"`), `the entry's <article> is not ${wanted}`);
+    assert.match(html, new RegExp(`<article class="${wanted} `), `the entry's <article> is not ${wanted}`);
 
     // IdAttributePlugin (eleventy.config.js) is otherwise untested — nothing
     // else in this suite fails if its registration is deleted. Assert its
@@ -1383,18 +1337,18 @@ check("audio and video permalinks embed the media element with controls", () => 
 
 check("an event is an h-event on its permalink and in its listing row, never an h-entry", () => {
   const page = readFileSync("_site/events/fixture-event/index.html", "utf8");
-  assert.match(page, /<article class="h-event">/, "the permalink wrapper is not h-event");
-  assert.ok(!/<article class="h-entry"/.test(page), "the event permalink is also an h-entry");
-  assert.match(page, /<h1 class="p-name /, "no p-name heading");
+  assert.match(page, /<article class="h-event /, "the permalink wrapper is not h-event");
+  assert.ok(!/<article class="h-entry /.test(page), "the event permalink is also an h-entry");
+  assert.match(page, /<h1 class="p-name[ "]/, "no p-name heading");
   const instant = (cls) => Date.parse(new RegExp(`<time class="${cls}" datetime="([^"]+)"`).exec(page)?.[1]);
   assert.equal(instant("dt-start"), Date.parse("2026-09-02T18:00:00+02:00"), "dt-start is not the declared start");
   assert.match(page, /<time class="dt-start" datetime="[^"]*\+02:00"/, "dt-start lost the author's +02:00 offset");
   assert.equal(instant("dt-end"), Date.parse("2026-09-02T20:00:00+02:00"), "dt-end is not the declared end");
   assert.match(page, /<p class="p-location">[^<]*Brussels/, "no p-location");
   assert.match(page, /<a class="u-url" href="https:\/\/events\.indieweb\.org\/example"/, "the event url is not a u-url");
-  const rows = extractHEntryBlocks(readFileSync("_site/events/index.html", "utf8"), "li");
+  const rows = extractHEntryBlocks(readFileSync("_site/events/index.html", "utf8"));
   assert.equal(rows.length, 2, "the events index does not list both events as h-event rows");
-  for (const row of rows) assert.match(row, /^<li class="h-event"/, "the listing row is not h-event");
+  for (const row of rows) assert.match(row, /^<article class="h-event /, "the card is not h-event");
   assert.ok(rows.every((row) => /class="dt-start/.test(row)), "an event listing row carries no dt-start");
   const archive = extractHEntryBlocks(readFileSync("_site/archive/index.html", "utf8"), "li").filter((r) => r.startsWith('<li class="h-event"'));
   assert.equal(archive.length, 2, "the archive does not list both events as h-event rows");
@@ -1415,13 +1369,13 @@ check("an event with no end has no dt-end and no JSON-LD endDate", () => {
 
 check("jam, repost and rsvp carry their target and verb microformats", () => {
   const jam = readFileSync("_site/jams/fixture-jam/index.html", "utf8");
-  assert.match(jam, /Listening to <a class="u-jam-of"[^>]*href="https:\/\/example\.com\/music\/track"/, "jam: no u-jam-of link");
+  assert.match(jam, /<a class="u-jam-of"[^>]*href="https:\/\/example\.com\/music\/track"/, "jam: no u-jam-of link");
   const repost = readFileSync("_site/reposts/fixture-repost/index.html", "utf8");
-  assert.match(repost, /Reposted/, "repost: no verb");
-  assert.match(repost, /class="u-repost-of h-cite"/, "repost: no u-repost-of h-cite");
+  assert.match(repost, /class="post-type"[^>]*>[\s\S]*?Repost<\/a>/, "repost: does not say it is one");
+  assert.match(repost, /class="u-repost-of h-cite /, "repost: no u-repost-of h-cite");
   const rsvp = readFileSync("_site/rsvps/fixture-rsvp/index.html", "utf8");
   assert.match(rsvp, /<data class="p-rsvp" value="yes">Going<\/data>/, "rsvp: no p-rsvp data element");
-  assert.match(rsvp, /class="u-in-reply-to h-cite"/, "rsvp: no u-in-reply-to h-cite");
+  assert.match(rsvp, /class="u-in-reply-to h-cite /, "rsvp: no u-in-reply-to h-cite");
 });
 
 check("the event's JSON-LD carries its start and end", () => {
@@ -1464,7 +1418,7 @@ check("archive h-feed entries carry h-entry, not bare links", () => {
   // h-entry, one per post-tagged fixture (15: see the feed entry-count
   // check above for why it's 15).
   const html = readFileSync("_site/archive/index.html", "utf8");
-  const entryCount = (html.match(/class="h-(?:entry|event)"/g) || []).length;
+  const entryCount = (html.match(/class="h-(?:entry|event)( post |")/g) || []).length;
   assert.equal(entryCount, 15, `expected 15 h-entry listing entries, found ${entryCount}`);
 });
 
@@ -1648,7 +1602,7 @@ function extractHEntryBlocks(html, tagName = "article") {
       depth--;
       if (depth === 0 && openStart !== -1) {
         const block = html.slice(openStart, match.index + match[0].length);
-        if (new RegExp(`^<${tagName} class="h-(?:entry|event)"`).test(block)) {
+        if (new RegExp(`^<${tagName} class="h-(?:entry|event)[ "]`).test(block)) {
           blocks.push(block);
         }
         openStart = -1;
@@ -1687,17 +1641,7 @@ check("every h-entry in the archive listing carries its own u-url", () => {
   );
 });
 
-check("every post permalink carries tmpl-page and has exactly one <h1>; the homepage has exactly one", () => {
-  // entry.liquid once set no `tmpl`, so .content-grid,
-  // the reading measure, .primary-title's width clamp and the desktop type
-  // ramp never applied to a single real post — and <h1 class="p-name"> lived
-  // inside types/article.liquid, shared with the feed listing, so five of
-  // six permalink types shipped zero <h1> and the homepage shipped two
-  // (article's own duplicated into the feed loop). _site/opengraph/** is a
-  // separate page set rendered through layouts/opengraph.liquid and
-  // legitimately carries neither tmpl-page nor this <h1> convention —
-  // excluded by construction below (the per-type globs never reach it),
-  // matching the established exemption used elsewhere in this suite.
+check("every post permalink has exactly one <h1>, and so does the homepage", () => {
   const types = Object.keys(contentDirectoryData.TYPES);
   let checkedPages = 0;
   for (const type of types) {
@@ -1712,11 +1656,6 @@ check("every post permalink carries tmpl-page and has exactly one <h1>; the home
       const html = readFileSync(file, "utf8");
       const h1Count = (html.match(/<h1[\s>]/g) || []).length;
       assert.equal(h1Count, 1, `${file}: expected exactly one <h1>, found ${h1Count}`);
-      const htmlTag = html.match(/<html\b[^>]*>/)?.[0] ?? "";
-      assert.ok(
-        /\bclass="[^"]*\btmpl-page\b/.test(htmlTag),
-        `${file}: <html> does not carry tmpl-page (${htmlTag})`,
-      );
     }
   }
   assert.ok(checkedPages > 0, "found no post permalink pages to check — scan is vacuous");
@@ -1726,33 +1665,13 @@ check("every post permalink carries tmpl-page and has exactly one <h1>; the home
   assert.equal(homeH1Count, 1, `homepage: expected exactly one <h1>, found ${homeH1Count}`);
 });
 
-check("every post's content wrapper carries both content-grid and e-content", () => {
-  // The type partials once wrapped their body in
-  // <div class="e-content"> alone — content-grid never appeared in built
-  // output, so .tmpl-page .content-grid's reading-measure grid never
-  // applied to a real post. "like" has no e-content div at all (its body is
-  // just a URL — see "heading-anchors wraps..." above) and is excluded
-  // here for the same reason, not missed.
+check("every post's own words are e-content, set as prose", () => {
   const types = ["articles", "notes", "bookmarks", "replies", "photos", "audio", "videos", "events", "reposts", "rsvps"];
-  let checkedPages = 0;
   for (const type of types) {
-    // One directory deep: post permalinks are /<type>/<slug>/, while
-    // /<type>/index.html is that type's listing page (content/
-    // collection-index.liquid). `**` would hand this check a listing and
-    // then fail it for not looking like a post.
     const files = globSync(`_site/${type}/*/index.html`);
     assert.ok(files.length > 0, `no built page under _site/${type}/ — scan is vacuous`);
-    for (const file of files) {
-      checkedPages++;
-      const html = readFileSync(file, "utf8");
-      assert.ok(
-        /class="[^"]*\bcontent-grid\b[^"]*\be-content\b[^"]*"/.test(html) ||
-          /class="[^"]*\be-content\b[^"]*\bcontent-grid\b[^"]*"/.test(html),
-        `${file}: no element carries both content-grid and e-content`,
-      );
-    }
+    for (const file of files) assert.match(readFileSync(file, "utf8"), /class="e-content prose[" ]/, file);
   }
-  assert.ok(checkedPages > 0, "found no pages to check — scan is vacuous");
 });
 
 check("p-name marks titled post types only — titleless types must not carry one", () => {
@@ -1820,25 +1739,17 @@ check("p-name marks titled post types only — titleless types must not carry on
   }
 });
 
-check("the homepage listing emits .posts/.posts-link/.date and each has a matching rule in compiled CSS", () => {
-  // An earlier listing (<ol class="h-feed"><li>
-  // <article class="h-entry">) matched none of the source's .posts
-  // selectors — the CSS existed (once ported) but nothing in the markup
-  // wore its classes. Assert both sides: the class in markup AND a rule for
-  // it in compiled CSS, scoped to the two bundles a real page links (see
-  // PAGE_CSS_GLOB's own comment on why not a bare "_site/_css/**/*.css").
+check("the homepage opens with the owner and shows every type as a card", () => {
   const html = readFileSync("_site/index.html", "utf8");
-  assert.ok(/<ol class="[^"]*\bposts\b[^"]*\bh-feed\b[^"]*"/.test(html), "homepage <ol> does not carry .posts alongside .h-feed");
-  assert.ok(/class="[^"]*\bposts-link\b[^"]*"/.test(html), "no element in built output carries .posts-link");
-  assert.ok(/<time class="[^"]*\bdate\b[^"]*\bdt-published\b[^"]*"/.test(html), "no <time> carries .date alongside .dt-published");
-
-  const css = globSync(PAGE_CSS_GLOB)
-    .map((file) => readFileSync(file, "utf8"))
-    .join("\n");
-  assert.ok(css.length > 0, `${PAGE_CSS_GLOB} matched no files — check is vacuous`);
-  assert.ok(/\.posts\s*\{[^}]*\}/.test(css), "no `.posts { ... }` rule in compiled page CSS");
-  assert.ok(/\.posts\s+\.posts-link\s*\{[^}]*\}/.test(css), "no `.posts .posts-link { ... }` rule in compiled page CSS");
-  assert.ok(/\.posts\s+\.date\s*\{[^}]*\}/.test(css), "no `.posts .date { ... }` rule in compiled page CSS");
+  assert.ok(/<section class="hero">[\s\S]*?<h1\b/.test(html), "no opening");
+  assert.ok(html.includes('class="stream h-feed"'), "the stream is not an h-feed");
+  const cards = extractHEntryBlocks(html);
+  assert.equal(cards.length, 15);
+  assert.equal(new Set(cards.map((card) => /data-post-type="(\w+)"/.exec(card)[1])).size, 12, "a post type has no card");
+  for (const card of cards) {
+    assert.match(card, /<a class="u-url" href="\/[a-z]+\/[^"]+\/"><time class="dt-published" datetime="/, "no dated permalink");
+    assert.match(card, /<span class="post-type">[\s\S]*?<\/svg>\s*[A-Z]/, "no type label");
+  }
 });
 
 check("the archive listing never embeds a full post body — no content-grid/e-content inside any <li>", () => {
@@ -2017,7 +1928,7 @@ check("scrollbar-gutter and the img[width][height] reset reach the compiled CSS"
     "scrollbar-gutter: stable did not reach the compiled CSS",
   );
   assert.ok(
-    /img\[width\]\[height\]\s*\{[^}]*height\s*:\s*auto/.test(css),
+    /:where\(img\[width\]\[height\]\)\s*\{[^}]*height\s*:\s*auto/.test(css),
     "img[width][height] { height: auto } did not reach the compiled CSS",
   );
 });
@@ -3925,7 +3836,7 @@ check("a post's Micropub categories become p-category on listing and permalink a
   // And a tag page must actually list its posts, not render an empty feed.
   for (const cat of permalinkCats) {
     const page = readFileSync(`_site${cat.href}index.html`, "utf8");
-    const entries = (page.match(/class="h-(?:entry|event)"/g) || []).length;
+    const entries = (page.match(/class="h-(?:entry|event) post /g) || []).length;
     assert.ok(entries > 0, `tag page ${cat.href} lists no posts`);
   }
 });
@@ -4057,10 +3968,10 @@ check("prev/next navigation points at the real neighbouring posts, in the right 
   assert.ok(order.length >= 3, `archive lists ${order.length} posts — too few to check neighbours`);
 
   const navOf = (html) => {
-    const dl = /<dl class="nextprev[^"]*">([\s\S]*?)<\/dl>/.exec(html);
-    assert.ok(dl, "post page has no dl.nextprev");
-    const older = /<dd class="nextprev-next">(?:\s*<a href="([^"]+)")?/.exec(dl[1]);
-    const newer = /<dd class="nextprev-prev">(?:\s*<a href="([^"]+)")?/.exec(dl[1]);
+    const nav = /<nav class="nextprev"[^>]*>([\s\S]*?)<\/nav>/.exec(html);
+    assert.ok(nav, "post page has no older/newer links");
+    const older = /rel="prev" href="([^"]+)"/.exec(nav[1]);
+    const newer = /rel="next" href="([^"]+)"/.exec(nav[1]);
     return { older: older && older[1], newer: newer && newer[1] };
   };
 
@@ -4078,37 +3989,6 @@ check("prev/next navigation points at the real neighbouring posts, in the right 
       `${url}: "Newer" points at ${nav.newer}, expected ${expectNewer} — direction is reversed or wrong`,
     );
   }
-
-  // The endpoints must render EMPTY cells, not a link to themselves and not a
-  // missing <dd> (dl.nextprev dd:empty is the rule that styles them).
-  // The source's dt badge sits deliberately ON TOP of an og-image thumbnail
-  // (dt and dd share grid-row 1, dt has z-index 1 + pointer-events: none).
-  // These cells carry TEXT, so inheriting that overlap paints the badge over
-  // the link title — confirmed unreadable in a browser. The .nextprev-text
-  // variant stacks them; if that rule is lost the markup still renders and
-  // only a human looking at it would notice, which is why this is asserted.
-  const css = globSync("_site/_css/{initial,defer}.css")
-    .map((f) => readFileSync(f, "utf8")).join("");
-  const dtRule = /dl\.nextprev-text dt\s*\{([^}]*)\}/.exec(css);
-  const ddRule = /dl\.nextprev-text dd\s*\{([^}]*)\}/.exec(css);
-  assert.ok(dtRule && ddRule, "the .nextprev-text stacking rules are missing from the compiled CSS");
-  const row = (rule) => /grid-row:\s*([^;]+)/.exec(rule)?.[1].trim();
-  assert.ok(
-    row(dtRule[1]) && row(ddRule[1]) && row(dtRule[1]) !== row(ddRule[1]),
-    `.nextprev-text dt and dd share grid-row ${row(dtRule[1])} — the badge will overlap the link text`,
-  );
-
-  // `1fr` is minmax(auto, 1fr) and that auto minimum is MIN-CONTENT, so one
-  // unbreakable string stops the column shrinking and pushes the grid past the
-  // viewport. Real, not theoretical: a titleless bookmark's title falls back to
-  // its own URL, so a neighbour's link text is routinely an unbreakable URL —
-  // measured at 11px of horizontal overflow on the article permalink at 360px.
-  const cols = /dl\.nextprev-text\s*\{([^}]*)\}/.exec(css);
-  assert.ok(cols, "no dl.nextprev-text rule in the compiled CSS");
-  assert.ok(
-    /grid-template-columns:\s*minmax\(\s*0/.test(cols[1]),
-    "dl.nextprev-text columns are not minmax(0, ...) — a long unbreakable neighbour title will overflow the viewport on narrow screens",
-  );
 
   const newest = navOf(readFileSync(`_site${order[0]}index.html`, "utf8"));
   assert.ok(!newest.newer, `the newest post links to a newer post (${newest.newer})`);
@@ -4184,7 +4064,7 @@ check("every listing row carries one post-type icon with a text label", () => {
   const html = readFileSync("_site/archive/index.html", "utf8");
   const rows = [...html.matchAll(/<li class="h-(?:entry|event)" data-post-type="(\w+)">([\s\S]*?)<\/li>/g)];
   assert.equal(rows.length, 15, `expected 15 listing rows, found ${rows.length}`);
-  const expected = { article: "file-lines", note: "comment", photo: "image", like: "heart", reply: "reply", bookmark: "bookmark", audio: "music", video: "video", event: "calendar", jam: "headphones", repost: "retweet", rsvp: "calendar-check" };
+  const expected = { article: "file-lines", note: "comment", photo: "image", like: "heart", reply: "reply", bookmark: "bookmark", audio: "microphone", video: "video", event: "calendar", jam: "music", repost: "retweet", rsvp: "calendar-check" };
   for (const [, type, body] of rows) {
     assert.match(body, /<span class="post-type-icon" aria-hidden="true">/, `${type}: no icon wrapper`);
     assert.ok(body.includes(`fa-${expected[type]}`) || body.includes(`#fa${expected[type].replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())}`),
@@ -4325,7 +4205,7 @@ check("response posts cite their target as an h-cite, and never invent a citatio
   ];
   for (const [slug, property] of cases) {
     const html = readFileSync(`_site/${slug}/index.html`, "utf8");
-    const cite = new RegExp(`class="${property} h-cite"([\\s\\S]*?)<\\/(?:div|span)>`).exec(html);
+    const cite = new RegExp(`class="${property} h-cite cite"([\\s\\S]*?)<\\/div>`).exec(html);
     assert.ok(cite, `${slug}: no <… class="${property} h-cite"> — the property is not on a citation`);
 
     // The property must NOT also sit on the inner anchor: mf2 says a property
@@ -4339,7 +4219,7 @@ check("response posts cite their target as an h-cite, and never invent a citatio
     // back to its own url; claiming that as the citation's name asserts a url is
     // a title — the same falsehood removed from post p-name.
     const text = anchor[3].replace(/<[^>]*>/g, "").trim();
-    if (anchor[1].includes("p-name")) {
+    if (anchor[3].includes("p-name")) {
       assert.notEqual(text, anchor[2], `${slug}: claims p-name whose text is just the url`);
     }
   }
@@ -4374,10 +4254,10 @@ await checkAsync("a citation enriches with author and published when the client 
       ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"], { stdio: "pipe" });
 
     const html = readFileSync(`${outDir}/replies/_cite-object-check/index.html`, "utf8");
-    const cite = /class="u-in-reply-to h-cite"([\s\S]*?)<\/div>/.exec(html);
+    const cite = /class="u-in-reply-to h-cite cite"([\s\S]*?)<\/div>/.exec(html);
     assert.ok(cite, "object-shaped reply target produced no h-cite");
     assert.ok(
-      /<a class="u-url p-name"[^>]*href="https:\/\/example\.com\/cited-post"/.test(cite[1]),
+      /<a class="u-url" href="https:\/\/example\.com\/cited-post"[\s\S]*?<strong class="p-name">The cited post&#39;s real title/.test(cite[1]),
       "the object's url/name did not become u-url + p-name",
     );
     assert.ok(/\bp-author h-card\b/.test(cite[1]), "the object's author did not become a nested p-author h-card");
@@ -4453,7 +4333,7 @@ check("every post type has an index listing only its own posts, and the hub coun
       continue;
     }
 
-    const entries = (html.match(/class="h-(?:entry|event)"/g) || []).length;
+    const entries = (html.match(/class="h-(?:entry|event)( post |")/g) || []).length;
     assert.equal(
       entries,
       Number(claimed),
@@ -4464,7 +4344,7 @@ check("every post type has an index listing only its own posts, and the hub coun
 
     // Only its own type. A listing that silently included everything would
     // still have a plausible count, so check where each row actually links.
-    const linked = [...html.matchAll(/<a class="posts-link[^"]*" href="\/([a-z]+)\//g)].map((m) => m[1]);
+    const linked = [...html.matchAll(/<a class="u-url" href="\/([a-z]+)\//g)].map((m) => m[1]);
     assert.ok(linked.length > 0, `/${segment}/ lists no posts at all`);
     const foreign = [...new Set(linked.filter((s) => s !== segment))];
     assert.deepEqual(foreign, [], `/${segment}/ lists posts of other types: ${foreign.join(", ")}`);
@@ -4896,126 +4776,50 @@ check("the token layer emits both ramps and every semantic token", () => {
     assert.ok(t[`--accent-${step}`], `--accent-${step} missing from the accent ramp`);
     assert.ok(t[`--surface-${step}`], `--surface-${step} missing from the surface ramp`);
   }
-  for (const token of ["--c-bg", "--c-fg", "--c-fg-muted", "--c-heading", "--c-border",
-                       "--c-link", "--c-link-hover", "--c-focus",
-                       "--c-accent-fill", "--c-accent-fill-fg", "--c-danger"]) {
-    assert.ok(t[token], `${token} missing`);
+  for (const token of ["--primary", "--on-primary", "--secondary", "--on-secondary", "--c-bg", "--c-fg", "--c-fg-muted",
+                       "--c-border", "--c-link", "--c-focus", "--card-bg", "--c-tint", "--c-danger"]) {
     assert.ok(parseColor(t[token]), `${token} is not a parseable colour: ${t[token]}`);
   }
-  // A neutral surface input must produce a genuinely neutral ramp, not one
-  // drifting toward the primary's hue.
-  const mid = parseColor(t["--surface-500"]);
-  assert.ok(
-    Math.max(...mid) - Math.min(...mid) < 0.02,
-    `--surface-500 is not neutral for a neutral input: ${t["--surface-500"]}`,
-  );
 });
 
-check("every text token meets WCAG AA and every UI token meets 3:1, recomputed from the emitted CSS", () => {
-  // Recomputed from what actually shipped, not from the Sass source — an error
-  // in the derivation maths has to fail here rather than reach a reader.
-  const t = readTokens("_site/_css/initial.css");
-  const bg = parseColor(t["--c-bg"]);
-  assert.ok(bg, "--c-bg is not a colour");
-
-  for (const [token, min, kind] of [
-    ["--c-fg", 4.5, "body text"],
-    ["--c-fg-muted", 4.5, "muted text"],
-    ["--c-heading", 4.5, "headings"],
-    ["--c-link", 4.5, "links"],
-    ["--c-link-hover", 4.5, "link hover"],
-    ["--c-danger", 4.5, "error text"],
-    ["--c-focus", 3, "focus ring"],
-  ]) {
-    const ratio = wcagContrast(parseColor(t[token]), bg);
-    assert.ok(
-      ratio >= min,
-      `${token} (${kind}) is ${ratio.toFixed(2)}:1 against --c-bg, below the ${min}:1 floor`,
-    );
+// The pairs a look paints: text on each field, and the two configured colours
+// with the text that goes on them. Dark tokens are the same names rebound.
+function assertContrast(tokens, label) {
+  const pairs = [["--on-primary", "--primary", 4.5], ["--on-secondary", "--secondary", 4.5]];
+  for (const field of ["--c-bg", "--card-bg", "--c-tint"]) {
+    pairs.push(["--c-fg", field, 4.5], ["--c-link", field, 3], ["--c-focus", field, 3]);
   }
-
-  // Amber is a fill, never a foreground: it fails 3:1 on a light surface. What
-  // sits ON it is what must pass.
-  const fill = parseColor(t["--c-accent-fill"]);
-  const onFill = parseColor(t["--c-accent-fill-fg"]);
-  assert.ok(
-    wcagContrast(onFill, fill) >= 4.5,
-    `--c-accent-fill-fg is ${wcagContrast(onFill, fill).toFixed(2)}:1 on --c-accent-fill`,
-  );
-
-  // --c-highlight sits UNDER link text (.about-description :any-link), so the
-  // link must stay readable ON it, not just on --c-bg.
-  const highlightRatio = wcagContrast(parseColor(t["--c-link"]), parseColor(t["--c-highlight"]));
-  assert.ok(
-    highlightRatio >= 4.5,
-    `--c-link on --c-highlight is ${highlightRatio.toFixed(2)}:1, below the 4.5:1 floor`,
-  );
-
-  // F2: --c-link/--c-fg-muted/--c-focus are painted on tinted surfaces too
-  // (the rail, the footer, cards), not just --c-bg — they must pass there as
-  // well, not only against the page background they happen to be clamped
-  // against.
-  for (const surfaceToken of ["--rail-bg", "--footer-bg", "--card-bg"]) {
-    const surfaceBg = parseColor(t[surfaceToken]);
-    assert.ok(surfaceBg, `${surfaceToken} is not a colour`);
-    const linkRatio = wcagContrast(parseColor(t["--c-link"]), surfaceBg);
-    assert.ok(linkRatio >= 4.5, `--c-link is ${linkRatio.toFixed(2)}:1 on ${surfaceToken}, below 4.5:1`);
-    const mutedRatio = wcagContrast(parseColor(t["--c-fg-muted"]), surfaceBg);
-    assert.ok(mutedRatio >= 4.5, `--c-fg-muted is ${mutedRatio.toFixed(2)}:1 on ${surfaceToken}, below 4.5:1`);
-    const focusRatio = wcagContrast(parseColor(t["--c-focus"]), surfaceBg);
-    assert.ok(focusRatio >= 3, `--c-focus is ${focusRatio.toFixed(2)}:1 on ${surfaceToken}, below 3:1`);
+  for (const field of ["--c-bg", "--card-bg"]) pairs.push(["--c-fg-muted", field, 4.5], ["--c-link", field, 4.5], ["--c-danger", field, 4.5]);
+  for (const [text, field, min] of pairs) {
+    const ratio = wcagContrast(parseColor(tokens[text]), parseColor(tokens[field]));
+    assert.ok(ratio >= min, `${label}: ${text} on ${field} is ${ratio.toFixed(2)}:1, below ${min}:1`);
   }
+}
+const DARK = "html[data-scheme=dark]";
+
+check("every text and field pair meets its ratio, recomputed from the emitted CSS, in both schemes", () => {
+  assertContrast(readTokens("_site/_css/initial.css"), "light");
+  assertContrast(readTokens("_site/_css/initial.css", DARK), "dark");
+  // The photo tiles' own pair is the same in both.
+  const dark = readTokens("_site/_css/initial.css");
+  assert.ok(wcagContrast(parseColor(dark["--accent-50"]), parseColor(dark["--accent-900"])) >= 4.5);
 });
 
-check("a primary that fails contrast on its own is clamped to a step that passes", () => {
-  // The clamp is the reason a site cannot be configured unreadable. Amber is
-  // 2.16:1 on white and near-yellow is worse; both must still yield an AA link.
+check("awkward configured colours stay readable in both schemes", () => {
   const outDir = "_site-contrast-check";
-  for (const primary of ["#f0a000", "#ffee00", "#f06f00"]) {
+  for (const [primary, secondary] of [["#ffee00", "#1020cc"], ["#f06f00", "#767676"], ["#101010", "#fafafa"]]) {
     try {
       rmSync(outDir, { recursive: true, force: true });
-      execFileSync(process.execPath,
-        ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: primary } });
-
-      const t = readTokens(`${outDir}/_css/initial.css`);
-      const bg = parseColor(t["--c-bg"]);
-      const link = wcagContrast(parseColor(t["--c-link"]), bg);
-      const focus = wcagContrast(parseColor(t["--c-focus"]), bg);
-      assert.ok(link >= 4.5, `primary ${primary}: --c-link is only ${link.toFixed(2)}:1`);
-      assert.ok(focus >= 3, `primary ${primary}: --c-focus is only ${focus.toFixed(2)}:1`);
-
-      // F2: the clamp has to hold on the tinted surfaces the link actually
-      // gets painted on (the rail), not only the page background.
-      const railBg = parseColor(t["--rail-bg"]);
-      const linkOnRail = wcagContrast(parseColor(t["--c-link"]), railBg);
-      assert.ok(linkOnRail >= 4.5, `primary ${primary}: --c-link is only ${linkOnRail.toFixed(2)}:1 on --rail-bg`);
+      execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
+        { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: primary, INDIEKIT_COLOR_SECONDARY: secondary } });
+      assertContrast(readTokens(`${outDir}/_css/initial.css`), `${primary}/${secondary} light`);
+      assertContrast(readTokens(`${outDir}/_css/initial.css`, DARK), `${primary}/${secondary} dark`);
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }
   }
 });
 
-check("a legal primary/secondary pair that would put an unreadable link on the highlight is clamped", () => {
-  // #7b3fa0 (primary) on white is a fine 4.31:1+ link on its own, and #1020cc
-  // (secondary) is a fine highlight fill on its own — but the link on the
-  // highlight, which is what a reader actually sees, is only 4.31:1... on the
-  // page background, and worse on the un-clamped highlight. --c-highlight
-  // must be clamped against --c-link, not against --c-bg.
-  const outDir = "_site-highlight-check";
-  try {
-    rmSync(outDir, { recursive: true, force: true });
-    execFileSync(process.execPath,
-      ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"],
-      { stdio: "pipe", env: { ...process.env, INDIEKIT_COLOR_PRIMARY: "#7b3fa0", INDIEKIT_COLOR_SECONDARY: "#1020cc" } });
-
-    const t = readTokens(`${outDir}/_css/initial.css`);
-    const ratio = wcagContrast(parseColor(t["--c-link"]), parseColor(t["--c-highlight"]));
-    assert.ok(ratio >= 4.5, `--c-link on --c-highlight is only ${ratio.toFixed(2)}:1 for this primary/secondary pair`);
-  } finally {
-    rmSync(outDir, { recursive: true, force: true });
-  }
-});
 
 check("INDIEKIT_COLOR_* overrides the committed defaults without editing site.json", () => {
   const sitePath = "_data/site.json";
@@ -5038,11 +4842,6 @@ check("INDIEKIT_COLOR_* overrides the committed defaults without editing site.js
   }
 });
 
-check("the committed default is the Indiekit brand purple", () => {
-  const theme = JSON.parse(readFileSync("_data/site.json", "utf8")).theme;
-  assert.equal(theme.primary.toLowerCase(), "#9435f4", "the default primary is no longer the Indiekit purple");
-  assert.ok(theme.surface, "no default surface configured");
-});
 
 
 
@@ -5126,7 +4925,7 @@ check("every component colour resolves through a token at runtime", () => {
 
 
 
-check("the space and type scales exist, are used, and do not swallow type-relative spacing", () => {
+check("the space and type scales exist and are used", () => {
   // Two spacing systems live here on purpose, and conflating them is the
   // failure this guards. 117 of the theme's spacing values are in `em` and are
   // deliberately type-relative — the port source computes them against local
@@ -5153,19 +4952,6 @@ check("the space and type scales exist, are used, and do not swallow type-relati
   // nobody may add to.
   assert.ok(spaceUses >= 18, `only ${spaceUses} var(--space-*) uses — the scale is declared but not adopted`);
   assert.ok(textUses >= 8, `only ${textUses} var(--text-*) uses — the type scale is declared but not adopted`);
-
-  // And the em system must still be there. If a future sweep "tidies" those
-  // into the rem scale, every one of them changes size, and it would look like
-  // a refactor rather than a regression.
-  const sources = globSync("content/_css/**/*.scss").filter((f) => !f.endsWith("_tokens.scss"));
-  const emSpacing = sources
-    .map((f) => readFileSync(f, "utf8"))
-    .join("\n")
-    .match(/(?:margin|padding|gap)[a-z-]*:\s*[^;]*?[0-9.]+em\b/g) || [];
-  assert.ok(
-    emSpacing.length > 80,
-    `only ${emSpacing.length} type-relative em spacing values remain — they were probably converted into the rem scale, which changes all of them`,
-  );
 });
 
 
@@ -5173,18 +4959,20 @@ check("the space and type scales exist, are used, and do not swallow type-relati
 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadSiteConfig, validateTheme, THEME_DEFAULTS } from "../_11ty/siteConfig.js";
+import { loadSiteConfig, validateTheme } from "../_11ty/siteConfig.js";
+import { themeDefaults } from "../_11ty/looks.js";
 
-check("every theme key has a shipped default and site.json states it", () => {
-  const shipped = JSON.parse(readFileSync("_data/site.json", "utf8")).theme;
-  assert.deepEqual(shipped, THEME_DEFAULTS, "_data/site.json theme differs from THEME_DEFAULTS");
+const THEME_DEFAULTS = themeDefaults("blocks");
+
+check("site.json names the look, and the look has a default for every other key", () => {
+  assert.deepEqual(JSON.parse(readFileSync("_data/site.json", "utf8")).theme, { look: "blocks" });
   const loaded = loadSiteConfig().theme;
   for (const key of ["primary", "secondary", "surface", "scheme", "shape", "measure"]) {
     assert.ok(loaded[key], `theme.${key} missing after load`);
   }
   for (const key of ["heading", "body", "mono"]) assert.ok(loaded.fonts[key], `theme.fonts.${key} missing`);
   for (const key of ["side", "width"]) assert.ok(loaded.rail[key], `theme.rail.${key} missing`);
-  for (const key of ["spectrum", "leader", "anchors"]) {
+  for (const key of ["anchors"]) {
     assert.equal(typeof loaded.signature[key], "boolean", `theme.signature.${key} is not boolean`);
   }
 });
@@ -5207,7 +4995,11 @@ check("an invalid theme value throws naming the key", () => {
     // now, so "wide" (not a length at all, in any unit) is what still proves
     // the measure key rejects garbage.
     [{ measure: "wide" }, "theme.measure"],
-    [{ signature: { spectrum: "yes" } }, "theme.signature.spectrum"],
+    [{ look: "cubes" }, "theme.look"],
+    // Settings of the old design: named, so an upgrade says what to delete.
+    [{ signature: { spectrum: true } }, "theme.signature.spectrum"],
+    [{ signature: { leader: true } }, "theme.signature.leader"],
+    [{ signature: { anchors: "yes" } }, "theme.signature.anchors"],
     [{ raill: { side: "start" } }, "theme.raill"],
     [{ signature: { spectrun: true } }, "theme.signature.spectrun"],
     [{ schemeToggle: "yes" }, "theme.schemeToggle"],
@@ -5310,8 +5102,8 @@ check("theme.fonts.* reach the font tokens, quoted, with the shipped fallbacks a
   assert.match(knobs.tokens["--font-heading"], /^"Source Sans 3", /, `--font-heading: ${knobs.tokens["--font-heading"]}`);
   assert.match(knobs.tokens["--font-body"], /^"Verdana", /, `--font-body: ${knobs.tokens["--font-body"]}`);
   assert.match(knobs.tokens["--font-mono"], /^"Courier New", /, `--font-mono: ${knobs.tokens["--font-mono"]}`);
-  assert.match(defaults.tokens["--font-heading"], /^"Hex Franklin Tight", /);
-  assert.match(defaults.tokens["--font-body"], /^"Lato", /);
+  assert.match(defaults.tokens["--font-heading"], /^"Gabarito", /);
+  assert.match(defaults.tokens["--font-body"], /^"Figtree", /);
   // The shipped mono default dropped its own redundant ", monospace" (the
   // token appends the generic fallback unconditionally), so it no longer
   // reads "monospace, monospace".
@@ -5328,17 +5120,12 @@ check("theme.shape sets the radius tokens", () => {
 
 check("theme.rail.width and theme.measure reach their tokens", () => {
   assert.ok(knobs, "knob build failed");
-  assert.equal(defaults.tokens["--rail-width"], "14rem");
-  assert.equal(defaults.tokens["--measure"], "31em");
+  assert.equal(defaults.tokens["--rail-width"], "17rem");
+  assert.equal(defaults.tokens["--measure"], "38em");
   assert.equal(knobs.tokens["--rail-width"], "18rem");
   assert.equal(knobs.tokens["--measure"], "40em");
 });
 
-check("theme.signature.leader switches the dotted leader token", () => {
-  assert.ok(knobs, "knob build failed");
-  assert.equal(defaults.tokens["--leader-border"], "1px dotted var(--c-border)");
-  assert.equal(knobs.tokens["--leader-border"], "0");
-});
 
 check("no font-family is hard-coded outside the token layer", () => {
   const files = globSync("content/_css/sass/*.scss").filter((f) => !f.endsWith("_tokens.scss") && !f.endsWith("_fonts.scss"));
@@ -5383,31 +5170,19 @@ check("every border-radius reads a radius token", () => {
 
 // F5: Pagefind's own UI follows theme.shape too, not just this theme's chrome.
 check("Pagefind's UI border radius follows theme.shape", () => {
-  const css = readFileSync("_site/_css/initial.css", "utf8");
+  const css = readFileSync("_site/_css/defer.css", "utf8");
   assert.match(css, /--pagefind-ui-border-radius:\s*var\(--radius\)/, "--pagefind-ui-border-radius does not read --radius");
 });
 
-// F8: the hamburger toggle on the rail must actually be visible there — the
-// rail is a tinted surface, and --c-border is only 1.28:1 against it.
-check("the hamburger toggle has a visible border on the rail", () => {
-  const css = readFileSync("_site/_css/initial.css", "utf8");
-  assert.match(
-    css,
-    /\.navigation-toggle\s*\{[^}]*border:\s*1px solid var\(--c-fg-muted\)/,
-    "the .navigation-toggle border does not read --c-fg-muted",
-  );
-});
 
 // F11: the design layer carries no shadows — the two depth box-shadows that
 // were actually live (the open nav-menu panel, and the project-image
 // hover/nextprev thumbnails) are deleted at the source. The focus-ring
 // composite shadow on the hovered/focused project image is not depth and
 // must survive.
-check("no depth box-shadow ships, and the focus-ring shadow survives", () => {
+check("no box-shadow ships", () => {
   const css = readFileSync("_site/_css/initial.css", "utf8") + readFileSync("_site/_css/defer.css", "utf8");
-  const depthShadows = [...css.matchAll(/box-shadow:\s*[^;]*rgba\(0, 0, 0[^;]*;/g)].map((m) => m[0]);
-  assert.deepEqual(depthShadows, [], `depth box-shadow(s) still ship:\n  ${depthShadows.join("\n  ")}`);
-  assert.match(css, /box-shadow:\s*0 0 0 6px var\(--c-focus\);/, "the focus-ring shadow on the hovered/focused project image is gone");
+  assert.ok(!/box-shadow:/.test(css), "surfaces are flat");
 });
 
 check("theme.rail.side and theme.scheme are written on <html>", () => {
@@ -5423,138 +5198,44 @@ check("theme.rail.side and theme.scheme are written on <html>", () => {
   assert.ok(!/data-heading-font/.test(knobs.html), "data-heading-font still emitted on <html>");
 });
 
-check("the grid reads --rail-width and --measure, and rail=start swaps the columns", () => {
+check("the page grid reads --rail-width, and rail=start swaps the columns", () => {
   const css = readFileSync("_site/_css/initial.css", "utf8");
-  assert.match(css, /grid-template-columns:\s*1fr var\(--rail-width\) 2\.5rem/, "default grid does not read --rail-width");
-  assert.match(css, /minmax\(auto, var\(--measure\)\)/, "content grid does not read --measure");
-  assert.match(css, /max-width:\s*var\(--measure\)/, "content-grid-sibling does not read --measure");
-  assert.match(css, /html\[data-rail=start\][^{]*\.body-grid\s*\{[^}]*grid-template-columns:\s*2\.5rem var\(--rail-width\) 1fr/, "no start-side grid");
-  // Excludes the --measure custom-property declaration itself: that line IS
-  // the token's source value (site.json's default), not a rule that bypassed
-  // var(--measure). Every other occurrence would be a leak.
-  const cssWithoutTokenDecl = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--measure:\s*31em;/, "");
-  assert.ok(!/\b31em\b/.test(cssWithoutTokenDecl), "a literal 31em survives in the compiled CSS outside the --measure declaration");
+  assert.match(css, /\.body-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) var\(--rail-width\)/);
+  assert.match(css, /html\[data-rail=start\] \.body-grid\s*\{[^}]*grid-template-columns:\s*var\(--rail-width\) minmax\(0, 1fr\)/);
 });
 
-check("the dark scheme is emitted for auto and forced, and every dark token meets its ratio", () => {
+check("the dark scheme is emitted for auto and forced", () => {
   const css = readFileSync("_site/_css/initial.css", "utf8");
   assert.match(css, /@media \(prefers-color-scheme: dark\)\s*\{\s*html\[data-scheme=auto\]/, "no auto dark block");
   assert.match(css, /color-scheme:\s*light dark/, ":root does not declare color-scheme");
-  // color-scheme is only "light dark" (both allowed) for auto — a forced
-  // scheme must declare just the one it forces, or the UA still offers both.
   assert.match(css, /html\[data-scheme=light\]\s*\{[^}]*color-scheme:\s*light;/, "html[data-scheme=light] does not force color-scheme: light");
   assert.match(css, /html\[data-scheme=dark\]\s*\{[^}]*color-scheme:\s*dark;/, "html[data-scheme=dark] does not force color-scheme: dark");
-
-  const t = readTokens("_site/_css/initial.css", 'html[data-scheme=dark]');
-  const bg = parseColor(t["--c-bg"]);
-  assert.ok(bg, `dark --c-bg is not a colour: ${t["--c-bg"]}`);
-  assert.ok(Math.max(...bg) < 0.25, `dark --c-bg is not dark: ${t["--c-bg"]}`);
-  for (const [token, min] of [
-    ["--c-fg", 4.5], ["--c-fg-muted", 4.5], ["--c-heading", 4.5], ["--c-link", 4.5],
-    ["--c-link-hover", 4.5], ["--c-link-visited", 4.5], ["--c-danger", 4.5], ["--c-focus", 3],
-  ]) {
-    const ratio = wcagContrast(parseColor(t[token]), bg);
-    assert.ok(ratio >= min, `dark ${token} is ${ratio.toFixed(2)}:1 against --c-bg, below ${min}:1`);
-  }
-  const fill = parseColor(t["--c-accent-fill"]);
-  const onFill = parseColor(t["--c-accent-fill-fg"]);
-  assert.ok(wcagContrast(onFill, fill) >= 4.5, `dark --c-accent-fill-fg is ${wcagContrast(onFill, fill).toFixed(2)}:1 on its fill`);
-  for (const token of ["--rail-bg", "--footer-bg", "--card-bg", "--c-highlight", "--c-border", "--c-on-accent"]) {
-    assert.ok(parseColor(t[token]), `dark ${token} missing or not a colour: ${t[token]}`);
-  }
-  const darkHighlightRatio = wcagContrast(parseColor(t["--c-link"]), parseColor(t["--c-highlight"]));
-  assert.ok(
-    darkHighlightRatio >= 4.5,
-    `dark --c-link on --c-highlight is ${darkHighlightRatio.toFixed(2)}:1, below the 4.5:1 floor`,
-  );
-
-  // F2, dark counterpart: same tokens, painted on the same tinted surfaces.
-  for (const surfaceToken of ["--rail-bg", "--footer-bg", "--card-bg"]) {
-    const surfaceBg = parseColor(t[surfaceToken]);
-    assert.ok(surfaceBg, `dark ${surfaceToken} is not a colour`);
-    const linkRatio = wcagContrast(parseColor(t["--c-link"]), surfaceBg);
-    assert.ok(linkRatio >= 4.5, `dark --c-link is ${linkRatio.toFixed(2)}:1 on ${surfaceToken}, below 4.5:1`);
-    const mutedRatio = wcagContrast(parseColor(t["--c-fg-muted"]), surfaceBg);
-    assert.ok(mutedRatio >= 4.5, `dark --c-fg-muted is ${mutedRatio.toFixed(2)}:1 on ${surfaceToken}, below 4.5:1`);
-    const focusRatio = wcagContrast(parseColor(t["--c-focus"]), surfaceBg);
-    assert.ok(focusRatio >= 3, `dark --c-focus is ${focusRatio.toFixed(2)}:1 on ${surfaceToken}, below 3:1`);
-  }
+  const bg = parseColor(readTokens("_site/_css/initial.css", DARK)["--c-bg"]);
+  assert.ok(Math.max(...bg) < 0.25, "the dark page is not dark");
 });
 
-check("theme.signature.spectrum and .anchors gate their markup; leader and heading case follow their tokens", () => {
+check("theme.signature.anchors gates the heading links", () => {
   assert.ok(knobs, "knob build failed");
-  assert.match(defaults.html, /<html[^>]* class="[^"]*page-gradient/, "default has no spectrum class");
-  assert.ok(!/page-gradient/.test(knobs.html), "spectrum=false still emits page-gradient");
   assert.match(defaults.html, /<script src="\/heading-anchors\.js" type="module">/, "default does not load heading-anchors");
   assert.ok(!/heading-anchors\.js/.test(knobs.html), "anchors=false still loads heading-anchors.js");
-
-  const css = readFileSync("_site/_css/initial.css", "utf8");
-  assert.match(css, /border-bottom:\s*var\(--leader-border\)/, "the leader does not read --leader-border");
-
-  // F1: the heading-font gate moved from a data-attribute selector to Sass
-  // (@if cfg.$heading-font-default), so it's no longer visible in the CSS as
-  // an attribute selector at all — it's an absence/presence of the rule
-  // entirely, decided at compile time per build.
-  const headingUpperRe = /(^|\n)h1, h2, h3,\s*\.hed-h1, \.hed-h2, \.hed-h3\s*\{[^}]*text-transform:\s*uppercase/;
-  assert.match(css, headingUpperRe, "default build does not emit the unscoped heading uppercase rule");
-
-  const knobsCss = readFileSync(`${KNOBS_OUT}/_css/initial.css`, "utf8");
-  assert.ok(!/font-variation-settings/.test(knobsCss), "a custom heading font still emits font-variation-settings");
-  assert.ok(
-    !/(?:^|\n)(?:h1|h2|h3|\.hed-[\w-]+)[^{]*\{[^}]*text-transform:\s*uppercase/.test(knobsCss),
-    "a custom heading font still uppercases a heading selector",
-  );
-
-  // .cased (0,1,0) must still beat a plain h3 match (0,0,1) on a comment
-  // title (_includes/webmention.liquid, _includes/comment-entry.html). That
-  // only holds if the heading uppercase rule's own selector list carries no
-  // attribute selector and no class beyond .hed-* (the once-live regression:
-  // an attribute-scoped selector reached (0,2,1) and beat .cased outright).
-  // Proven here from the compiled cascade rather than by rendering a comment:
-  // .cased must appear later in the sheet than the heading rule (a tie in
-  // specificity is broken by source order), and the heading rule's selector
-  // must be exactly the plain, unscoped list asserted above.
-  const casedIndex = css.indexOf(".cased {");
-  const headingIndex = css.search(headingUpperRe);
-  assert.ok(casedIndex > -1 && headingIndex > -1, "could not locate both .cased and the heading uppercase rule");
-  assert.ok(casedIndex > headingIndex, ".cased does not come after the heading uppercase rule in the cascade");
 });
 
-check("IndieWeb stats share one muted family and the phone h-card lives in the menu", () => {
-  const defer = readFileSync("_site/_css/defer.css", "utf8");
-  // The offline build has no webmention data, so these two assert the
-  // selector text itself, checked by hand against
-  // _includes/webmentionlist.liquid lines 9 and 61 rather than rendered output.
-  assert.match(defer, /\.webmentions \.webmentions__facepile > h3[\s\S]*?\{[^}]*color:\s*var\(--c-fg-muted\)/, "facepile heading is not muted");
-  assert.match(defer, /\.webmentions \.webmentions__facepile > h3[\s\S]*?\{[^}]*font-size:\s*var\(--text-sm\)/, "facepile heading is not --text-sm");
-  assert.match(defer, /\.webmentions \.webmentions__facepile > h3[\s\S]*?\{[^}]*text-transform:\s*none/, "facepile heading is not un-uppercased — it ties the critical bundle's :is() rule but loses at equal specificity");
-  assert.match(defer, /\.webmentions summary\.hed-h3\s*\{[^}]*color:\s*var\(--c-fg-muted\)/, "comments summary is not muted");
-  const initial = readFileSync("_site/_css/initial.css", "utf8");
-  assert.match(initial, /\.rail \.h-card\s*\{\s*display:\s*none/, "the rail h-card is not hidden at one-column width");
-  assert.match(initial, /\.rail-sticky:has\(\.navigation-toggle\[aria-expanded=true\]\) \.h-card/, "no rule shows the h-card when the menu opens");
-  const hideIndex = initial.search(/\.rail \.h-card\s*\{[^}]*display:\s*none/);
-  const chromeFlexIndex = initial.search(/\.rail \.h-card\s*\{[^}]*display:\s*flex/);
-  assert.ok(hideIndex > -1 && chromeFlexIndex > -1, "could not locate both .rail .h-card rules to compare cascade order");
-  assert.ok(hideIndex > chromeFlexIndex, "the hide rule does not come after _theme-chrome.scss's unscoped .rail .h-card rule, so it loses the cascade");
-  // The hide rule must only apply below the phone breakpoint (719px), not the
-  // two-column breakpoint (979px) — otherwise the rail h-card vanishes at every
-  // one-column width instead of only on phones.
-  assert.ok(
-    initial.lastIndexOf("@media (max-width: 61.1875em)", hideIndex) >
-      initial.lastIndexOf("@media (max-width: 44.9375em)", hideIndex),
-    "the rail h-card hide rule is scoped to the phone breakpoint (719px) instead of the two-column breakpoint (979px)",
-  );
+check("only the look's fonts are published, and only fonts still in use are preloaded", () => {
+  assert.ok(knobs, "knob build failed");
+  assert.deepEqual(globSync("_site/fonts/*").map((f) => f.split("/").pop()).sort(), ["figtree", "gabarito"]);
+  for (const file of ["gabarito/gabarito-latin.woff2", "figtree/figtree-latin.woff2"]) {
+    assert.ok(existsSync(`_site/fonts/${file}`));
+    assert.ok(defaults.html.includes(`href="/fonts/${file}"`), `${file} is not preloaded`);
+  }
+  assert.ok(!/rel="preload"[^>]*\/fonts\//.test(knobs.html), "a site with its own fonts still preloads the look's");
+  const css = readFileSync("_site/_css/initial.css", "utf8");
+  for (const [, url] of css.matchAll(/url\("?(\/fonts\/[^")]+)/g)) assert.ok(existsSync(`_site${url}`), `${url} is named and not published`);
+});
 
-  assert.match(initial, /--pagefind-ui-text:\s*var\(--c-fg\)/, "Pagefind text does not follow the scheme");
-
-  assert.match(initial, /\.tags \.tag-social\s*\{[^}]*background-color:\s*var\(--c-social-bg\)/, "the social pill does not read --c-social-bg");
-  const tagIndex = initial.search(/\.tags \.tag\s*\{/);
-  const tagSocialIndex = initial.search(/\.tags \.tag-social\s*\{[^}]*background-color:\s*var\(--c-social-bg\)/);
-  assert.ok(tagSocialIndex > tagIndex, "the neutral .tag-social override does not come after .tags .tag, so it loses the cascade");
-
-  assert.match(defer, /\bcode\s*\{[^}]*background-color:\s*var\(--card-bg\)/, "inline code does not read --card-bg");
-  const themeCodeSource = readFileSync("content/_css/sass/_theme-code.scss", "utf8");
-  assert.ok(!/--surface-/.test(themeCodeSource), "_theme-code.scss still references a bare --surface- step instead of --card-bg");
+check("the phone menu opens the profile with it", () => {
+  const css = readFileSync("_site/_css/initial.css", "utf8");
+  assert.match(css, /\.rail > :not\(\.rail-head\)\s*\{\s*display:\s*none/, "the sidebar is not folded at one-column width");
+  assert.match(css, /\.rail:has\(\.navigation-toggle\[aria-expanded=true\]\) > :is\(\.menu, \.h-card\)\s*\{\s*display:\s*block/);
 });
 
 check("every emitted token is read somewhere, and every ramp and scale is used", () => {
@@ -5562,10 +5243,10 @@ check("every emitted token is read somewhere, and every ramp and scale is used",
   const root = /:root\s*\{([\s\S]*?)\}/.exec(readFileSync("_site/_css/initial.css", "utf8"))[1];
   const declared = [...root.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]);
   const referenced = new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]));
-  const group = (name) => /^--(accent|surface|secondary|space|text)-/.exec(name)?.[1];
+  const group = (name) => /^--(accent|surface|space|text)-/.exec(name)?.[1];
   const unused = declared.filter((name) => !group(name) && !referenced.has(name));
   assert.deepEqual(unused, [], `tokens emitted but never read: ${unused.join(", ")}`);
-  for (const g of ["accent", "surface", "secondary", "space", "text"]) {
+  for (const g of ["accent", "surface", "space", "text"]) {
     assert.ok([...referenced].some((n) => n.startsWith(`--${g}-`)), `the --${g}-* ramp/scale is emitted but never referenced`);
   }
 });
@@ -5579,7 +5260,7 @@ check("the scheme toggle renders by default, is absent when theme.schemeToggle i
   const style = defaults.html.indexOf("<style>");
   assert.ok(script > -1, "no stored-scheme head script");
   assert.ok(style > -1 && script < style, "the stored-scheme script does not precede the critical <style>");
-  assert.ok(!/scheme-toggle/.test(knobs.html), "schemeToggle=false still renders the toggle");
+  assert.ok(!/<button[^>]*scheme-toggle/.test(knobs.html), "schemeToggle=false still renders the toggle");
   assert.ok(!/localStorage\.getItem\("scheme"\)/.test(knobs.html), "schemeToggle=false still emits the head script");
   const css = readFileSync("_site/_css/initial.css", "utf8");
   assert.match(css, /\.scheme-toggle-icon\s*\{[^}]*display:/, "no rule for the toggle's icon wrapper");
@@ -5695,15 +5376,18 @@ const navFixture = (name, body) => {
   return path;
 };
 const railLinks = (html) => {
-  const nav = /<ul class="list-flush tags-rail-links" id="site-nav">([\s\S]*?)<\/ul>/.exec(html);
+  const nav = /<nav class="menu" id="site-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html);
   assert.ok(nav, "no rail menu in the page");
-  return [...nav[1].matchAll(/<a href="([^"]*)"([^>]*)>([^<]*)<\/a>/g)].map((m) => ({ href: m[1], active: /class="active"/.test(m[2]), text: m[3] }));
+  return [...nav[1].matchAll(/<a href="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1], active: /aria-current="page"/.test(m[2]), text: m[3].replace(/<span class="menu-count">.*?<\/span>|<[^>]*>/g, "").trim() }));
 };
 
-check("no page is in the rail menu unless site.json navigation lists it", () => {
+check("until navigation is set the menu has About and Now, then the types that have posts", () => {
   const links = railLinks(readFileSync("_site/index.html", "utf8"));
-  assert.deepEqual(links.map((l) => l.href), ["/", "/collections/", "/search/"], "the default menu is not Home, Collections, Search");
-  assert.ok(!links.some((l) => l.href === "/fixture-about/"), "the sample page crept into the menu unasked");
+  const hrefs = links.map((l) => l.href);
+  assert.deepEqual(hrefs.slice(0, 3), ["/", "/about/", "/now/"]);
+  assert.deepEqual(hrefs.slice(-2), ["/collections/", "/search/"]);
+  for (const href of hrefs) assert.ok(existsSync(`_site${href}index.html`), `${href} is in the menu and not built`);
+  assert.ok(!hrefs.includes("/fixture-about/"), "the sample page crept into the menu unasked");
 });
 
 check("site.json navigation puts the listed pages in the rail, in order, titled, after Home", () => {
@@ -5712,7 +5396,7 @@ check("site.json navigation puts the listed pages in the rail, in order, titled,
   try {
     const { html } = buildWithFixture(fixture, outDir);
     const links = railLinks(html);
-    assert.deepEqual(links.map((l) => [l.href, l.text]), [["/", "Home"], ["/fixture-about/", "About this site"], ["/collections/", "Collections"], ["/search/", "Search"]], "menu order or labels are wrong (note: /fixture-about without a trailing slash must be normalised)");
+    assert.deepEqual([...links.slice(0, 2), ...links.slice(-2)].map((l) => [l.href, l.text]), [["/", "Home"], ["/fixture-about/", "About this site"], ["/collections/", "Collections"], ["/search/", "Search"]], "menu order or labels are wrong (note: /fixture-about without a trailing slash must be normalised)");
     const onPage = railLinks(readFileSync(`${outDir}/fixture-about/index.html`, "utf8"));
     assert.ok(onPage.find((l) => l.href === "/fixture-about/").active, "the page's own menu entry is not marked active");
     assert.ok(!onPage.find((l) => l.href === "/").active, "Home is marked active on another page");
