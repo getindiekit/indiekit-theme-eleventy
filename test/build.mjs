@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { existsSync, readFileSync, writeFileSync, rmSync, renameSync, globSync, statSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, rmSync, renameSync, globSync, readdirSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { gunzipSync } from "node:zlib";
 import Eleventy from "@11ty/eleventy";
@@ -4960,7 +4960,7 @@ check("the space and type scales exist and are used", () => {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadSiteConfig, validateTheme } from "../_11ty/siteConfig.js";
-import { themeDefaults } from "../_11ty/looks.js";
+import { DEFAULT_LOOK, LOOKS, themeDefaults } from "../_11ty/looks.js";
 
 const THEME_DEFAULTS = themeDefaults("blocks");
 
@@ -5108,6 +5108,38 @@ check("theme.fonts.* reach the font tokens, quoted, with the shipped fallbacks a
   // token appends the generic fallback unconditionally), so it no longer
   // reads "monospace, monospace".
   assert.equal(defaults.tokens["--font-mono"], '"Consolas", "Monaco", monospace');
+});
+
+for (const look of Object.keys(LOOKS).filter((name) => name !== DEFAULT_LOOK)) {
+  check(`the ${look} look builds with its own colours, sidebar and fonts, readable in both schemes`, () => {
+    const outDir = `_site-${look}-check`;
+    try {
+      const built = buildWithFixture(`test/fixtures/theme-${look}.json`, outDir);
+      const { theme, fonts } = LOOKS[look];
+      const css = `${outDir}/_css/initial.css`;
+      assert.equal(built.tokens["--primary"], theme.primary);
+      assert.ok(built.html.includes(`data-rail="${theme.rail.side}"`), "not on its side");
+      assert.deepEqual(readdirSync(`${outDir}/fonts`).sort(), fonts.map(({ dir }) => dir).sort(), "other fonts published");
+      for (const { dir, preload } of fonts) assert.ok(existsSync(`${outDir}/fonts/${dir}/${preload}`), `no ${preload}`);
+      for (const [, file] of readFileSync(css, "utf8").matchAll(/url\("?(\/fonts\/[^")]+)/g)) {
+        assert.ok(existsSync(outDir + file), `${file} is named in the CSS and missing`);
+      }
+      assertContrast(built.tokens, `${look} light`);
+      assertContrast(readTokens(css, DARK), `${look} dark`);
+      // Same HTML for every look, but for the settings on <html> and the preloads.
+      const main = (html) => /<main[\s\S]*<\/main>/.exec(html)[0];
+      assert.equal(main(built.html), main(defaults.html), "the page's content differs from the default look's");
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+}
+
+check("a card has the time of its post, unless the post has only a date", () => {
+  const times = [...defaults.html.matchAll(/<span class="post-time">([^<]*)</g)].map((m) => m[1]);
+  assert.ok(times.length > 0, "no card has a time");
+  for (const time of times) assert.match(time, /^\d{1,2}:\d{2}\s[AP]M$/);
+  assert.ok(!times.some((time) => /^12:00\sAM$/.test(time)), "midnight shown for a date without a time");
 });
 
 check("theme.shape sets the radius tokens", () => {

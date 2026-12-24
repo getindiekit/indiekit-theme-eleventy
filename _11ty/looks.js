@@ -28,6 +28,21 @@ export const LOOKS = {
 			{ family: "Figtree", dir: "figtree", preload: "figtree-latin.woff2" },
 		],
 	},
+	daybook: {
+		theme: {
+			primary: "#1b3a8f",
+			secondary: "#ffdf70",
+			surface: "#8a94ad",
+			scheme: "auto",
+			fonts: { heading: "Newsreader, Georgia, serif", body: "Newsreader, Georgia, serif", mono: "Consolas, Monaco" },
+			rail: { side: "start", width: "16.5rem" },
+			measure: "32em",
+		},
+		fonts: [
+			{ family: "Newsreader", dir: "newsreader", preload: "newsreader-latin.woff2" },
+			{ family: "Instrument Sans", dir: "instrument-sans", preload: "instrument-sans-latin.woff2" },
+		],
+	},
 };
 
 export const DEFAULT_LOOK = "blocks";

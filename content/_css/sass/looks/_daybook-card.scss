@@ -1,0 +1,24 @@
+// Daybook: the image shown when a post is shared.
+@use "daybook-fonts";
+
+.og {
+	background-color: var(--primary);
+	color: var(--on-primary);
+}
+/* The highlighter, along the top. */
+.og::after {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto;
+	height: 28px;
+	background-color: var(--secondary);
+}
+.og-hed {
+	font-weight: 400;
+	letter-spacing: -0.02em;
+	line-height: 1.04;
+}
+.og-hed-body,
+.og-hed-photo {
+	line-height: 1.16;
+}

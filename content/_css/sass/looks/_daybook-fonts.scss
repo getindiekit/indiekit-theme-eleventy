@@ -1,0 +1,5 @@
+@use "face" as *;
+
+@include face(Newsreader, "newsreader/newsreader", 400 700);
+@include face(Newsreader, "newsreader/newsreader-italic", 400 700, italic);
+@include face("Instrument Sans", "instrument-sans/instrument-sans", 400 700);

@@ -31,6 +31,19 @@ h1 {
 	font-weight: 900;
 }
 
+/* A focus outline has to show on the colour it is drawn on. */
+.hero,
+.entry:is(.t-article, .t-page) .entry-head {
+	--c-focus: var(--on-primary);
+}
+.rail-head,
+.t-note {
+	--c-focus: var(--on-secondary);
+}
+:is(.t-photo, .t-video) {
+	--c-focus: var(--on-dark);
+}
+
 /* --- Sidebar ------------------------------------------------------------ */
 
 .rail-head {
