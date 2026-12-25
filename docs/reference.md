@@ -122,7 +122,7 @@ Every key:
 | `description` | Default site/page description, used as a fallback for OG/Twitter meta. |
 | `navigation` | The pages in the menu, in order, as a list of paths (`["/about/", "/now/"]`). Left out, the menu has About and Now; `[]` means no pages. See [Menu](#menu). |
 | `defaultPages` | Which of the theme's own pages to publish while you have not written yours: any of `"about"` and `"now"`. Both by default. See [Pages](#pages). |
-| `author.name`, `author.url` | Site owner identity. `author.url` also renders a `rel="me"` link for IndieAuth. |
+| `author.name`, `author.url` | Site owner identity. Left empty, `author.url` is the site's own `url`. It also renders a `rel="me"` link for IndieAuth. |
 | `author.photo`, `.pronoun`, `.jobTitle`, `.locality`, `.country`, `.note`, `.org`, `.keyUrl` | Optional details for the profile card in the side menu. An empty one is left out. |
 | `author.email` | Shown on the profile card and published in the Atom feed. |
 | `author.me` | A list of your other profile URLs. Each becomes a `rel="me"` link. |

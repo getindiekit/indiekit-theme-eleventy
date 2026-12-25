@@ -4,7 +4,6 @@
   "indiekit": "http://localhost:3000",
   "author": {
     "name": "Ada Lovelace",
-    "url": "http://localhost:8080/",
     "photo": "/media/ada.jpg",
     "note": "I write about analytical engines, notation, and why it matters to publish on your own site.",
     "pronoun": "she/her",

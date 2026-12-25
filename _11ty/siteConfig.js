@@ -172,6 +172,11 @@ export function loadSiteConfig() {
 		);
 	}
 
+	// The owner's address is the site itself unless they name another.
+	if (config.author?.name && !config.author.url && config.url) {
+		config = merge(config, { author: { url: new URL("/", config.url).href } });
+	}
+
 	// A BCP 47 tag: <html lang>, both feeds and the month names in dates.
 	config = merge(config, { locale: config.locale ?? "en" });
 	try {

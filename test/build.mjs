@@ -5335,11 +5335,20 @@ check("a webmention whose author has no photo never asks the image service for o
 
 check("the demo is a whole site: its own posts and Now page, and every photo and webmention lands", () => {
   const outDir = "_site-demo-check";
+  const address = "_site-demo-address.json";
+  const responses = "_site-demo-webmentions.json";
   try {
+    // Deployed, as the quickstart does it: the site and its webmentions at another address.
+    writeFileSync(address, JSON.stringify({ url: "https://demo.example", indiekit: "https://demo.example" }));
+    writeFileSync(responses, readFileSync("demo/webmentions.json", "utf8").replaceAll("http://localhost:8080", "https://demo.example"));
     execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"], {
       stdio: "pipe",
-      env: { ...process.env, THEME_SAMPLE_POSTS: "demo", SITE_FIXTURE: "demo/site.json", WEBMENTIONS_FIXTURE: "demo/webmentions.json" },
+      env: { ...process.env, THEME_SAMPLE_POSTS: "demo", SITE_FIXTURE: `demo/site.json,${address}`, WEBMENTIONS_FIXTURE: responses },
     });
+    assert.match(readFileSync(`${outDir}/index.html`, "utf8"), /<a rel="author" href="https:\/\/demo\.example\/">/, "the owner's link is not the site's address");
+    for (const file of globSync(`${outDir}/**/*.{html,xml,json}`)) {
+      assert.ok(!readFileSync(file, "utf8").includes("localhost"), `${file}: a localhost address on a deployed site`);
+    }
     const pages = globSync(`${outDir}/*/fixture-*/index.html`);
     assert.equal(pages.length, globSync("content/*/fixture-demo-*.md").length - 1, "not the demo's posts, or not all of them");
     assert.ok(pages.every((file) => file.includes("/fixture-demo-")), "a test fixture is in the demo");
@@ -5361,6 +5370,8 @@ check("the demo is a whole site: its own posts and Now page, and every photo and
       assert.ok(existsSync(`${outDir}${new URL(target).pathname}index.html`), `a webmention for ${target}, which is not a post`);
     }
   } finally {
+    rmSync(address, { force: true });
+    rmSync(responses, { force: true });
     rmSync(outDir, { recursive: true, force: true });
   }
 });
