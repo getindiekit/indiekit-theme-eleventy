@@ -2,7 +2,8 @@
 // on the result. Everything written into content/ is removed again.
 import { strict as assert } from "node:assert";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 
 const OUT = "_site-edge-cases";
 const TMP_SITE = "_edge-cases-site.json";
@@ -288,6 +289,17 @@ withBuild("a menu without pages", { site: { navigation: [] } }, (it) => {
   it("an empty navigation keeps the pages and drops them from the menu", (read) => {
     assert.ok(read("about/index.html").includes("What I publish here"));
     assert.ok(!read("index.html").includes('href="/about/"'));
+  });
+});
+
+withBuild("dated address", {
+  posts: { "notes/edge-dated": post(`${DATE}\npermalink: /notes/2026/09/01/edge-dated/`) },
+}, (it) => {
+  it("search finds a post whose address has the date in it, and no listing page", () => {
+    const urls = globSync(`${OUT}/pagefind/fragment/*`)
+      .map((path) => JSON.parse(gunzipSync(readFileSync(path)).toString().replace(/^pagefind_dcd/, "")).url);
+    assert.ok(urls.includes("/notes/2026/09/01/edge-dated/"), `indexed: ${urls.join(" ")}`);
+    assert.ok(!urls.includes("/notes/"), "the notes listing was indexed");
   });
 });
 
