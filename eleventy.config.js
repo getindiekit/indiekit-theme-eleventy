@@ -58,7 +58,7 @@ export default function (eleventyConfig) {
     await index.addDirectory({
       path: outputDir,
       // Post permalinks only, not the per-type listing pages above them.
-      glob: `{${Object.keys(contentDirectoryData.TYPES).join(",")}}/*/*.html`,
+      glob: `{${Object.keys(contentDirectoryData.TYPES).join(",")}}/*/**/*.html`,
     });
     await index.writeFiles({ outputPath: `${outputDir}/pagefind` });
     pagefindIndexed = true;
