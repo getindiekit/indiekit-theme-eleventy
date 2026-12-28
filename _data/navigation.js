@@ -7,13 +7,13 @@
 // `extras`, when they exist.
 // With it, exactly the pages listed.
 import { loadSiteConfig } from "../_11ty/siteConfig.js";
-import { DEFAULT_PAGES, sitePages } from "../_11ty/sitePages.js";
+import { DEFAULT_PAGES, EXTRA_PAGES, sitePages } from "../_11ty/sitePages.js";
 
 export default function navigation() {
 	const site = loadSiteConfig();
 	const { written, defaults } = sitePages(site);
 
-	const items = (site.navigation ?? [...Object.keys(DEFAULT_PAGES), ...site.extras].map((slug) => `/${slug}/`)).flatMap((path) => {
+	const items = (site.navigation ?? [...Object.keys(DEFAULT_PAGES), ...site.extras.map((name) => EXTRA_PAGES[name].slug)].map((slug) => `/${slug}/`)).flatMap((path) => {
 		const page = defaults.get(path) ?? written.get(path);
 		if (page?.built) return page;
 		if (!site.navigation) return [];

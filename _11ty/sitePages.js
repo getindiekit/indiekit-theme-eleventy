@@ -9,8 +9,13 @@ import contentDirectoryData from "../content/content.11tydata.js";
 // In menu order. Each has a template of the same name, content/<slug>.liquid.
 export const DEFAULT_PAGES = { about: "About", now: "Now" };
 
-// Pages for optional Indiekit plugins, built when site.json's `extras` names them.
-export const EXTRA_PAGES = { podroll: "Podroll" };
+// Pages for optional Indiekit plugins, built when site.json's `extras` names them:
+// the page, and where the plugin publishes what is on it (_data/followed.js).
+export const EXTRA_PAGES = {
+	blogroll: { slug: "blogroll", title: "Blogroll", api: "blogrollapi" },
+	podroll: { slug: "podroll", title: "Podroll", api: "podrollapi" },
+	rss: { slug: "news", title: "News", api: "rssapi" },
+};
 
 const POST_DIRS = Object.keys(contentDirectoryData.TYPES).join(",");
 
@@ -37,9 +42,13 @@ export function sitePages(site) {
 	}
 
 	const defaults = new Map();
-	for (const [slug, title] of Object.entries({ ...DEFAULT_PAGES, ...EXTRA_PAGES })) {
+	const pages = [
+		...site.defaultPages.map((slug) => ({ slug, title: DEFAULT_PAGES[slug] })),
+		...site.extras.map((name) => EXTRA_PAGES[name]),
+	];
+	for (const { slug, title } of pages) {
 		const url = `/${slug}/`;
-		if (![...site.defaultPages, ...site.extras].includes(slug) || written.get(url)?.built) continue;
+		if (written.get(url)?.built) continue;
 		// A Now page is made of recent posts: without any there is nothing to say.
 		if (slug === "now" && !hasPosts()) continue;
 		defaults.set(url, { url, title, built: true });
