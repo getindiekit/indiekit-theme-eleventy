@@ -1,0 +1,9 @@
+---
+defaultPage: news
+title: News
+permalink: /news/
+layout: layouts/pagealign.liquid
+description: The latest from the sites I follow.
+tags: page
+---
+{% include "partials/followed.liquid", from: followed.news, itemIcon: "far:newspaper", one: "source", many: "sources" %}

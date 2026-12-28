@@ -318,6 +318,8 @@ const FEED = {
       authors: [{ name: "Shady" }], attachments: [{ url: "javascript:alert(2)", mime_type: "audio/mpeg" }],
     },
     { id: "3", url: "https://pod.example/3", title: "Undated", content_text: "Undated" },
+    { id: "4", url: "https://pod.example/4", title: "Not out yet", date_published: "2999-01-01T10:00:00Z", content_text: "Soon" },
+    { id: "5", url: "https://pod.example/5", date_published: "2026-08-30T10:00:00Z", content_text: "Using <b> & <i>", authors: [{ name: "Shady" }] },
   ],
 };
 const OPML = `<?xml version="1.0"?><opml version="2.0"><head><title>Podroll</title></head><body>
@@ -327,7 +329,8 @@ const OPML = `<?xml version="1.0"?><opml version="2.0"><head><title>Podroll</tit
 const server = spawn(process.execPath, ["--input-type=module", "-e", `
   import { createServer } from "node:http";
   const [feed, opml] = process.argv.slice(1);
-  const files = { "/podrollapi/feed.json": feed, "/podrollapi/subscriptions.opml": opml };
+  const files = Object.fromEntries(["podrollapi", "blogrollapi", "rssapi"].flatMap((api) =>
+    [["/" + api + "/feed.json", feed], ["/" + api + "/subscriptions.opml", opml]]));
   const server = createServer((request, response) => {
     const body = files[request.url.split("?")[0]];
     response.writeHead(body ? 200 : 404).end(body);
@@ -347,11 +350,28 @@ for (const look of ["blocks", "daybook", "front"]) {
       assert.match(html, />2 podcasts</);
       assert.ok(html.includes("Bad links") && !html.includes("javascript:"), "a link that is not a web address");
       assert.ok(!html.includes("Undated"), "an episode without a date");
+      assert.ok(!html.includes("Not out yet"), "an episode from the future");
+      assert.match(html, /<a href="https:\/\/pod\.example\/5">pod\.example\/5<\/a>/, "an item without a title");
+      assert.match(html, /<p class="post-summary">Using &lt;b&gt; &amp; &lt;i&gt;<\/p>/, "plain text is not markup");
+      assert.match(html, /<h3[^>]*>Crafts<\/h3>/, "the category of a podcast");
       assert.match(read("index.html"), /href="\/now\/"[\s\S]*href="\/podroll\/"[^>]*>[\s\S]*?Podroll<\/a>/);
       assert.match(read("pages/index.html"), /href="\/podroll\/"/);
     });
   });
 }
+
+withBuild("blogroll and rss", { site: { extras: ["rss", "blogroll"], indiekit: INDIEKIT } }, (it) => {
+  it("blogroll and rss have their pages, in the menu in the order given", (read) => {
+    for (const [slug, title, count] of [["blogroll", "Blogroll", "2 blogs"], ["news", "News", "2 sources"]]) {
+      const html = read(`${slug}/index.html`);
+      assert.ok(html.includes(`<h1 class="page-title">${title}</h1>`) || html.includes(`>${title}</h1>`), slug);
+      assert.match(html, /Looms &lt;b&gt;<\/a>/);
+      assert.ok(html.includes(`>${count}<`), count);
+    }
+    assert.match(read("index.html"), /href="\/now\/"[\s\S]*href="\/news\/"[\s\S]*href="\/blogroll\/"/);
+    assert.throws(() => read("podroll/index.html"), /ENOENT/);
+  });
+});
 
 withBuild("podroll read from another address", {
   site: { extras: ["podroll"], indiekit: "http://127.0.0.1:1" }, env: { INDIEKIT_DATA_URL: INDIEKIT },
@@ -389,7 +409,7 @@ server.kill();
 
 for (const [name, config, message] of [
   ["an invalid locale", { locale: "not a locale" }, /site\.json locale:/],
-  ["an unknown extra", { extras: ["podrol"] }, /site\.json extras: .*"podroll".*podrol"/],
+  ["an unknown extra", { extras: ["podrol"] }, /site\.json extras: .*"podroll".*"rss", got .*podrol"/],
 ]) check(`${name} fails the build and names the key`, () => {
   writeFileSync(TMP_SITE, JSON.stringify(config));
   try {

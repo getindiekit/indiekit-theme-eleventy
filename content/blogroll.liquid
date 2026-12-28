@@ -1,0 +1,9 @@
+---
+defaultPage: blogroll
+title: Blogroll
+permalink: /blogroll/
+layout: layouts/pagealign.liquid
+description: The blogs I read, and their latest posts.
+tags: page
+---
+{% include "partials/followed.liquid", from: followed.blogroll, itemIcon: "fas:rss", one: "blog", many: "blogs" %}
