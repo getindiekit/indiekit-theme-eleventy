@@ -326,16 +326,29 @@ const OPML = `<?xml version="1.0"?><opml version="2.0"><head><title>Podroll</tit
   <outline text="Crafts"><outline text="Fibre &amp; Co" type="rss" xmlUrl="https://pod.example/feed" htmlUrl="https://pod.example/"/></outline>
   <outline text="Shady" type="rss" xmlUrl="javascript:alert(3)" htmlUrl="javascript:alert(4)"/>
 </body></opml>`;
+const CV = {
+  experience: [
+    { title: "Weaver <b>", company: "Loom & Co", location: "Ghent", type: "full-time", startDate: "2020-01", endDate: null, description: "One.\n\nTwo & <i>.", highlights: ["Wove it"] },
+    { title: "Undated job", company: "Somewhere", location: "", type: "", startDate: "", endDate: null, description: "", highlights: [] },
+    { title: "Only an end", company: "Elsewhere", startDate: "", endDate: "2019-05" },
+  ],
+  projects: [
+    { name: "Safe", url: "https://project.example/", description: "", technologies: ["Wool", "Silk"], status: "maintained", startDate: "2018-02", endDate: null },
+    { name: "Unsafe", url: "javascript:alert(5)", description: "", technologies: [], status: "archived", startDate: "2017-02", endDate: "2018-01" },
+  ],
+  skills: { "R & D": ["Dyeing"], Nothing: [] }, skillTypes: {}, education: [], languages: [{ name: "Dutch", level: "native" }], interests: {}, interestTypes: {},
+};
 const server = spawn(process.execPath, ["--input-type=module", "-e", `
   import { createServer } from "node:http";
-  const [feed, opml] = process.argv.slice(1);
+  const [feed, opml, cv] = process.argv.slice(1);
   const files = Object.fromEntries(["podrollapi", "blogrollapi", "rssapi"].flatMap((api) =>
     [["/" + api + "/feed.json", feed], ["/" + api + "/subscriptions.opml", opml]]));
+  files["/cv/data.json"] = cv;
   const server = createServer((request, response) => {
     const body = files[request.url.split("?")[0]];
     response.writeHead(body ? 200 : 404).end(body);
   }).listen(0, "127.0.0.1", () => console.log(server.address().port));
-`, "--", JSON.stringify(FEED), OPML], { stdio: ["ignore", "pipe", "inherit"] });
+`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV)], { stdio: ["ignore", "pipe", "inherit"] });
 const INDIEKIT = `http://127.0.0.1:${String((await once(server.stdout, "data"))[0]).trim()}`;
 
 for (const look of ["blocks", "daybook", "front"]) {
@@ -370,6 +383,29 @@ withBuild("blogroll and rss", { site: { extras: ["rss", "blogroll"], indiekit: I
     }
     assert.match(read("index.html"), /href="\/now\/"[\s\S]*href="\/news\/"[\s\S]*href="\/blogroll\/"/);
     assert.throws(() => read("podroll/index.html"), /ENOENT/);
+  });
+});
+
+withBuild("cv", { site: { extras: ["cv"], indiekit: INDIEKIT, author: { name: "Ada" } } }, (it) => {
+  it("the CV has its page at /resume/, in the menu as CV", (read) => {
+    const html = read("resume/index.html");
+    assert.match(read("index.html"), /href="\/resume\/"[^>]*>[\s\S]*?CV<\/a>/);
+    assert.ok(html.includes("Weaver &lt;b&gt;</h3>") && html.includes("Two &amp; &lt;i&gt;."), "text from the CV is escaped");
+    assert.match(html, /<time datetime="2020-01">Jan 2020<\/time> – now/);
+    assert.equal(html.match(/class="post t-article is-current"/g).length, 1, "a job without any date is not a current one");
+    assert.match(html, /<span class="cv-dates"><time datetime="2019-05">May 2019<\/time><\/span>/);
+    assert.ok(!html.includes("Invalid DateTime"));
+    assert.match(html, /<a href="https:\/\/project\.example\/">Safe<\/a>/);
+    assert.ok(html.includes("Unsafe") && !html.includes("javascript:"), "a link that is not a web address");
+    assert.match(html, /<dt>R &amp; D<\/dt><dd>Dyeing<\/dd>/);
+    assert.ok(!html.includes("Nothing"), "a category with nothing in it");
+    for (const empty of ["Education", "Interests"]) assert.doesNotMatch(html, new RegExp(`<h2[^>]*>${empty}<`), `${empty} is empty`);
+  });
+});
+
+withBuild("cv without an answer", { site: { extras: ["cv"], indiekit: "http://127.0.0.1:1" } }, (it) => {
+  it("a CV that cannot be read leaves an empty page, not a failed build", (read) => {
+    assert.match(read("resume/index.html"), /Nothing here yet/);
   });
 });
 

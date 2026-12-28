@@ -10,9 +10,11 @@ import contentDirectoryData from "../content/content.11tydata.js";
 export const DEFAULT_PAGES = { about: "About", now: "Now" };
 
 // Pages for optional Indiekit plugins, built when site.json's `extras` names them:
-// the page, and where the plugin publishes what is on it (_data/followed.js).
+// the page and, for those that follow other sites, where the plugin publishes what
+// is on it (_data/followed.js).
 export const EXTRA_PAGES = {
 	blogroll: { slug: "blogroll", title: "Blogroll", api: "blogrollapi" },
+	cv: { slug: "resume", title: "CV" },
 	podroll: { slug: "podroll", title: "Podroll", api: "podrollapi" },
 	rss: { slug: "news", title: "News", api: "rssapi" },
 };

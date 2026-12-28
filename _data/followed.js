@@ -1,29 +1,12 @@
 // What the owner follows with the plugins named in site.json's `extras`: by page,
 // the newest items and the list of sources. Read from the two open formats those
 // plugins publish, JSON Feed and OPML.
-import Fetch from "@11ty/eleventy-fetch";
 import { htmlToText } from "../_11ty/htmlToText.js";
+import { read, webUrl } from "../_11ty/indiekitData.js";
 import { loadSiteConfig } from "../_11ty/siteConfig.js";
 import { EXTRA_PAGES, sitePages } from "../_11ty/sitePages.js";
 
 const site = loadSiteConfig();
-// INDIEKIT_DATA_URL: Indiekit's address as the build sees it, when it is not the public one.
-const base = process.env.INDIEKIT_DATA_URL || site.indiekit || site.url;
-
-// With a duration, a failed fetch falls back to the last copy; "1s" still asks every build.
-async function read(path, type, retry = true) {
-	try {
-		return await Fetch(`${base}/${path}`, { type, duration: "1s", fetchOptions: { signal: AbortSignal.timeout(30_000) } });
-	} catch (error) {
-		// Connections can time out while Eleventy is busy starting up.
-		if (retry) return read(path, type, false);
-		console.warn(`[extras] ${error.message}`);
-		return {};
-	}
-}
-
-// Feeds are other people's: only a web address may become a link.
-const webUrl = (url) => (/^https?:\/\//i.test(url ?? "") ? url : undefined);
 
 // OPML nests sources under their categories.
 const outlines = (node, category = "") => (node.children ?? []).flatMap((child) => {
@@ -60,6 +43,6 @@ async function followed(api) {
 
 export default async function () {
 	const { defaults } = sitePages(site);
-	const pages = site.extras.map((name) => EXTRA_PAGES[name]).filter(({ slug }) => defaults.has(`/${slug}/`));
+	const pages = site.extras.map((name) => EXTRA_PAGES[name]).filter(({ slug, api }) => api && defaults.has(`/${slug}/`));
 	return Object.fromEntries(await Promise.all(pages.map(async ({ slug, api }) => [slug, await followed(api)])));
 }
