@@ -1,0 +1,73 @@
+---
+defaultPage: channel
+title: YouTube
+permalink: /channel/
+layout: layouts/pagealign.liquid
+description: My latest videos.
+tags: page
+---
+{%- comment %} The owner's YouTube channel, when site.json's `extras` has "youtube",
+   until they publish a page called "channel" (_11ty/sitePages.js). Not at /videos/,
+   the theme's own video posts, nor /youtube/, the plugin's address on a site that
+   shares its domain with Indiekit. {% endcomment -%}
+{% css %}
+.channel-about { margin: 0 0 var(--gap, 1.5rem); }
+.channel-about p { margin: 0; max-width: 62ch; }
+.channel-about .channel-link { margin-top: 0.5rem; color: var(--c-fg-muted); font-size: var(--text-sm); }
+.channel-live { display: block; margin: 0 0 var(--gap, 1.5rem); padding: 1rem 1.25rem; background-color: var(--secondary); color: var(--on-secondary); font-weight: 600; text-decoration: none; }
+.channel-live b { display: block; }
+.channel-live:hover { text-decoration: underline; }
+.videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--gap, 2rem); }
+.videos .post { grid-column: auto; margin: 0; border-top: 0; }
+.videos .post:first-child { grid-column: 1 / -1; }
+.videos .post-title { font-size: 1.25rem; line-height: 1.2; }
+.videos .post:first-child .post-title { font-size: clamp(1.75rem, 5cqi, 2.75rem); line-height: 1.05; }
+.videos p { color: var(--c-fg-muted); font-size: var(--text-sm); }
+.thumb { position: relative; display: block; order: -1; }
+.thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.thumb span { position: absolute; inset: auto 0.5rem 0.5rem auto; padding: 0.1em 0.5em; background-color: rgb(0 0 0 / 0.85); color: #fff; font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+{%- if site.theme.look == "blocks" %}
+.channel-about { padding: 1.25rem; background-color: var(--c-tint); }
+.videos .post { padding: 0; }
+.videos .post > :not(.thumb) { margin-inline: 1.25rem; }
+.videos .post { padding-bottom: 1.25rem; }
+.videos .post:first-child { background-color: var(--primary); color: var(--on-primary); }
+.videos .post:first-child p { color: inherit; }
+{%- elsif site.theme.look == "daybook" %}
+.videos { gap: 2.5rem 1.75rem; }
+.videos .post { border-top: var(--rule); padding-top: 1rem; }
+{%- else %}
+.videos { gap: 2.75rem 2rem; }
+.videos .post { padding-top: 0; }
+{%- endif %}
+{% endcss %}
+{%- if channel.channels.size > 0 %}
+<div class="channel-about">
+	{%- if channel.channels.size == 1 and channel.channels[0].description != blank %}
+	<p>{{ channel.channels[0].description | ogPlain | ogTruncate: 280 | escape }}</p>
+	{%- endif %}
+	{%- for item in channel.channels %}
+	<p class="channel-link"><a href="{{ item.url | escape }}">{{ item.title | escape }} on YouTube</a> · {{ item.videos }} videos{% if item.subscribers != "0" %} · {{ item.subscribers }} subscribers{% endif %}</p>
+	{%- endfor %}
+</div>
+{%- endif %}
+{%- if channel.live %}
+<a class="channel-live" href="{{ channel.live.url | escape }}"><b>{% if channel.live.isLive %}Live now{% else %}Live on {{ channel.live.start | humanDate }}, {{ channel.live.start | postTime }}{% endif %}</b> {{ channel.live.title | escape }}</a>
+{%- endif %}
+{%- if channel.videos.size > 0 %}
+<h2>Latest videos</h2>
+<div class="videos">
+{%- for video in channel.videos %}
+	<article class="post">
+		<h3 class="post-title"><a href="{{ video.url | escape }}">{{ video.title | escape }}</a></h3>
+		<p><time datetime="{{ video.published | isoInstant }}">{{ video.published | humanDate }}</time> · {{ video.views }} views</p>
+		{%- if video.image %}
+		{%- comment %} A second link to the same place: left out for keyboards and screen readers. {% endcomment %}
+		<a class="thumb" href="{{ video.url | escape }}" tabindex="-1" aria-hidden="true"><img src="{{ video.image | escape }}" alt=""{% if forloop.first %} loading="eager"{% endif %}><span>{{ video.duration }}</span></a>
+		{%- endif %}
+	</article>
+{%- endfor %}
+</div>
+{%- else %}
+<p>No videos yet.</p>
+{%- endif %}
