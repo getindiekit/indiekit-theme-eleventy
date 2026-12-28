@@ -18,6 +18,7 @@ export const EXTRA_PAGES = {
 	github: { slug: "code", title: "Code" },
 	podroll: { slug: "podroll", title: "Podroll", api: "podrollapi" },
 	rss: { slug: "news", title: "News", api: "rssapi" },
+	youtube: { slug: "channel", title: "YouTube" },
 };
 
 const POST_DIRS = Object.keys(contentDirectoryData.TYPES).join(",");

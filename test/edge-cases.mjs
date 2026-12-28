@@ -351,19 +351,35 @@ const GITHUB = {
   ] },
 };
 const FEATURED = { ...GITHUB, featured: { featured: [{ name: "note-g", fullName: "ada/note-g", url: "https://github.example/ada/note-g", description: "", language: "Cards", stars: 1, pushedAt: "2026-09-01T10:00:00Z", commits: [] }] } };
+const video = (id, extra = {}) => ({
+  id, title: `Video ${id}`, url: `https://www.youtube.com/watch?v=${id}`, thumbnailHigh: `ORIGIN/${id}.png`,
+  publishedAt: "2026-09-02T10:00:00Z", durationFormatted: "14:32", viewCount: 12804, isLive: false, isUpcoming: false, ...extra,
+});
+const YOUTUBE = {
+  channel: { channel: { id: "UC1", title: "Ada <Explains>", description: "Films & looms", subscriberCount: 0, videoCount: 64 } },
+  live: { isLive: false, isUpcoming: true, stream: { title: "Threading <live>", url: "https://www.youtube.com/watch?v=soon", scheduledStart: "2026-09-04T18:00:00Z" } },
+  videos: { videos: [
+    video("soon", { isUpcoming: true, durationFormatted: "0:00" }), video("one", { title: "One <b>" }), video("two", { thumbnailHigh: "ORIGIN/missing.png" }),
+    ...Array.from({ length: 10 }, (_, i) => video(`more${i}`)),
+  ] },
+};
 const server = spawn(process.execPath, ["--input-type=module", "-e", `
   import { createServer } from "node:http";
-  const [feed, opml, cv, github, featured] = process.argv.slice(1);
+  import { readFileSync } from "node:fs";
+  const [feed, opml, cv, github, featured, youtube] = process.argv.slice(1);
+  const image = readFileSync("content/_fixtures/sample.png");
   const files = Object.fromEntries(["podrollapi", "blogrollapi", "rssapi"].flatMap((api) =>
     [["/" + api + "/feed.json", feed], ["/" + api + "/subscriptions.opml", opml]]));
   files["/cv/data.json"] = cv;
   for (const [base, data] of [["", github], ["/featured", featured]])
     for (const [name, body] of Object.entries(JSON.parse(data))) files[base + "/github/api/" + name] = JSON.stringify(body);
+  for (const [name, body] of Object.entries(JSON.parse(youtube))) files["/youtube/api/" + name] = JSON.stringify(body);
   const server = createServer((request, response) => {
-    const body = files[request.url.split("?")[0]];
+    const path = request.url.split("?")[0];
+    const body = path.endsWith(".png") ? path !== "/missing.png" && image : files[path]?.replaceAll("ORIGIN", "http://" + request.headers.host);
     response.writeHead(body ? 200 : 404).end(body);
   }).listen(0, "127.0.0.1", () => console.log(server.address().port));
-`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV), JSON.stringify(GITHUB), JSON.stringify(FEATURED)], { stdio: ["ignore", "pipe", "inherit"] });
+`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV), JSON.stringify(GITHUB), JSON.stringify(FEATURED), JSON.stringify(YOUTUBE)], { stdio: ["ignore", "pipe", "inherit"] });
 const INDIEKIT = `http://127.0.0.1:${String((await once(server.stdout, "data"))[0]).trim()}`;
 
 for (const look of ["blocks", "daybook", "front"]) {
@@ -445,6 +461,22 @@ withBuild("github with featured projects", { site: { extras: ["github"] }, env: 
   });
 });
 
+withBuild("youtube", { site: { extras: ["youtube"], indiekit: INDIEKIT } }, (it) => {
+  it("youtube has its page at /channel/, and nothing on it comes from another site", (read) => {
+    const html = read("channel/index.html");
+    assert.match(read("index.html"), /href="\/channel\/"[^>]*>[\s\S]*?YouTube<\/a>/);
+    assert.ok(html.includes("Ada &lt;Explains&gt;") && html.includes("Films &amp; looms") && html.includes("One &lt;b&gt;"), "text from YouTube is escaped");
+    assert.ok(html.includes("64 videos") && !html.includes("subscriber"), "a channel can hide its subscribers");
+    assert.match(html, /Live on 4 September 2026, 8:00/);
+    assert.ok(!html.includes("Video soon"), "a stream that has not started is not a video yet");
+    assert.equal(html.match(/class="post"/g).length, 9);
+    assert.match(html, /12,804 views/);
+    assert.equal(html.match(/class="thumb"/g).length, 8, "a video whose picture cannot be read has none");
+    for (const [, src] of html.matchAll(/<img[^>]* src="([^"]+)"/g)) assert.ok(src.startsWith("/"), `${src} is on another site`);
+    assert.doesNotMatch(html, /srcset="https?:/);
+  });
+});
+
 withBuild("podroll read from another address", {
   site: { extras: ["podroll"], indiekit: "http://127.0.0.1:1" }, env: { INDIEKIT_DATA_URL: INDIEKIT },
 }, (it) => {
@@ -481,7 +513,7 @@ server.kill();
 
 for (const [name, config, message] of [
   ["an invalid locale", { locale: "not a locale" }, /site\.json locale:/],
-  ["an unknown extra", { extras: ["podrol"] }, /site\.json extras: .*"podroll".*"rss", got .*podrol"/],
+  ["an unknown extra", { extras: ["podrol"] }, /site\.json extras: .*"podroll".*"rss".*, got .*podrol"/],
 ]) check(`${name} fails the build and names the key`, () => {
   writeFileSync(TMP_SITE, JSON.stringify(config));
   try {

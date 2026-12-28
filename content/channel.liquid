@@ -1,14 +1,19 @@
 ---
+defaultPage: channel
 title: YouTube
 permalink: /channel/
 layout: layouts/pagealign.liquid
 description: My latest videos.
 tags: page
 ---
+{%- comment %} The owner's YouTube channel, when site.json's `extras` has "youtube",
+   until they publish a page called "channel" (_11ty/sitePages.js). Not at /videos/,
+   the theme's own video posts, nor /youtube/, the plugin's address on a site that
+   shares its domain with Indiekit. {% endcomment -%}
 {% css %}
 .channel-about { margin: 0 0 var(--gap, 1.5rem); }
 .channel-about p { margin: 0; max-width: 62ch; }
-.channel-about p + p { margin-top: 0.5rem; color: var(--c-fg-muted); font-size: var(--text-sm); }
+.channel-about .channel-link { margin-top: 0.5rem; color: var(--c-fg-muted); font-size: var(--text-sm); }
 .channel-live { display: block; margin: 0 0 var(--gap, 1.5rem); padding: 1rem 1.25rem; background-color: var(--secondary); color: var(--on-secondary); font-weight: 600; text-decoration: none; }
 .channel-live b { display: block; }
 .channel-live:hover { text-decoration: underline; }
@@ -36,22 +41,33 @@ tags: page
 .videos .post { padding-top: 0; }
 {%- endif %}
 {% endcss %}
+{%- if channel.channels.size > 0 %}
 <div class="channel-about">
-	{%- if channel.description != blank %}
-	<p>{{ channel.description | escape }}</p>
+	{%- if channel.channels.size == 1 and channel.channels[0].description != blank %}
+	<p>{{ channel.channels[0].description | ogPlain | ogTruncate: 280 | escape }}</p>
 	{%- endif %}
-	<p><a href="{{ channel.url | escape }}">{{ channel.name | escape }} on YouTube</a> · {{ channel.count }} videos · {{ channel.subscribers }} subscribers</p>
+	{%- for item in channel.channels %}
+	<p class="channel-link"><a href="{{ item.url | escape }}">{{ item.title | escape }} on YouTube</a> · {{ item.videos }} videos{% if item.subscribers != "0" %} · {{ item.subscribers }} subscribers{% endif %}</p>
+	{%- endfor %}
 </div>
+{%- endif %}
 {%- if channel.live %}
 <a class="channel-live" href="{{ channel.live.url | escape }}"><b>{% if channel.live.isLive %}Live now{% else %}Live on {{ channel.live.start | humanDate }}, {{ channel.live.start | postTime }}{% endif %}</b> {{ channel.live.title | escape }}</a>
 {%- endif %}
+{%- if channel.videos.size > 0 %}
 <h2>Latest videos</h2>
 <div class="videos">
 {%- for video in channel.videos %}
 	<article class="post">
 		<h3 class="post-title"><a href="{{ video.url | escape }}">{{ video.title | escape }}</a></h3>
 		<p><time datetime="{{ video.published | isoInstant }}">{{ video.published | humanDate }}</time> · {{ video.views }} views</p>
+		{%- if video.image %}
+		{%- comment %} A second link to the same place: left out for keyboards and screen readers. {% endcomment %}
 		<a class="thumb" href="{{ video.url | escape }}" tabindex="-1" aria-hidden="true"><img src="{{ video.image | escape }}" alt=""{% if forloop.first %} loading="eager"{% endif %}><span>{{ video.duration }}</span></a>
+		{%- endif %}
 	</article>
 {%- endfor %}
 </div>
+{%- else %}
+<p>No videos yet.</p>
+{%- endif %}

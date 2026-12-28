@@ -1,14 +1,45 @@
-// MOCKUP DATA
-const v = (id, title, image, published, duration, views) => ({ id, title, url: "https://www.youtube.com/watch?v=" + id, image, published, duration, views });
-const m = "http://127.0.0.1:4730/";
-export default {
-	name: "Ada Explains", url: "https://www.youtube.com/@ada", description: "Short films about looms, engines and the people who keep them running.", subscribers: "18,420", count: "64",
-	live: { isLive: false, title: "Threading a loom, start to finish", url: "https://www.youtube.com/watch?v=live", start: "2026-12-30T18:00:00Z" },
-	videos: [
-		v("a", "How a loom remembers a pattern", m + "camera.jpg", "2026-12-26T17:00:00Z", "14:32", "12,804"),
-		v("b", "Writing the first program, one card at a time", m + "canal.jpg", "2026-12-12T17:00:00Z", "22:10", "48,115"),
-		v("c", "Why I annotate everything, including letters I never meant to send", m + "clock.jpg", "2026-11-28T17:00:00Z", "8:04", "6,230"),
-		v("d", "A long walk to see an engine that was never finished", m + "hills.jpg", "2026-11-14T17:00:00Z", "1:02:45", "9,871"),
-		v("e", "Questions from the post", m + "letters.jpg", "2026-10-31T17:00:00Z", "11:58", "4,402"),
-	],
+// The owner's YouTube channel, collected by @rmdes/indiekit-endpoint-youtube.
+import Fetch from "@11ty/eleventy-fetch";
+import { read, webUrl } from "../_11ty/indiekitData.js";
+import { loadSiteConfig } from "../_11ty/siteConfig.js";
+import { sitePages } from "../_11ty/sitePages.js";
+
+const site = loadSiteConfig();
+const count = (number) => (number ?? 0).toLocaleString(site.locale);
+
+// The build copies a picture it can read to the site. One it cannot is left out:
+// its address on the page would send every visitor to YouTube.
+const readable = async (url) => {
+	try {
+		await Fetch(url, { type: "buffer", duration: "1d", fetchOptions: { signal: AbortSignal.timeout(30_000) } });
+		return url;
+	} catch {
+		return;
+	}
 };
+
+export default async function () {
+	if (!sitePages(site).defaults.has("/channel/")) return {};
+
+	const [{ channel, channels = channel ? [channel] : [] }, live, { videos = [] }] = await Promise.all(
+		["channel", "live", "videos?limit=20"].map((path) => read(`youtube/api/${path}`, "json")),
+	);
+	return {
+		channels: channels.map(({ id, title, description, subscriberCount, videoCount }) => ({
+			title, description, url: `https://www.youtube.com/channel/${id}`, subscribers: count(subscriberCount), videos: count(videoCount),
+		})),
+		live: (live.isLive || live.isUpcoming) && { ...live.stream, isLive: live.isLive, start: live.stream.scheduledStart },
+		// The newest is large and the rest go two by two: nine leaves none alone.
+		videos: await Promise.all(videos
+			.filter(({ isLive, isUpcoming }) => !isLive && !isUpcoming)
+			.slice(0, 9)
+			.map(async (video) => ({
+				title: video.title,
+				url: webUrl(video.url),
+				published: video.publishedAt,
+				duration: video.durationFormatted,
+				views: count(video.viewCount),
+				image: await readable(webUrl(video.thumbnailHigh ?? video.thumbnail)),
+			}))),
+	};
+}
