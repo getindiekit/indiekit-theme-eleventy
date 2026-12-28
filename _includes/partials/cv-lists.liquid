@@ -1,0 +1,6 @@
+{%- comment -%} Pass `lists`: an object of category to list of names. {%- endcomment -%}
+<dl class="cv-lists">
+{%- for list in lists %}
+	<div><dt>{{ list[0] | escape }}</dt>{% for name in list[1] %}<dd>{{ name | escape }}</dd>{% endfor %}</div>
+{%- endfor %}
+</dl>

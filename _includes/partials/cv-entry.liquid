@@ -1,0 +1,23 @@
+{%- comment -%} A job or a course: pass `name`, `at` and `entry`. {%- endcomment -%}
+{%- assign from = entry.startDate | isoPart: "LLL yyyy" -%}
+{%- assign to = entry.endDate | isoPart: "LLL yyyy" -%}
+<section class="day">
+	<p class="day-date" aria-hidden="true"><b>{{ entry.startDate | isoPart: "yyyy" }}</b> <span>to {{ entry.endDate | isoPart: "yyyy" | default: "now" }}</span></p>
+	<article class="post t-article{% unless entry.endDate %} is-current{% endunless %}">
+		<header class="post-meta"><span class="post-type">{{ at | escape }}</span><span class="cv-dates">{% if from != "" %}<time datetime="{{ entry.startDate | escape }}">{{ from }}</time> – {% endif %}{% if to != "" %}<time datetime="{{ entry.endDate | escape }}">{{ to }}</time>{% else %}now{% endif %}</span></header>
+		<h3 class="post-title">{{ name | escape }}</h3>
+		{%- if entry.location != blank or entry.type != blank %}
+		<p class="cv-place">{{ entry.location | escape }}{% if entry.location != blank and entry.type != blank %} · {% endif %}{{ entry.type | escape }}</p>
+		{%- endif %}
+		{%- if entry.description != blank %}
+		<p class="cv-text">{{ entry.description | escape }}</p>
+		{%- endif %}
+		{%- if entry.highlights.size > 0 %}
+		<ul class="cv-highlights">
+		{%- for highlight in entry.highlights %}
+			<li>{{ highlight | escape }}</li>
+		{%- endfor %}
+		</ul>
+		{%- endif %}
+	</article>
+</section>

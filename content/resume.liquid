@@ -1,0 +1,80 @@
+---
+title: CV
+permalink: /resume/
+layout: layouts/pagealign.liquid
+description: My work, projects and skills.
+tags: page
+---
+{% css %}
+.cv .post > * { max-width: 62ch; }
+.cv .post > .post-meta { max-width: none; }
+.cv .t-article .post-title, .cv .post.t-article .post-title { font-size: clamp(1.5rem, 4.6cqi, 2.125rem); line-height: 1.12; }
+.cv .day-date b { font-size: 3.5rem; letter-spacing: -0.04em; }
+.cv-dates { margin-inline-start: auto; white-space: nowrap; }
+.cv-place { color: var(--c-fg-muted); font-size: var(--text-sm); }
+.cv-text { white-space: pre-line; }
+.cv-highlights { padding-inline-start: 1.1em; }
+.cv-highlights li + li { margin-top: 0.3em; }
+.cv-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--gap, 2rem); }
+.cv-pair .tags { display: flex; flex-wrap: wrap; gap: 0.4em; }
+.cv-pair .post { grid-column: auto; margin: 0; border-top: var(--rule, 0); padding-top: 1.25rem; }
+.cv-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--gap, 1.5rem 2rem); margin: 0; }
+.cv-lists div { border-top: var(--rule, 0); padding: 1rem 0; }
+.cv-lists dt { margin-bottom: 0.4em; font: 700 1.25rem/1.2 var(--font-heading); }
+.cv-lists dd { margin: 0; padding-block: 0.15em; }
+{%- if site.theme.look == "blocks" %}
+.cv .post { grid-column: 1 / -1; }
+.cv-lists div { padding: 1.25rem; background-color: var(--card-bg); }
+.cv .is-current { padding: 1.75rem; background-color: var(--primary); color: var(--on-primary); }
+.cv .is-current :is(.cv-place, .post-meta) { color: inherit; }
+{%- elsif site.theme.look == "daybook" %}
+.cv-lists dt { font-weight: 600; }
+.cv .day:has(.is-current) .day-date span { width: fit-content; padding: 0.05em 0.4em; background-color: var(--secondary); color: var(--on-secondary); }
+.cv .day { padding-bottom: 2.5rem; }
+{%- else %}
+.cv .post { grid-column: 1 / -1; }
+.cv .post.t-article.is-current .post-title { font-size: clamp(2.375rem, 6.4cqi, 4.25rem); }
+.cv-lists dt { text-transform: uppercase; }
+{%- endif %}
+@media print {
+	.rail, .footer { display: none; }
+	.post { break-inside: avoid; }
+}
+{% endcss %}
+{%- if cv.experience.size > 0 %}
+<h2>Experience</h2>
+<div class="stream cv">
+{%- for job in cv.experience %}
+{% include "partials/cv-entry.liquid", entry: job, name: job.title, at: job.company %}
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if cv.projects.size > 0 %}
+<h2>Projects</h2>
+<div class="cv-pair">
+{%- for project in cv.projects %}
+	<article class="post">
+		<header class="post-meta"><span class="post-type">{% if project.endDate %}Finished{% else %}Active{% endif %}</span><span class="cv-dates">{{ project.startDate | isoPart: "yyyy" }}{% if project.endDate %}{% else %} – now{% endif %}</span></header>
+		<h3 class="post-title">{% if project.url != blank %}<a href="{{ project.url | escape }}">{{ project.name | escape }}</a>{% else %}{{ project.name | escape }}{% endif %}</h3>
+		<p class="cv-text">{{ project.description | escape }}</p>
+		<p class="cv-place">{{ project.technologies | join: ", " | escape }}</p>
+	</article>
+{%- endfor %}
+</div>
+{%- endif %}
+<h2>Skills</h2>
+{% include "partials/cv-lists.liquid", lists: cv.skills %}
+<h2>Education</h2>
+<div class="stream cv">
+{%- for course in cv.education %}
+{% include "partials/cv-entry.liquid", entry: course, name: course.degree, at: course.institution %}
+{%- endfor %}
+</div>
+<h2>Languages</h2>
+<dl class="cv-lists">
+{%- for language in cv.languages %}
+	<div><dt>{{ language.name | escape }}</dt><dd>{{ language.level | escape }}</dd></div>
+{%- endfor %}
+</dl>
+<h2>Interests</h2>
+{% include "partials/cv-lists.liquid", lists: cv.interests %}
