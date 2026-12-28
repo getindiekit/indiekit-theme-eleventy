@@ -3,7 +3,8 @@
 // collection cannot be a member of it, so a collection-based menu could never
 // contain the pages it lists.
 //
-// Without `navigation` in site.json the menu has About and Now, when they exist.
+// Without `navigation` in site.json the menu has About, Now and the pages of the
+// `extras`, when they exist.
 // With it, exactly the pages listed.
 import { loadSiteConfig } from "../_11ty/siteConfig.js";
 import { DEFAULT_PAGES, sitePages } from "../_11ty/sitePages.js";
@@ -12,7 +13,7 @@ export default function navigation() {
 	const site = loadSiteConfig();
 	const { written, defaults } = sitePages(site);
 
-	const items = (site.navigation ?? Object.keys(DEFAULT_PAGES).map((slug) => `/${slug}/`)).flatMap((path) => {
+	const items = (site.navigation ?? [...Object.keys(DEFAULT_PAGES), ...site.extras].map((slug) => `/${slug}/`)).flatMap((path) => {
 		const page = defaults.get(path) ?? written.get(path);
 		if (page?.built) return page;
 		if (!site.navigation) return [];
