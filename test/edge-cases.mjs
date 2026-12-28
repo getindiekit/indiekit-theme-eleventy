@@ -338,17 +338,32 @@ const CV = {
   ],
   skills: { "R & D": ["Dyeing"], Nothing: [] }, skillTypes: {}, education: [], languages: [{ name: "Dutch", level: "native" }], interests: {}, interestTypes: {},
 };
+const GITHUB = {
+  repos: { repos: [
+    { name: "loom", html_url: "https://github.example/ada/loom", description: "Cards & <b>", language: "Python", stargazers_count: 7, updated_at: "2026-09-02T10:00:00Z" },
+    { name: "bare", html_url: "https://github.example/ada/bare", description: null, language: null, stargazers_count: 0, updated_at: "2026-08-02T10:00:00Z" },
+  ] },
+  featured: { featured: [] },
+  commits: { commits: [{ sha: "a93f1c2", message: "Carry <the> one", url: "https://github.example/c/1", repo: "ada/loom", date: "2026-09-02T10:00:00Z" }] },
+  contributions: { contributions: [
+    { type: "pr", title: "Explain the store", url: "https://github.example/pr/1", repo: "society/docs", number: 118, date: "2026-09-03T10:00:00Z" },
+    { type: "issue", title: "Cards jam", url: "javascript:alert(6)", repo: "society/docs", number: 42, date: "2026-09-01T10:00:00Z" },
+  ] },
+};
+const FEATURED = { ...GITHUB, featured: { featured: [{ name: "note-g", fullName: "ada/note-g", url: "https://github.example/ada/note-g", description: "", language: "Cards", stars: 1, pushedAt: "2026-09-01T10:00:00Z", commits: [] }] } };
 const server = spawn(process.execPath, ["--input-type=module", "-e", `
   import { createServer } from "node:http";
-  const [feed, opml, cv] = process.argv.slice(1);
+  const [feed, opml, cv, github, featured] = process.argv.slice(1);
   const files = Object.fromEntries(["podrollapi", "blogrollapi", "rssapi"].flatMap((api) =>
     [["/" + api + "/feed.json", feed], ["/" + api + "/subscriptions.opml", opml]]));
   files["/cv/data.json"] = cv;
+  for (const [base, data] of [["", github], ["/featured", featured]])
+    for (const [name, body] of Object.entries(JSON.parse(data))) files[base + "/github/api/" + name] = JSON.stringify(body);
   const server = createServer((request, response) => {
     const body = files[request.url.split("?")[0]];
     response.writeHead(body ? 200 : 404).end(body);
   }).listen(0, "127.0.0.1", () => console.log(server.address().port));
-`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV)], { stdio: ["ignore", "pipe", "inherit"] });
+`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV), JSON.stringify(GITHUB), JSON.stringify(FEATURED)], { stdio: ["ignore", "pipe", "inherit"] });
 const INDIEKIT = `http://127.0.0.1:${String((await once(server.stdout, "data"))[0]).trim()}`;
 
 for (const look of ["blocks", "daybook", "front"]) {
@@ -406,6 +421,27 @@ withBuild("cv", { site: { extras: ["cv"], indiekit: INDIEKIT, author: { name: "A
 withBuild("cv without an answer", { site: { extras: ["cv"], indiekit: "http://127.0.0.1:1" } }, (it) => {
   it("a CV that cannot be read leaves an empty page, not a failed build", (read) => {
     assert.match(read("resume/index.html"), /Nothing here yet/);
+  });
+});
+
+withBuild("github", { site: { extras: ["github"], indiekit: INDIEKIT } }, (it) => {
+  it("github has its page at /code/: projects, then the work on them, newest first", (read) => {
+    const html = read("code/index.html");
+    assert.match(read("index.html"), /href="\/code\/"[^>]*>[\s\S]*?Code<\/a>/);
+    assert.match(html, /<a href="https:\/\/github\.example\/ada\/loom">loom<\/a>/);
+    assert.ok(html.includes("Cards &amp; &lt;b&gt;") && html.includes("Carry &lt;the&gt; one"), "text from GitHub is escaped");
+    assert.equal(html.match(/class="stars"/g).length, 1, "a project without stars does not count them");
+    assert.ok(html.indexOf("Explain the store") < html.indexOf("Carry") && html.indexOf("Carry") < html.indexOf("Cards jam"), "not newest first");
+    for (const text of ["Pull request #118 in society/docs", "Commit a93f1c2 in ada/loom", "Issue #42 in society/docs"]) assert.ok(html.includes(text), text);
+    assert.ok(!html.includes("javascript:"), "a link that is not a web address");
+  });
+});
+
+withBuild("github with featured projects", { site: { extras: ["github"] }, env: { INDIEKIT_DATA_URL: `${INDIEKIT}/featured` } }, (it) => {
+  it("projects chosen in the plugin replace the latest ones", (read) => {
+    const html = read("code/index.html");
+    assert.match(html, />note-g<\/a>/);
+    assert.doesNotMatch(html, />loom<\/a>/);
   });
 });
 
