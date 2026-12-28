@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { DEFAULT_PAGES } from "./sitePages.js";
+import { DEFAULT_PAGES, EXTRA_PAGES } from "./sitePages.js";
 import { DEFAULT_LOOK, LOOKS, themeDefaults } from "./looks.js";
 
 /**
@@ -196,10 +196,11 @@ export function loadSiteConfig() {
 		config = merge(config, { navigation: navigation.map((p) => `/${p.trim().replace(/^\/+|\/+$/g, "")}/`) });
 	}
 
-	const pages = Object.keys(DEFAULT_PAGES);
-	config = merge(config, { defaultPages: config.defaultPages ?? pages });
-	if (!Array.isArray(config.defaultPages) || !config.defaultPages.every((slug) => pages.includes(slug))) {
-		failTopLevel("defaultPages", `expected a list with any of ${pages.map((slug) => `"${slug}"`).join(", ")}, got ${JSON.stringify(config.defaultPages)}`);
+	config = merge(config, { defaultPages: config.defaultPages ?? Object.keys(DEFAULT_PAGES), extras: config.extras ?? [] });
+	for (const [key, pages] of [["defaultPages", Object.keys(DEFAULT_PAGES)], ["extras", Object.keys(EXTRA_PAGES)]]) {
+		if (!Array.isArray(config[key]) || !config[key].every((slug) => pages.includes(slug))) {
+			failTopLevel(key, `expected a list with any of ${pages.map((slug) => `"${slug}"`).join(", ")}, got ${JSON.stringify(config[key])}`);
+		}
 	}
 
 	// Only cache once validation has passed, so a throw here does not poison a

@@ -1,0 +1,54 @@
+---
+defaultPage: podroll
+title: Podroll
+permalink: /podroll/
+layout: layouts/pagealign.liquid
+description: The podcasts I listen to, and their latest episodes.
+tags: page
+---
+{%- comment %} The podcasts followed in Indiekit, when site.json's `extras` has
+   "podroll", until the owner publishes a page of that name (_11ty/sitePages.js).
+   Other people's work, so no h-entry: these are not posts of this site. {% endcomment -%}
+{% css %}
+.post-meta time { margin-inline-start: auto; }
+.podcasts { columns: 18rem; column-gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.podcasts li { break-inside: avoid; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding-block: 0.2rem; border-top: 1px solid var(--c-border); overflow-wrap: anywhere; }
+.podcasts a { text-decoration: none; }
+.podcasts a:hover { text-decoration: underline; }
+.podcasts a:first-child { padding-block: 0.6rem; }
+.podcasts .feed { flex: none; display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--c-link); }
+{% endcss %}
+{%- if podroll.episodes.size > 0 %}
+{%- assign days = podroll.episodes | groupByDay %}
+<div class="stream">
+{%- for day in days %}
+	<section class="day">
+		<h2 class="day-date"><b>{{ day.day }}</b> <span>{{ day.weekday }}</span> <span>{{ day.month }} {{ day.year }}</span></h2>
+	{%- for episode in day.posts %}{% assign time = episode.published | postTime %}
+		<article class="post">
+			<header class="post-meta"><span class="post-type">{% icon "fas:podcast" %}{{ episode.podcast | escape }}</span>
+				<time datetime="{{ episode.published | isoInstant }}"><span class="post-day">{{ episode.published | listingDate }}</span>{% if time != "" %} <span class="post-time">{{ time }}</span>{% endif %}</time></header>
+			<h3 class="post-title">{% if episode.url %}<a href="{{ episode.url | escape }}">{{ episode.title | escape }}</a>{% else %}{{ episode.title | escape }}{% endif %}</h3>
+			{%- if episode.summary %}
+			<p class="post-summary">{{ episode.summary | ogPlain | ogTruncate: 220 | escape }}</p>
+			{%- endif %}
+			{%- if episode.audio %}
+			<audio controls preload="none" src="{{ episode.audio | escape }}" aria-label="{{ episode.title | escape }}"></audio>
+			{%- endif %}
+		</article>
+	{%- endfor %}
+	</section>
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if podroll.podcasts.size > 0 %}
+<h2>{{ podroll.podcasts.size }} podcast{% unless podroll.podcasts.size == 1 %}s{% endunless %}</h2>
+<ul class="podcasts">
+{%- for podcast in podroll.podcasts %}
+	<li>{% if podcast.url %}<a href="{{ podcast.url | escape }}">{{ podcast.title | escape }}</a>{% else %}{{ podcast.title | escape }}{% endif %}{% if podcast.feed %} <a class="feed" href="{{ podcast.feed | escape }}" aria-label="{{ podcast.title | escape }}: feed">{% icon "fas:rss" %}</a>{% endif %}</li>
+{%- endfor %}
+</ul>
+{%- endif %}
+{%- if podroll.podcasts.size == 0 and podroll.episodes.size == 0 %}
+<p>No podcasts yet.</p>
+{%- endif %}

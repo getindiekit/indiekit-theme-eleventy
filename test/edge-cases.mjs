@@ -1,7 +1,8 @@
 // Builds the theme with posts an Indiekit client can really send and asserts
 // on the result. Everything written into content/ is removed again.
 import { strict as assert } from "node:assert";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { once } from "node:events";
 import { existsSync, globSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
@@ -303,14 +304,100 @@ withBuild("dated address", {
   });
 });
 
-check("an invalid locale fails the build and names the key", () => {
-  writeFileSync(TMP_SITE, JSON.stringify({ locale: "not a locale" }));
+// A stand-in for Indiekit with podroll. Builds block this process, so it has one of its own.
+const FEED = {
+  version: "https://jsonfeed.org/version/1.1",
+  items: [
+    {
+      id: "1", url: "https://pod.example/1", title: "Looms <b>", date_published: "2026-09-02T10:00:00Z",
+      content_html: "<p>About &amp; around <em>looms</em>.</p>", authors: [{ name: "Fibre & Co" }],
+      attachments: [{ url: "https://pod.example/1.mp3", mime_type: "audio/mpeg" }],
+    },
+    {
+      id: "2", url: "javascript:alert(1)", title: "Bad links", date_published: "2026-09-01T10:00:00Z", content_text: "Bad links",
+      authors: [{ name: "Shady" }], attachments: [{ url: "javascript:alert(2)", mime_type: "audio/mpeg" }],
+    },
+    { id: "3", url: "https://pod.example/3", title: "Undated", content_text: "Undated" },
+  ],
+};
+const OPML = `<?xml version="1.0"?><opml version="2.0"><head><title>Podroll</title></head><body>
+  <outline text="Crafts"><outline text="Fibre &amp; Co" type="rss" xmlUrl="https://pod.example/feed" htmlUrl="https://pod.example/"/></outline>
+  <outline text="Shady" type="rss" xmlUrl="javascript:alert(3)" htmlUrl="javascript:alert(4)"/>
+</body></opml>`;
+const server = spawn(process.execPath, ["--input-type=module", "-e", `
+  import { createServer } from "node:http";
+  const [feed, opml] = process.argv.slice(1);
+  const files = { "/podrollapi/feed.json": feed, "/podrollapi/subscriptions.opml": opml };
+  const server = createServer((request, response) => {
+    const body = files[request.url.split("?")[0]];
+    response.writeHead(body ? 200 : 404).end(body);
+  }).listen(0, "127.0.0.1", () => console.log(server.address().port));
+`, "--", JSON.stringify(FEED), OPML], { stdio: ["ignore", "pipe", "inherit"] });
+const INDIEKIT = `http://127.0.0.1:${String((await once(server.stdout, "data"))[0]).trim()}`;
+
+for (const look of ["blocks", "daybook", "front"]) {
+  withBuild(`podroll, ${look}`, { site: { extras: ["podroll"], indiekit: INDIEKIT, theme: { look } } }, (it) => {
+    it(`podroll has its page and its place in the menu (${look})`, (read) => {
+      const html = read("podroll/index.html");
+      assert.match(html, /<h3 class="post-title"[^>]*><a href="https:\/\/pod\.example\/1">Looms &lt;b&gt;<\/a>/);
+      assert.match(html, /<time datetime="2026-09-02T10:00:00Z"><span class="post-day">2 Sep( 2026)?<\/span> <span class="post-time">12:00/);
+      assert.match(html, /<p class="post-summary">About &amp; around looms\.<\/p>/);
+      assert.match(html, /<audio [^>]*src="https:\/\/pod\.example\/1\.mp3"/);
+      assert.match(html, /<a href="https:\/\/pod\.example\/">Fibre &amp; Co<\/a>/);
+      assert.match(html, />2 podcasts</);
+      assert.ok(html.includes("Bad links") && !html.includes("javascript:"), "a link that is not a web address");
+      assert.ok(!html.includes("Undated"), "an episode without a date");
+      assert.match(read("index.html"), /href="\/now\/"[\s\S]*href="\/podroll\/"[^>]*>[\s\S]*?Podroll<\/a>/);
+      assert.match(read("pages/index.html"), /href="\/podroll\/"/);
+    });
+  });
+}
+
+withBuild("podroll read from another address", {
+  site: { extras: ["podroll"], indiekit: "http://127.0.0.1:1" }, env: { INDIEKIT_DATA_URL: INDIEKIT },
+}, (it) => {
+  it("INDIEKIT_DATA_URL is where the data is read, not what the site advertises", (read) => {
+    assert.match(read("podroll/index.html"), /Looms/);
+    assert.match(read("index.html"), /<link rel="micropub" href="http:\/\/127\.0\.0\.1:1\/micropub">/);
+  });
+});
+
+withBuild("the owner's podroll page", {
+  posts: { "pages/podroll": post("title: What I listen to", "By hand.") },
+  site: { extras: ["podroll"], indiekit: INDIEKIT },
+}, (it) => {
+  it("the owner's Podroll page replaces the theme's", (read) => {
+    assert.ok(read("podroll/index.html").includes("By hand."));
+    assert.ok(!read("podroll/index.html").includes("Looms"));
+    assert.match(read("index.html"), /href="\/podroll\/"[^>]*>[\s\S]*?What I listen to<\/a>/);
+  });
+});
+
+withBuild("podroll without an answer", { site: { extras: ["podroll"], indiekit: "http://127.0.0.1:1" } }, (it) => {
+  it("an Indiekit that does not answer leaves an empty page, not a failed build", (read) => {
+    assert.match(read("podroll/index.html"), /No podcasts yet/);
+  });
+});
+
+withBuild("no extras", { site: { indiekit: INDIEKIT } }, (it) => {
+  it("without extras there is no Podroll page", (read) => {
+    assert.throws(() => read("podroll/index.html"), /ENOENT/);
+    assert.ok(!read("index.html").includes("odroll"));
+  });
+});
+server.kill();
+
+for (const [name, config, message] of [
+  ["an invalid locale", { locale: "not a locale" }, /site\.json locale:/],
+  ["an unknown extra", { extras: ["podrol"] }, /site\.json extras: .*"podroll".*podrol"/],
+]) check(`${name} fails the build and names the key`, () => {
+  writeFileSync(TMP_SITE, JSON.stringify(config));
   try {
     assert.throws(
       () => execFileSync(process.execPath, ["--input-type=module", "-e",
         'import { loadSiteConfig } from "./_11ty/siteConfig.js"; loadSiteConfig();'],
       { stdio: "pipe", env: { ...process.env, SITE_FIXTURE: TMP_SITE } }),
-      /site\.json locale:/,
+      message,
     );
   } finally {
     rmSync(TMP_SITE, { force: true });

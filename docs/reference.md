@@ -85,13 +85,26 @@ Create a page in Indiekit with the slug `about` or `now` and it replaces the
 theme's one. To have neither, set `"defaultPages": []` in `site.json`; to keep
 only one, list it (`["about"]`).
 
+### Pages from optional plugins
+
+`"extras": ["podroll"]` in `site.json` adds `/podroll/`: the podcasts you follow
+with [`@rmdes/indiekit-endpoint-podroll`](https://github.com/rmdes/indiekit-endpoint-podroll)
+and their latest episodes. The plugin must be installed on your Indiekit. The page
+joins the menu, and one of yours with the slug `podroll` replaces it.
+
+Each build reads the plugin's public feeds from `indiekit`, or from `url` when that
+is empty. If the build reaches Indiekit at another address, such as a container
+name, set it in the `INDIEKIT_DATA_URL` environment variable. When Indiekit does
+not answer, the build prints a warning and uses the last copy it has. The page
+only changes when the site is built, so build on a schedule to keep it fresh.
+
 Other pages people often add: `/uses/`, `/colophon/`, `/blogroll/`. See
 [slashpages.net](https://slashpages.net/) for more.
 
 ### Menu
 
 The menu is Home, then pages, then each type of post you have published with its
-count, then Collections and Search. The pages are About and Now, when they exist.
+count, then Collections and Search. The pages are About, Now and those of your `extras`, when they exist.
 To choose the pages yourself, name their paths in `site.json`, in the order you
 want:
 
@@ -122,6 +135,7 @@ Every key:
 | `description` | Default site/page description, used as a fallback for OG/Twitter meta. |
 | `navigation` | The pages in the menu, in order, as a list of paths (`["/about/", "/now/"]`). Left out, the menu has About and Now; `[]` means no pages. See [Menu](#menu). |
 | `defaultPages` | Which of the theme's own pages to publish while you have not written yours: any of `"about"` and `"now"`. Both by default. See [Pages](#pages). |
+| `extras` | Optional plugins to build a page for: `["podroll"]`. None by default. See [Pages from optional plugins](#pages-from-optional-plugins). |
 | `author.name`, `author.url` | Site owner identity. Left empty, `author.url` is the site's own `url`. It also renders a `rel="me"` link for IndieAuth. |
 | `author.photo`, `.pronoun`, `.jobTitle`, `.locality`, `.country`, `.note`, `.org`, `.keyUrl` | Optional details for the profile card in the side menu. An empty one is left out. |
 | `author.email` | Shown on the profile card and published in the Atom feed. |
