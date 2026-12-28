@@ -1,0 +1,68 @@
+---
+title: Code
+permalink: /code/
+layout: layouts/pagealign.liquid
+description: My projects, and what I am working on.
+tags: page
+---
+{% css %}
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--gap, 2rem); }
+.projects .post { grid-column: auto; margin: 0; border-top: var(--rule, 0); padding-top: 1.25rem; }
+.projects .post-title { font-size: 1.5rem; }
+.projects .updated { margin-top: auto; color: var(--c-fg-muted); font-size: var(--text-sm); }
+.projects .stars { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 0.35em; }
+.activity .rows { margin: 0; padding: 0; list-style: none; }
+.activity .rows li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0 0.75rem; padding-block: 0.75rem; overflow-wrap: anywhere; }
+.activity .rows li + li { border-top: 1px solid var(--c-border); }
+.activity .rows li:first-child { padding-top: 0; }
+.activity .rows a { font-weight: 600; text-decoration: none; }
+.activity .rows a:hover { text-decoration: underline; }
+.activity .rows small { grid-column: 2; color: var(--c-fg-muted); font-size: var(--text-sm); }
+.activity .z-icon { margin-top: 0.2em; color: var(--c-link); }
+{%- if site.theme.look != "daybook" %}
+.activity, .activity .day { display: block; }
+.activity .day-date { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0 0 1rem; font-size: 1.25rem; }
+.activity .day-date b { font-weight: inherit; }
+{%- endif %}
+{%- if site.theme.look == "blocks" %}
+.activity .day { padding: 1.25rem; background-color: var(--card-bg); }
+.activity .day + .day { margin-top: var(--gap); }
+{%- elsif site.theme.look == "front" %}
+.activity .day { border-top: var(--rule); padding-top: 0.75rem; }
+.activity .day + .day { margin-top: 1.5rem; }
+{%- else %}
+.activity .day { padding-bottom: 2rem; }
+{%- endif %}
+{% endcss %}
+{%- if code.projects.size > 0 %}
+<h2>Projects</h2>
+<div class="projects">
+{%- for project in code.projects %}
+	<article class="post">
+		<header class="post-meta"><span class="post-type">{{ project.language | default: "Project" | escape }}</span>{% if project.stars > 0 %}<span class="stars">{% icon "far:star" %}{{ project.stars }}<span class="sr-only"> stars</span></span>{% endif %}</header>
+		<h3 class="post-title"><a href="{{ project.url | escape }}">{{ project.name | escape }}</a></h3>
+		{%- if project.description != blank %}
+		<p>{{ project.description | escape }}</p>
+		{%- endif %}
+		<p class="updated">Updated <time datetime="{{ project.updated | isoInstant }}">{{ project.updated | humanDate }}</time></p>
+	</article>
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if code.activity.size > 0 %}
+<h2>Latest work</h2>
+{%- assign days = code.activity | groupByDay %}
+<div class="stream activity">
+{%- for day in days %}
+	<section class="day">
+		<h3 class="day-date"><b>{{ day.day }}</b> <span>{{ day.weekday }}</span> <span>{{ day.month }} {{ day.year }}</span></h3>
+		<ul class="rows">
+		{%- for item in day.posts %}
+			<li>{% case item.kind %}{% when "pr" %}{% icon "fas:code-pull-request" %}{% when "issue" %}{% icon "far:circle-dot" %}{% else %}{% icon "fas:code-commit" %}{% endcase %}<a href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+				<small>{% case item.kind %}{% when "pr" %}Pull request {% when "issue" %}Issue {% else %}Commit {% endcase %}{{ item.ref | escape }} in {{ item.repo | escape }}</small></li>
+		{%- endfor %}
+		</ul>
+	</section>
+{%- endfor %}
+</div>
+{%- endif %}
