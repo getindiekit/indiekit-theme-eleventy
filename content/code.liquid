@@ -1,12 +1,17 @@
 ---
+defaultPage: code
 title: Code
 permalink: /code/
 layout: layouts/pagealign.liquid
 description: My projects, and what I am working on.
 tags: page
 ---
+{%- comment %} Projects and work on GitHub, when site.json's `extras` has "github",
+   until the owner publishes a page called "code" (_11ty/sitePages.js). Not at
+   /github/: that is the plugin's own address, on a site that shares its domain
+   with Indiekit. {% endcomment -%}
 {% css %}
-.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--gap, 2rem); }
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--gap, 2rem); }
 .projects .post { grid-column: auto; margin: 0; border-top: var(--rule, 0); padding-top: 1.25rem; }
 .projects .post-title { font-size: 1.5rem; }
 .projects .updated { margin-top: auto; color: var(--c-fg-muted); font-size: var(--text-sm); }
@@ -22,7 +27,9 @@ tags: page
 {%- if site.theme.look != "daybook" %}
 .activity, .activity .day { display: block; }
 .activity .day-date { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0 0 1rem; font-size: 1.25rem; }
-.activity .day-date b { font-weight: inherit; }
+.activity .day-date { display: flex; gap: 0.3em; }
+.activity .day-date b { order: 1; font-weight: inherit; }
+.activity .day-date span ~ span { order: 2; }
 {%- endif %}
 {%- if site.theme.look == "blocks" %}
 .activity .day { padding: 1.25rem; background-color: var(--card-bg); }
@@ -40,7 +47,7 @@ tags: page
 {%- for project in code.projects %}
 	<article class="post">
 		<header class="post-meta"><span class="post-type">{{ project.language | default: "Project" | escape }}</span>{% if project.stars > 0 %}<span class="stars">{% icon "far:star" %}{{ project.stars }}<span class="sr-only"> stars</span></span>{% endif %}</header>
-		<h3 class="post-title"><a href="{{ project.url | escape }}">{{ project.name | escape }}</a></h3>
+		<h3 class="post-title">{% if project.url %}<a href="{{ project.url | escape }}">{{ project.name | escape }}</a>{% else %}{{ project.name | escape }}{% endif %}</h3>
 		{%- if project.description != blank %}
 		<p>{{ project.description | escape }}</p>
 		{%- endif %}
@@ -58,11 +65,14 @@ tags: page
 		<h3 class="day-date"><b>{{ day.day }}</b> <span>{{ day.weekday }}</span> <span>{{ day.month }} {{ day.year }}</span></h3>
 		<ul class="rows">
 		{%- for item in day.posts %}
-			<li>{% case item.kind %}{% when "pr" %}{% icon "fas:code-pull-request" %}{% when "issue" %}{% icon "far:circle-dot" %}{% else %}{% icon "fas:code-commit" %}{% endcase %}<a href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+			<li>{% case item.kind %}{% when "pr" %}{% icon "fas:code-pull-request" %}{% when "issue" %}{% icon "far:circle-dot" %}{% else %}{% icon "fas:code-commit" %}{% endcase %}{% if item.url %}<a href="{{ item.url | escape }}">{{ item.title | escape }}</a>{% else %}<b>{{ item.title | escape }}</b>{% endif %}
 				<small>{% case item.kind %}{% when "pr" %}Pull request {% when "issue" %}Issue {% else %}Commit {% endcase %}{{ item.ref | escape }} in {{ item.repo | escape }}</small></li>
 		{%- endfor %}
 		</ul>
 	</section>
 {%- endfor %}
 </div>
+{%- endif %}
+{%- if code.projects.size == 0 and code.activity.size == 0 %}
+<p>Nothing here yet.</p>
 {%- endif %}
