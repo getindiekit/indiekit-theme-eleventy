@@ -34,6 +34,11 @@ tags: page
 .cv-lists dt { font-weight: 600; }
 .cv .day:has(.is-current) .day-date span { width: fit-content; padding: 0.05em 0.4em; background-color: var(--secondary); color: var(--on-secondary); }
 .cv .day { padding-bottom: 2.5rem; }
+@media print {
+	/* The year stays with its job: a sticky one is cut by a page break. */
+	.cv .day { break-inside: avoid; }
+	.cv .day > .day-date { position: static; }
+}
 {%- else %}
 .cv .post { grid-column: 1 / -1; }
 .cv .post.t-article.is-current .post-title { font-size: clamp(2.375rem, 6.4cqi, 4.25rem); }
