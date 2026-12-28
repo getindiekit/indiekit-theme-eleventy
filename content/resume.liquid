@@ -1,0 +1,115 @@
+---
+defaultPage: resume
+title: CV
+permalink: /resume/
+layout: layouts/pagealign.liquid
+description: My work, projects and skills.
+tags: page
+---
+{%- comment %} The CV kept in Indiekit, when site.json's `extras` has "cv", until the
+   owner publishes a page called "resume" (_11ty/sitePages.js). Not at /cv/: that
+   is the plugin's own address, on a site that shares its domain with Indiekit. {% endcomment -%}
+{% css %}
+.cv .post > * { max-width: 62ch; }
+.cv .post > .post-meta { max-width: none; }
+.cv .t-article .post-title { font-size: clamp(1.5rem, 4.6cqi, 2.125rem); line-height: 1.12; }
+.cv .day-date b { font-size: 3.5rem; letter-spacing: -0.04em; }
+.cv-dates { margin-inline-start: auto; white-space: nowrap; }
+.cv-place { color: var(--c-fg-muted); font-size: var(--text-sm); }
+.cv-text { white-space: pre-line; }
+.cv-highlights { padding-inline-start: 1.1em; }
+.cv-highlights li + li { margin-top: 0.3em; }
+.cv-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--gap, 2rem); }
+.cv-pair .post { grid-column: auto; margin: 0; border-top: var(--rule, 0); padding-top: 1.25rem; }
+.cv-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--gap, 1.5rem 2rem); margin: 0; }
+.cv-lists div { border-top: var(--rule, 0); padding: 1rem 0; }
+.cv-lists dt { margin-bottom: 0.4em; font: 700 1.25rem/1.2 var(--font-heading); }
+.cv-lists dd { margin: 0; padding-block: 0.15em; }
+{%- if site.theme.look == "blocks" %}
+.cv .post { grid-column: 1 / -1; }
+.cv-lists div { padding: 1.25rem; background-color: var(--card-bg); }
+.cv .is-current { padding: 1.75rem; background-color: var(--primary); color: var(--on-primary); }
+.cv .is-current :is(.cv-place, .post-meta) { color: inherit; }
+{%- elsif site.theme.look == "daybook" %}
+.cv-lists dt { font-weight: 600; }
+.cv .day:has(.is-current) .day-date span { width: fit-content; padding: 0.05em 0.4em; background-color: var(--secondary); color: var(--on-secondary); }
+.cv .day { padding-bottom: 2.5rem; }
+@media print {
+	/* The year stays with its job: a sticky one is cut by a page break. */
+	.cv .day { break-inside: avoid; }
+	.cv .day > .day-date { position: static; }
+}
+{%- else %}
+.cv .post { grid-column: 1 / -1; }
+.cv .post.t-article.is-current .post-title { font-size: clamp(2.375rem, 6.4cqi, 4.25rem); }
+.cv-lists dt { text-transform: uppercase; }
+{%- endif %}
+.cv-contact { display: none; }
+/* Black on white whatever the look: browsers leave out backgrounds in print. */
+@media print {
+	:root { --c-bg: #fff !important; --c-fg: #000 !important; --c-fg-muted: #444 !important; --c-link: #000 !important; --c-border: #999 !important; }
+	.rail, .footer { display: none !important; }
+	.cv-contact { display: block; margin: 0 0 1rem; }
+	.cv-contact b { font-size: 1.5rem; }
+	.page-title { padding: 0 !important; background: none !important; color: #000 !important; }
+	.cv .post, .cv-pair .post, .cv-lists div { break-inside: avoid; padding-inline: 0 !important; background: none !important; color: #000 !important; }
+	h2, h3 { break-after: avoid; }
+}
+{% endcss %}
+{%- if site.author.name != blank %}
+<p class="cv-contact"><b>{{ site.author.name | escape }}</b><br>
+	{%- if site.author.jobTitle != blank %}{{ site.author.jobTitle | escape }} · {% endif %}{% if site.author.locality != blank %}{{ site.author.locality | escape }} · {% endif %}{% if site.author.email != blank %}{{ site.author.email | escape }} · {% endif %}{{ site.author.url | default: site.url | prettyUrl | escape }}</p>
+{%- endif %}
+{%- if cv.experience.size > 0 %}
+<h2>Experience</h2>
+<div class="stream cv">
+{%- for job in cv.experience %}
+{% include "partials/cv-entry.liquid", entry: job, name: job.title, at: job.company %}
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if cv.projects.size > 0 %}
+<h2>Projects</h2>
+<div class="cv-pair">
+{%- for project in cv.projects %}
+	<article class="post">
+		<header class="post-meta"><span class="post-type">{{ project.status | capitalize | escape }}</span>{% include "partials/cv-dates.liquid", entry: project %}</header>
+		<h3 class="post-title">{% if project.url %}<a href="{{ project.url | escape }}">{{ project.name | escape }}</a>{% else %}{{ project.name | escape }}{% endif %}</h3>
+		{%- if project.description != blank %}
+		<p class="cv-text">{{ project.description | escape }}</p>
+		{%- endif %}
+		{%- if project.technologies.size > 0 %}
+		<p class="cv-place">{{ project.technologies | join: ", " | escape }}</p>
+		{%- endif %}
+	</article>
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if cv.skills.size > 0 %}
+<h2>Skills</h2>
+{% include "partials/cv-lists.liquid", lists: cv.skills %}
+{%- endif %}
+{%- if cv.education.size > 0 %}
+<h2>Education</h2>
+<div class="stream cv">
+{%- for course in cv.education %}
+{% include "partials/cv-entry.liquid", entry: course, name: course.degree, at: course.institution %}
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if cv.languages.size > 0 %}
+<h2>Languages</h2>
+<dl class="cv-lists">
+{%- for language in cv.languages %}
+	<div><dt>{{ language.name | escape }}</dt><dd>{{ language.level | escape }}</dd></div>
+{%- endfor %}
+</dl>
+{%- endif %}
+{%- if cv.interests.size > 0 %}
+<h2>Interests</h2>
+{% include "partials/cv-lists.liquid", lists: cv.interests %}
+{%- endif %}
+{%- assign entries = cv.experience.size | plus: cv.projects.size | plus: cv.skills.size | plus: cv.education.size | plus: cv.languages.size | plus: cv.interests.size %}
+{%- if entries == 0 %}
+<p>Nothing here yet.</p>
+{%- endif %}

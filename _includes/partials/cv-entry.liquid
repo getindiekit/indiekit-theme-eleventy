@@ -1,0 +1,24 @@
+{%- comment -%} A job or a course: pass `name`, `at` and `entry`. {%- endcomment -%}
+{%- assign isCurrent = false -%}
+{%- if entry.startDate != blank and entry.endDate == blank %}{% assign isCurrent = true %}{% endif -%}
+{%- comment %} The year in the margin, for looks that have one; the dates are read from the entry. {% endcomment -%}
+<section class="day">
+	<p class="day-date" aria-hidden="true">{% if entry.startDate != blank %}<b>{{ entry.startDate | isoPart: "yyyy" }}</b> <span>to {% if isCurrent %}now{% else %}{{ entry.endDate | isoPart: "yyyy" }}{% endif %}</span>{% elsif entry.endDate != blank %}<b>{{ entry.endDate | isoPart: "yyyy" }}</b>{% endif %}</p>
+	<article class="post t-article{% if isCurrent %} is-current{% endif %}">
+		<header class="post-meta"><span class="post-type">{{ at | escape }}</span>{% include "partials/cv-dates.liquid" %}</header>
+		<h3 class="post-title">{{ name | escape }}</h3>
+		{%- if entry.location != blank or entry.type != blank %}
+		<p class="cv-place">{{ entry.location | escape }}{% if entry.location != blank and entry.type != blank %} · {% endif %}{{ entry.type | escape }}</p>
+		{%- endif %}
+		{%- if entry.description != blank %}
+		<p class="cv-text">{{ entry.description | escape }}</p>
+		{%- endif %}
+		{%- if entry.highlights.size > 0 %}
+		<ul class="cv-highlights">
+		{%- for highlight in entry.highlights %}
+			<li>{{ highlight | escape }}</li>
+		{%- endfor %}
+		</ul>
+		{%- endif %}
+	</article>
+</section>

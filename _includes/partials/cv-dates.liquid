@@ -1,0 +1,2 @@
+{%- comment -%} From and to, as "Jan 2020 – now". Pass `entry`; without an end it is current. {%- endcomment -%}
+<span class="cv-dates">{% if entry.startDate != blank %}<time datetime="{{ entry.startDate | escape }}">{{ entry.startDate | isoPart: "LLL yyyy" }}</time> – {% endif %}{% if entry.endDate != blank %}<time datetime="{{ entry.endDate | escape }}">{{ entry.endDate | isoPart: "LLL yyyy" }}</time>{% elsif entry.startDate != blank %}now{% endif %}</span>
