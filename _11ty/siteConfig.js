@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { DEFAULT_PAGES, EXTRA_PAGES } from "./sitePages.js";
+import { DEFAULT_PAGES, EXTRA_PAGES, POST_EXTRAS } from "./sitePages.js";
 import { DEFAULT_LOOK, LOOKS, themeDefaults } from "./looks.js";
 
 /**
@@ -197,11 +197,13 @@ export function loadSiteConfig() {
 	}
 
 	config = merge(config, { defaultPages: config.defaultPages ?? Object.keys(DEFAULT_PAGES), extras: config.extras ?? [] });
-	for (const [key, pages] of [["defaultPages", Object.keys(DEFAULT_PAGES)], ["extras", Object.keys(EXTRA_PAGES)]]) {
+	for (const [key, pages] of [["defaultPages", Object.keys(DEFAULT_PAGES)], ["extras", [...Object.keys(EXTRA_PAGES), ...POST_EXTRAS]]]) {
 		if (!Array.isArray(config[key]) || !config[key].every((slug) => pages.includes(slug))) {
 			failTopLevel(key, `expected a list with any of ${pages.map((slug) => `"${slug}"`).join(", ")}, got ${JSON.stringify(config[key])}`);
 		}
 	}
+	// `extras` are the ones with a page from here on.
+	config = merge(config, { comments: config.extras.includes("comments"), extras: config.extras.filter((name) => EXTRA_PAGES[name]) });
 
 	// Only cache once validation has passed, so a throw here does not poison a
 	// later call — with `cached` set before validating, a second

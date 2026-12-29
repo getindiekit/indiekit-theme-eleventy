@@ -22,6 +22,9 @@ export const EXTRA_PAGES = {
 	youtube: { slug: "channel", title: "YouTube" },
 };
 
+// Without a page: what they add is under each post (webmentionlist.liquid).
+export const POST_EXTRAS = ["comments"];
+
 const POST_DIRS = Object.keys(contentDirectoryData.TYPES).join(",");
 
 const frontMatter = (file) => /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, "utf8"))?.[1] ?? "";

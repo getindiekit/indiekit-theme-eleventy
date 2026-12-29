@@ -85,6 +85,15 @@
   </details>
   {% endif %}
 
+  {%- if site.comments %}
+  <section class="leave-comment">
+    <h3>Leave a comment</h3>
+    <div data-comments="{{ absoluteUrl | escape }}" id="leave-comment"></div>
+    <script src="/comments/comments.js" defer></script>
+    <noscript><p>Commenting needs JavaScript.</p></noscript>
+  </section>
+  {%- endif %}
+
   <details>
     {% comment %} Deviation from source: "Shamelessly plug your related post"
        is the port author's own personal voice, not neutral theme copy — it

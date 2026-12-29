@@ -72,7 +72,8 @@ your post, through [webmentions](https://indieweb.org/Webmention). With
 
 The optional [conversations plugin](docs/reference.md#pages-from-optional-plugins)
 collects them for you, adds a page with everything people said, and leaves out
-whom you blocked.
+whom you blocked. With the comments plugin, visitors can also comment on your site
+itself, signed in with their own.
 
 ![Under an article: the faces of 5 people who reposted it and 12 who liked it, and three comments](docs/responses.webp)
 
