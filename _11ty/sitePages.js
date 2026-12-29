@@ -15,6 +15,7 @@ export const DEFAULT_PAGES = { about: "About", now: "Now" };
 export const EXTRA_PAGES = {
 	blogroll: { slug: "blogroll", title: "Blogroll", api: "blogrollapi" },
 	cv: { slug: "resume", title: "CV" },
+	conversations: { slug: "interactions", title: "Interactions" },
 	github: { slug: "code", title: "Code" },
 	podroll: { slug: "podroll", title: "Podroll", api: "podrollapi" },
 	rss: { slug: "news", title: "News", api: "rssapi" },

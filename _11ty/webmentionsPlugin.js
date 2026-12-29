@@ -14,12 +14,46 @@ export function latestReplies(webmentions, limit, blockList = webmentionBlockLis
 	const received = (entry) => entry.published || entry["wm-received"] || "";
 	return Object.values(webmentions?.mentions || {})
 		.flat()
-		.filter((entry) => entry["wm-property"] === "in-reply-to" && entry.content?.text && !isBlocked(entry, blockList))
+		.filter((entry) => entry["wm-property"] === "in-reply-to" && !entry.is_owner && entry.content?.text && !isBlocked(entry, blockList))
 		.sort((a, b) => received(b).localeCompare(received(a)))
 		.slice(0, limit);
 }
 
+const KINDS = {
+	"in-reply-to": { verb: "replied to", icon: "fas:reply", own: true },
+	"mention-of": { verb: "mentioned", icon: "fas:quote-left", own: true },
+	"like-of": { verb: "liked", icon: "far:heart" },
+	"repost-of": { verb: "reposted", icon: "fas:retweet" },
+	"bookmark-of": { verb: "bookmarked", icon: "far:bookmark" },
+	"rsvp": { verb: "answered the invitation to", icon: "far:calendar-check" },
+};
+
+/**
+ * Responses to the whole site, newest first. A reply is an entry of its own;
+ * likes and the like of one post on one day are one entry, with everyone in it.
+ */
+export function interactions(webmentions, limit, { zone, blockList = webmentionBlockList }) {
+	const received = (entry) => entry.published || entry["wm-received"] || "";
+	const entries = new Map();
+	const all = Object.values(webmentions?.mentions || {}).flat()
+		.filter((entry) => KINDS[entry["wm-property"]] && !entry.is_owner && !isBlocked(entry, blockList) && DateTime.fromISO(received(entry)).isValid)
+		.sort((a, b) => received(b).localeCompare(received(a)));
+	for (const entry of all) {
+		const kind = KINDS[entry["wm-property"]];
+		const target = getBaseUrl(entry["wm-target"]);
+		const day = DateTime.fromISO(received(entry), { zone }).toISODate();
+		const key = kind.own ? entry["wm-id"] : [day, entry["wm-property"], target].join(" ");
+		if (!entries.has(key)) entries.set(key, { ...kind, type: entry["wm-property"], target, date: new Date(received(entry)), people: [], first: entry });
+		entries.get(key).people.push(entry);
+	}
+	return [...entries.values()].slice(0, limit);
+}
+
 export default function(eleventyConfig) {
+	eleventyConfig.addLiquidFilter("interactions", (webmentions, limit) => interactions(webmentions, limit, { zone: siteData.timezone || "utc" }));
+
+	// What a response is about: the post's title, or its first words.
+	eleventyConfig.addLiquidFilter("postAt", (posts, url) => (posts || []).find((post) => getBaseUrl(siteData.url + post.url) === url));
 
 	// The source registers htmlEntities/hostnameFromUrl/readableDateFromISO in
 	// its main eleventy.config.js (using the `html-entities` and `memoize` npm

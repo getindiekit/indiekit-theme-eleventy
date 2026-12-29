@@ -70,6 +70,10 @@ When people reply to, like or repost you from their own sites, it appears under
 your post, through [webmentions](https://indieweb.org/Webmention). With
 [Bridgy](https://brid.gy/), so do the answers from Mastodon and Bluesky.
 
+The optional [conversations plugin](docs/reference.md#pages-from-optional-plugins)
+collects them for you, adds a page with everything people said, and leaves out
+whom you blocked.
+
 ![Under an article: the faces of 5 people who reposted it and 12 who liked it, and three comments](docs/responses.webp)
 
 Events collect their guest list the same way:

@@ -96,3 +96,12 @@
 	grid-column: 2;
 	text-align: end;
 }
+.static-comments-from {
+	flex: none;
+	color: var(--c-fg-muted);
+	line-height: 0;
+}
+/* The owner's answers, under what they answer. */
+.static-comments-answers {
+	margin-inline-start: clamp(1rem, 5cqi, 3rem);
+}

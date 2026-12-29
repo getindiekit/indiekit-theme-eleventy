@@ -15,6 +15,8 @@
         {%- if webmention.url != "" %}</a>{% endif -%}
       </em>
     {% endif %}
+    {%- if webmention.platform == "mastodon" or webmention.platform == "activitypub" %}<span class="static-comments-from" title="From the fediverse">{% icon "fab:mastodon" %}<span class="sr-only">From the fediverse</span></span>
+    {%- elsif webmention.platform == "bluesky" %}<span class="static-comments-from" title="From Bluesky">{% icon "fab:bluesky" %}<span class="sr-only">From Bluesky</span></span>{% endif %}
   </div>
 
   {% if webmention['wm-property'] == "repost-of" or webmention['wm-property'] == "like-of" or webmention['wm-property'] == "bookmark-of" %}
@@ -30,4 +32,19 @@
   {% if showTarget %}
   <a href="{{ webmention['wm-target'] | escape }}" class="tag-inline">{{ webmention['wm-target'] | localUrl }}</a>
   {% endif %}
+  {%- assign answers = webmentions.answers[webmention.url] %}
+  {%- if answers.size > 0 %}
+  <ol class="static-comments static-comments-answers">
+  {%- for answer in answers %}
+    <li class="static-comments-reply u-comment h-cite">
+      <div class="static-comments-hed">
+        {%- if site.author.photo %}<img class="static-comments-img u-photo" src="{{ site.author.photo | escape }}" alt="" width="48" height="48" loading="lazy" decoding="async" eleventy:ignore>{% endif %}
+        <h3 class="static-comments-title p-name">{{ site.author.name | default: site.name | escape }}</h3>
+        <em class="static-comments-date"><a class="u-url" href="{{ answer.url | localUrl | escape }}"><time class="dt-published" datetime="{{ answer.published | escape }}">{{ answer.published | readableDateFromISO: "dd LLL yyyy" }}</time></a></em>
+      </div>
+      <div class="static-comments-msg p-content"><p>{{ answer.content.text | ogTruncate: 280 | escape }}</p></div>
+    </li>
+  {%- endfor %}
+  </ol>
+  {%- endif %}
 </li><!-- /static-comments-reply -->
