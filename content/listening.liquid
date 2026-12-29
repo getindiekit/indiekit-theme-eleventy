@@ -1,0 +1,106 @@
+---
+defaultPage: listening
+title: Listening
+permalink: /listening/
+layout: layouts/pagealign.liquid
+description: What I have been listening to.
+tags: page
+---
+{%- comment %} Music played on Funkwhale or Last.fm, when site.json's `extras` has either,
+   until the owner publishes a page called "listening" (_11ty/sitePages.js). {% endcomment -%}
+{% css %}
+.latest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: end; gap: clamp(1rem, 3cqi, 2rem); }
+.latest img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.latest p { margin: 0; }
+.latest h2.post-title.post-title.post-title { margin: 0.25rem 0; font-size: clamp(1.5rem, 5cqi, 3rem); line-height: 1.05; }
+@media (max-width: 40em) { .latest { grid-template-columns: minmax(0, 1fr); } }
+.latest small, .albums small { color: var(--c-fg-muted); font-size: var(--text-sm); }
+.albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr)); gap: 1.5rem var(--gap, 1.5rem); margin: 0; padding: 0; list-style: none; }
+.albums img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 0.6rem; }
+.albums b, .albums span, .albums small { display: block; overflow-wrap: anywhere; line-height: 1.3; }
+.artists { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.artists li { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.85rem; background: linear-gradient(var(--bar), var(--bar)) no-repeat 0 / var(--share) 100%; --bar: var(--c-tint, var(--c-border)); }
+.artists b { overflow-wrap: anywhere; }
+.plays .rows { margin: 0; padding: 0; list-style: none; }
+.plays .rows li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.85rem; padding-block: 0.6rem; overflow-wrap: anywhere; }
+.plays .rows li + li { border-top: 1px solid var(--c-border); }
+.plays .rows li:first-child { padding-top: 0; }
+.plays .rows img { display: block; width: 2.75rem; height: 2.75rem; object-fit: cover; }
+.plays .rows p { grid-column: 2; margin: 0; line-height: 1.35; }
+.plays .rows a { font-weight: 600; text-decoration: none; }
+.plays .rows a:hover, .latest a:hover { text-decoration: underline; }
+.plays .rows small { display: block; color: var(--c-fg-muted); font-size: var(--text-sm); }
+.plays .rows time { color: var(--c-fg-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+{%- if site.theme.look != "daybook" %}
+.plays, .plays .day { display: block; }
+.plays .day-date { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; gap: 0.3em; margin: 0 0 1rem; font-size: 1.25rem; }
+.plays .day-date b { order: 1; font-weight: inherit; }
+.plays .day-date span ~ span { order: 2; }
+{%- endif %}
+{%- if site.theme.look == "blocks" %}
+.latest { align-items: stretch; gap: 0; background-color: var(--secondary); color: var(--on-secondary); }
+.latest > div { align-self: end; padding: 1.25rem; }
+.latest small { color: inherit; }
+.albums li, .artists { background-color: var(--card-bg); }
+.albums { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: var(--gap); }
+.albums li { padding-bottom: 0.85rem; }
+.albums li > :not(picture) { margin-inline: 0.85rem; }
+.artists { gap: 2px; }
+.plays .day { padding: 1.25rem; background-color: var(--card-bg); }
+.plays .day + .day { margin-top: var(--gap); }
+{%- elsif site.theme.look == "front" %}
+.plays .day { border-top: var(--rule); padding-top: 0.75rem; }
+.plays .day + .day { margin-top: 1.5rem; }
+{%- else %}
+.plays .day { padding-bottom: 2rem; }
+{%- endif %}
+{% endcss %}
+{%- if listening.recent.size > 0 %}
+{%- assign last = listening.recent[0] %}
+<section class="latest">
+	{%- if last.cover %}
+	<img src="{{ last.cover | escape }}" alt="" loading="eager">
+	{%- endif %}
+	<div>
+		<p>Last played</p>
+		<h2 class="post-title">{% if last.url %}<a href="{{ last.url | escape }}">{{ last.track | escape }}</a>{% else %}{{ last.track | escape }}{% endif %}</h2>
+		<p>{{ last.artist | escape }}</p>
+		<p><small>{% if last.album %}{{ last.album | escape }} · {% endif %}<time datetime="{{ last.date | isoInstant }}">{{ last.date | humanDate }}, {{ last.date | postTime }}</time></small></p>
+	</div>
+</section>
+{%- endif %}
+{%- if listening.albums.size > 0 %}
+<h2>Albums {{ listening.heading }}</h2>
+<ul class="albums">
+{%- for album in listening.albums %}
+	<li>{% if album.cover %}<img src="{{ album.cover | escape }}" alt="">{% endif %}<b>{{ album.title | escape }}</b><span>{{ album.artist | escape }}</span><small>{{ album.plays }} play{% unless album.plays == "1" %}s{% endunless %}</small></li>
+{%- endfor %}
+</ul>
+{%- endif %}
+{%- if listening.artists.size > 0 %}
+<h2>Artists {{ listening.heading }}</h2>
+<ol class="artists">
+{%- for artist in listening.artists %}
+	<li style="--share:{{ artist.percent }}%"><b>{{ artist.name | escape }}</b><span>{{ artist.plays }} play{% unless artist.plays == "1" %}s{% endunless %}</span></li>
+{%- endfor %}
+</ol>
+<p>{{ listening.totals.plays }} play{% unless listening.totals.plays == "1" %}s{% endunless %} {{ listening.within }}, by {{ listening.totals.artists }} artist{% unless listening.totals.artists == "1" %}s{% endunless %}.</p>
+{%- endif %}
+{%- if listening.recent.size > 0 %}
+<h2>Lately</h2>
+{%- assign days = listening.recent | groupByDay %}
+<div class="stream plays">
+{%- for day in days %}
+	<section class="day">
+		<h3 class="day-date"><b>{{ day.day }}</b> <span>{{ day.weekday }}</span> <span>{{ day.month }} {{ day.year }}</span></h3>
+		<ul class="rows">
+		{%- for item in day.posts %}
+			<li>{% if item.cover %}<img src="{{ item.cover | escape }}" alt="">{% endif %}<p>{% if item.url %}<a href="{{ item.url | escape }}">{{ item.track | escape }}</a>{% else %}<b>{{ item.track | escape }}</b>{% endif %}<small>{{ item.artist | escape }}{% if item.album %} · {{ item.album | escape }}{% endif %}</small></p><time datetime="{{ item.date | isoInstant }}">{{ item.date | postTime }}</time></li>
+		{%- endfor %}
+		</ul>
+	</section>
+{%- endfor %}
+</div>
+{%- elsif listening.artists.size == 0 %}
+<p>Nothing played yet.</p>
+{%- endif %}

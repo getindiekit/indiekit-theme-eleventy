@@ -20,3 +20,14 @@ export async function read(path, type, retry = true) {
 
 // Feeds are other people's: only a web address may become a link.
 export const webUrl = (url) => (/^https?:\/\//i.test(url ?? "") ? url : undefined);
+
+// The build copies a picture it can read to the site. One it cannot is left out:
+// its address on the page would send every visitor there.
+export const readable = async (url) => {
+	try {
+		await Fetch(url, { type: "buffer", duration: "1d", fetchOptions: { signal: AbortSignal.timeout(30_000) } });
+		return url;
+	} catch {
+		return;
+	}
+};

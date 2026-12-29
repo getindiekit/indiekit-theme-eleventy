@@ -24,7 +24,7 @@ and profile open below it.
 		<ul>
 			<li><a href="/"{% if page.url == "/" %} aria-current="page"{% endif %}>{% icon "fas:house" %}Home</a></li>
 {%- for item in navigation %}
-			<li><a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{% if item.url == "/about/" %}{% icon "far:user" %}{% elsif item.url == "/now/" %}{% icon "far:clock" %}{% elsif item.url == "/podroll/" %}{% icon "fas:podcast" %}{% elsif item.url == "/blogroll/" %}{% icon "fas:rss" %}{% elsif item.url == "/resume/" %}{% icon "fas:briefcase" %}{% elsif item.url == "/code/" %}{% icon "fas:code" %}{% elsif item.url == "/interactions/" %}{% icon "far:comments" %}{% elsif item.url == "/channel/" %}{% icon "fab:youtube" %}{% elsif item.url == "/news/" %}{% icon "far:newspaper" %}{% else %}{% icon "far:file" %}{% endif %}{{ item.title | escape }}</a></li>
+			<li><a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{% if item.url == "/about/" %}{% icon "far:user" %}{% elsif item.url == "/now/" %}{% icon "far:clock" %}{% elsif item.url == "/podroll/" %}{% icon "fas:podcast" %}{% elsif item.url == "/blogroll/" %}{% icon "fas:rss" %}{% elsif item.url == "/resume/" %}{% icon "fas:briefcase" %}{% elsif item.url == "/code/" %}{% icon "fas:code" %}{% elsif item.url == "/interactions/" %}{% icon "far:comments" %}{% elsif item.url == "/listening/" %}{% icon "fas:headphones" %}{% elsif item.url == "/channel/" %}{% icon "fab:youtube" %}{% elsif item.url == "/news/" %}{% icon "far:newspaper" %}{% else %}{% icon "far:file" %}{% endif %}{{ item.title | escape }}</a></li>
 {%- endfor %}
 {%- for type in activity.types %}
 			{%- capture typeUrl %}/{{ type.segment }}/{% endcapture %}{% assign typeIconName = type.icon %}

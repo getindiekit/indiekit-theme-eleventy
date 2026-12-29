@@ -367,6 +367,16 @@ const response = (id, property, name, extra = {}) => ({
   "wm-id": id, "wm-property": property, "wm-target": "http://localhost:8080/notes/zz-heard", published: "2026-09-02T10:00:00Z",
   author: { name, url: `https://${name.toLowerCase()}.example/`, photo: "" }, url: `https://${name.toLowerCase()}.example/${id}`, ...extra,
 });
+const played = (track, time, extra = {}) => ({ track, artist: "Paper <Moth>", album: "The Loom", coverUrl: "ORIGIN/loom.png", trackUrl: "https://music.example/1", ...extra, ...time });
+const top = (plays) => ({ topArtists: { month: plays > 0 ? [{ name: "Paper <Moth>", playCount: plays }, { name: "Ada", playCount: plays / 2 }] : [], all: [{ name: "Forever", playCount: 1200 }] },
+  topAlbums: { month: plays > 0 ? [{ title: "The Loom", artist: "Paper Moth", coverUrl: "ORIGIN/missing.png", playCount: 1 }, { title: null, artist: "Ada", playCount: 1 }] : [], all: [{ title: "Always", artist: "Forever", coverUrl: null, playCount: 1200 }] },
+  summary: { month: { totalPlays: plays, uniqueArtists: 2 }, all: { totalPlays: 1200, uniqueArtists: 9 } } });
+const MUSIC = {
+  "/funkwhale/api/listenings": { listenings: [played("Waltz", { listenedAt: "2026-09-02T10:00:00Z" }), played("Waltz", { listenedAt: "2026-09-02T09:55:00Z" }), played("No links", { listenedAt: "2026-09-01T10:00:00Z" }, { trackUrl: "javascript:alert(1)", album: null, coverUrl: null })] },
+  "/funkwhale/api/stats": top(8),
+  "/lastfm/api/scrobbles": { scrobbles: [played("waltz", { scrobbledAt: "2026-09-02T10:03:00Z" }), played("Only there", { scrobbledAt: "2026-09-02T11:00:00Z" }, { coverUrl: "https://lastfm.example/2a96cbd8b46e442fc41c2b86b821562f.png" })] },
+  "/lastfm/api/stats": top(0),
+};
 const RESPONSES = { children: [
   response("mastodon:1", "in-reply-to", "Grace", { platform: "mastodon", content: { text: "Lovely <b>looms</b> & cards" } }),
   response("bluesky:2", "in-reply-to", "Owner", { is_owner: true, content: { text: "Said on Bluesky" } }),
@@ -378,12 +388,13 @@ const RESPONSES = { children: [
 const server = spawn(process.execPath, ["--input-type=module", "-e", `
   import { createServer } from "node:http";
   import { readFileSync } from "node:fs";
-  const [feed, opml, cv, github, featured, youtube, responses] = process.argv.slice(1);
+  const [feed, opml, cv, github, featured, youtube, responses, music] = process.argv.slice(1);
   const image = readFileSync("content/_fixtures/sample.png");
   const files = Object.fromEntries(["podrollapi", "blogrollapi", "rssapi"].flatMap((api) =>
     [["/" + api + "/feed.json", feed], ["/" + api + "/subscriptions.opml", opml]]));
   files["/cv/data.json"] = cv;
   files["/conversations/api/responses"] = responses;
+  for (const [path, body] of Object.entries(JSON.parse(music))) files[path] = JSON.stringify(body);
   for (const [base, data] of [["", github], ["/featured", featured]])
     for (const [name, body] of Object.entries(JSON.parse(data))) files[base + "/github/api/" + name] = JSON.stringify(body);
   for (const [name, body] of Object.entries(JSON.parse(youtube))) files["/youtube/api/" + name] = JSON.stringify(body);
@@ -392,7 +403,7 @@ const server = spawn(process.execPath, ["--input-type=module", "-e", `
     const body = path.endsWith(".png") ? path !== "/missing.png" && image : files[path]?.replaceAll("ORIGIN", "http://" + request.headers.host);
     response.writeHead(body ? 200 : 404).end(body);
   }).listen(0, "127.0.0.1", () => console.log(server.address().port));
-`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV), JSON.stringify(GITHUB), JSON.stringify(FEATURED), JSON.stringify(YOUTUBE), JSON.stringify(RESPONSES)], { stdio: ["ignore", "pipe", "inherit"] });
+`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV), JSON.stringify(GITHUB), JSON.stringify(FEATURED), JSON.stringify(YOUTUBE), JSON.stringify(RESPONSES), JSON.stringify(MUSIC)], { stdio: ["ignore", "pipe", "inherit"] });
 const INDIEKIT = `http://127.0.0.1:${String((await once(server.stdout, "data"))[0]).trim()}`;
 
 for (const look of ["blocks", "daybook", "front"]) {
@@ -509,6 +520,27 @@ withBuild("conversations", {
     assert.match(html, /From the fediverse/);
     assert.match(html, /Lovely[\s\S]*?static-comments-answers[\s\S]*?href="\/replies\/thanks"[\s\S]*?Thanks &lt;i&gt;Grace&lt;\/i&gt;/);
     assert.ok(!read("index.html").match(/class="heard"[\s\S]*?<\/section>/)[0].includes("Said on Bluesky"), "the sidebar has what others said");
+  });
+});
+
+withBuild("funkwhale and lastfm", { site: { extras: ["funkwhale", "lastfm"], indiekit: INDIEKIT } }, (it) => {
+  it("funkwhale and lastfm share one page, where a play in both shows once", (read) => {
+    const html = read("listening/index.html");
+    assert.equal(read("index.html").match(/href="\/listening\/"/g).length, 1);
+    assert.match(html, /<h2 class="post-title"[^>]*><a href="https:\/\/music\.example\/1">Only there<\/a>/);
+    assert.equal(html.match(/>waltz<\/a>/gi).length, 2, "played twice, five minutes apart");
+    assert.ok(html.includes("Paper &lt;Moth&gt;") && html.includes("<b>No links</b>") && !html.includes("javascript:"));
+    assert.match(html, /Albums of the last 30 days<\/h2>\s*<ul class="albums">\s*<li><b>The Loom<\/b>/, "no picture when it cannot be read");
+    assert.match(html, /8 plays in the last 30 days, by 2 artists\./, "numbers of the first one");
+    assert.match(html, /--share:50%/);
+    for (const [, src] of html.matchAll(/<img[^>]* src="([^"]+)"/g)) assert.ok(src.startsWith("/"), `${src} is on another site`);
+  });
+});
+
+withBuild("lastfm, nothing lately", { site: { extras: ["lastfm"], indiekit: INDIEKIT } }, (it) => {
+  it("after a month without music, albums and artists are those of all time", (read) => {
+    const html = read("listening/index.html");
+    assert.ok(html.includes("Albums of all time") && html.includes("Always") && html.includes("1,200 plays in all, by 9 artists."));
   });
 });
 

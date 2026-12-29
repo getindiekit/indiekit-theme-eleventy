@@ -13,7 +13,7 @@ export default function navigation() {
 	const site = loadSiteConfig();
 	const { written, defaults } = sitePages(site);
 
-	const items = (site.navigation ?? [...Object.keys(DEFAULT_PAGES), ...site.extras.map((name) => EXTRA_PAGES[name].slug)].map((slug) => `/${slug}/`)).flatMap((path) => {
+	const items = (site.navigation ?? [...new Set([...Object.keys(DEFAULT_PAGES), ...site.extras.map((name) => EXTRA_PAGES[name].slug)])].map((slug) => `/${slug}/`)).flatMap((path) => {
 		const page = defaults.get(path) ?? written.get(path);
 		if (page?.built) return page;
 		if (!site.navigation) return [];
