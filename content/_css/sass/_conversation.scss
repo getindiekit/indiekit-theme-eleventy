@@ -105,3 +105,87 @@
 .static-comments-answers {
 	margin-inline-start: clamp(1rem, 5cqi, 3rem);
 }
+
+/* Comments: the elements are made by the plugin's own script. */
+.comments {
+	margin-top: var(--space-s);
+}
+.comments__status {
+	font-weight: 600;
+}
+.comments__status:not(:empty) {
+	margin-bottom: var(--space-s);
+}
+.comments__sign-in,
+.comments__form,
+.comments__reply {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: var(--space-xs);
+	max-width: 44rem;
+}
+.comments__field {
+	flex: 1 1 14rem;
+	font-size: var(--text-sm);
+}
+.comments__form .comments__field,
+.comments__reply .comments__field {
+	flex-basis: 100%;
+}
+.comments__input {
+	display: block;
+	width: 100%;
+	margin-top: 0.25rem;
+}
+.comments__user {
+	margin-bottom: var(--space-xs);
+}
+.comments__button[type="button"] {
+	border: 0;
+	padding: 0.25em 0;
+	background: none;
+	color: var(--c-link);
+	font: inherit;
+	font-size: var(--text-sm);
+	text-decoration: underline;
+	cursor: pointer;
+}
+.comments__list,
+.comments__replies {
+	display: grid;
+	gap: var(--space-xs);
+	margin: var(--space-m) 0 0;
+	padding: 0;
+	list-style: none;
+}
+.comments__list:empty {
+	display: none;
+}
+.comments__replies {
+	margin-inline-start: clamp(1rem, 5cqi, 3rem);
+}
+.comments__item {
+	overflow-wrap: anywhere;
+}
+.comments__photo {
+	float: inline-start;
+	width: 2.25rem;
+	height: 2.25rem;
+	margin-inline-end: var(--space-s);
+	object-fit: cover;
+	border-radius: var(--radius-avatar);
+}
+.comments__author {
+	font-weight: 700;
+	text-decoration: none;
+}
+.comments__date {
+	float: inline-end;
+	color: var(--c-fg-muted);
+	font-size: var(--text-sm);
+}
+.comments__content {
+	clear: both;
+	padding-top: var(--space-xs);
+}

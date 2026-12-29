@@ -8,20 +8,23 @@
 	margin-top: 1.25rem;
 }
 .webmentions__facepile > h3,
+.leave-comment > h3,
 .webmentions summary {
 	font: 700 1.3125rem/1.2 var(--font-heading);
 }
 .webmentions details p {
 	margin-top: var(--space-s);
 }
-.static-comments-reply {
+.static-comments-reply,
+.comments__item {
 	padding: 1.125rem;
 	background-color: var(--c-bg);
 }
 .static-comments-title {
 	font: 700 1.0625rem/1.2 var(--font-body);
 }
-input:not([type="submit"]) {
+input:not([type="submit"]),
+textarea {
 	padding: 0.6em 0.8em;
 	border: 2px solid var(--c-fg);
 	background-color: var(--c-bg);

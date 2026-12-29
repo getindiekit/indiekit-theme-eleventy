@@ -8,6 +8,7 @@
 	margin-top: 1.25rem;
 }
 .webmentions__facepile > h3,
+.leave-comment > h3,
 .webmentions summary {
 	color: var(--c-link);
 	font: italic 400 1.625rem/1.2 var(--font-heading);
@@ -19,13 +20,17 @@
 	margin-top: var(--space-s);
 }
 .static-comments,
+.comments__list,
 .form-webmention {
 	max-width: 44rem;
 }
-.static-comments {
+.static-comments,
+.comments__list,
+.comments__replies {
 	gap: 0;
 }
-.static-comments-reply {
+.static-comments-reply,
+.comments__item {
 	border-top: 1px solid var(--c-border);
 	padding: 1rem 0;
 }
@@ -38,7 +43,8 @@
 	color: var(--c-fg-muted);
 	font-weight: 400;
 }
-input:not([type="submit"]) {
+input:not([type="submit"]),
+textarea {
 	border: 1px solid var(--c-link);
 	padding: 0.6em 0.8em;
 	background-color: var(--c-bg);

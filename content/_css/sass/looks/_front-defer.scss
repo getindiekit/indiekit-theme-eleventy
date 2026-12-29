@@ -8,6 +8,7 @@
 	margin-top: 1.25rem;
 }
 .webmentions__facepile > h3,
+.leave-comment > h3,
 .webmentions summary {
 	font: 900 1.5rem/1 var(--font-heading);
 	text-transform: uppercase;
@@ -17,13 +18,17 @@
 	font-size: 1.125rem;
 }
 .static-comments,
+.comments__list,
 .form-webmention {
 	max-width: 44rem;
 }
-.static-comments {
+.static-comments,
+.comments__list,
+.comments__replies {
 	gap: 0;
 }
-.static-comments-reply {
+.static-comments-reply,
+.comments__item {
 	border-top: var(--rule);
 	padding: 1rem 0;
 }
@@ -37,7 +42,8 @@
 	color: var(--c-fg-muted);
 	font-weight: 400;
 }
-input:not([type="submit"]) {
+input:not([type="submit"]),
+textarea {
 	border: 1px solid var(--c-fg-muted);
 	padding: 0.6em 0.8em;
 	background-color: var(--card-bg);
