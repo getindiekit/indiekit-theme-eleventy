@@ -14,7 +14,7 @@ export function latestReplies(webmentions, limit, blockList = webmentionBlockLis
 	const received = (entry) => entry.published || entry["wm-received"] || "";
 	return Object.values(webmentions?.mentions || {})
 		.flat()
-		.filter((entry) => entry["wm-property"] === "in-reply-to" && entry.content?.text && !isBlocked(entry, blockList))
+		.filter((entry) => entry["wm-property"] === "in-reply-to" && !entry.is_owner && entry.content?.text && !isBlocked(entry, blockList))
 		.sort((a, b) => received(b).localeCompare(received(a)))
 		.slice(0, limit);
 }
@@ -36,7 +36,7 @@ export function interactions(webmentions, limit, { zone, blockList = webmentionB
 	const received = (entry) => entry.published || entry["wm-received"] || "";
 	const entries = new Map();
 	const all = Object.values(webmentions?.mentions || {}).flat()
-		.filter((entry) => KINDS[entry["wm-property"]] && !isBlocked(entry, blockList) && DateTime.fromISO(received(entry)).isValid)
+		.filter((entry) => KINDS[entry["wm-property"]] && !entry.is_owner && !isBlocked(entry, blockList) && DateTime.fromISO(received(entry)).isValid)
 		.sort((a, b) => received(b).localeCompare(received(a)));
 	for (const entry of all) {
 		const kind = KINDS[entry["wm-property"]];
@@ -54,10 +54,6 @@ export default function(eleventyConfig) {
 
 	// What a response is about: the post's title, or its first words.
 	eleventyConfig.addLiquidFilter("postAt", (posts, url) => (posts || []).find((post) => getBaseUrl(siteData.url + post.url) === url));
-
-	// The owner's own replies to a response, wherever it came from.
-	eleventyConfig.addLiquidFilter("answersTo", (posts, url) =>
-		url ? (posts || []).filter((post) => getBaseUrl(String(post.data.inReplyTo ?? "")) === getBaseUrl(url)) : []);
 
 	// The source registers htmlEntities/hostnameFromUrl/readableDateFromISO in
 	// its main eleventy.config.js (using the `html-entities` and `memoize` npm

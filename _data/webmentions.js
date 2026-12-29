@@ -1,6 +1,7 @@
 import { DateTime } from "luxon";
 import Fetch from "@11ty/eleventy-fetch";
 
+import { read } from "../_11ty/indiekitData.js";
 import { loadSiteConfig } from "../_11ty/siteConfig.js";
 
 const siteData = loadSiteConfig();
@@ -97,6 +98,9 @@ export default async function getWebmentionsData({ eleventy }) {
 		const { readFileSync } = await import("node:fs");
 		let fixture = JSON.parse(readFileSync(process.env.WEBMENTIONS_FIXTURE, "utf8"));
 		webmentionsResults = fixture.children || [];
+	} else if (siteData.extras.includes("conversations")) {
+		// Everything in one place, webmentions included, each once and moderated.
+		webmentionsResults = (await read("conversations/api/responses?per-page=10000", "json")).children || [];
 	} else if (!TOKEN) {
 		webmentionsResults = [];
 	} else {
@@ -109,7 +113,13 @@ export default async function getWebmentionsData({ eleventy }) {
 	}
 
 	let mentions = {};
+	// The owner's replies, by the address of the response they answer.
+	let answers = {};
 	for(let webmention of webmentionsResults) {
+		if(webmention.parent_url) {
+			(answers[webmention.parent_url] ??= []).unshift(webmention);
+			continue;
+		}
 		let url = getBaseUrl(webmention["wm-target"]);
 		if(!mentions[url]) {
 			mentions[url] = [];
@@ -139,6 +149,7 @@ export default async function getWebmentionsData({ eleventy }) {
 	return {
 		count: totalCount,
 		mentions,
+		answers,
 	};
 }
 

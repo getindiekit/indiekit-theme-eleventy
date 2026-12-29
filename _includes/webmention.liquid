@@ -32,7 +32,7 @@
   {% if showTarget %}
   <a href="{{ webmention['wm-target'] | escape }}" class="tag-inline">{{ webmention['wm-target'] | localUrl }}</a>
   {% endif %}
-  {%- assign answers = collections.post | answersTo: webmention.url %}
+  {%- assign answers = webmentions.answers[webmention.url] %}
   {%- if answers.size > 0 %}
   <ol class="static-comments static-comments-answers">
   {%- for answer in answers %}
@@ -40,9 +40,9 @@
       <div class="static-comments-hed">
         {%- if site.author.photo %}<img class="static-comments-img u-photo" src="{{ site.author.photo | escape }}" alt="" width="48" height="48" loading="lazy" decoding="async" eleventy:ignore>{% endif %}
         <h3 class="static-comments-title p-name">{{ site.author.name | default: site.name | escape }}</h3>
-        <em class="static-comments-date"><a class="u-url" href="{{ answer.url }}"><time class="dt-published" datetime="{{ answer.data.date | isoInstant }}">{{ answer.data.date | humanDate }}</time></a></em>
+        <em class="static-comments-date"><a class="u-url" href="{{ answer.url | localUrl | escape }}"><time class="dt-published" datetime="{{ answer.published | escape }}">{{ answer.published | readableDateFromISO: "dd LLL yyyy" }}</time></a></em>
       </div>
-      <div class="static-comments-msg p-content"><p>{{ answer.templateContent | ogPlain | ogTruncate: 280 | escape }}</p></div>
+      <div class="static-comments-msg p-content"><p>{{ answer.content.text | ogTruncate: 280 | escape }}</p></div>
     </li>
   {%- endfor %}
   </ol>

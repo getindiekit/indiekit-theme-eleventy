@@ -1,4 +1,5 @@
 ---
+defaultPage: interactions
 title: Interactions
 permalink: /interactions/
 layout: layouts/pagealign.liquid
@@ -7,6 +8,8 @@ tags: page
 eleventyImport:
   collections: ["post"]
 ---
+{%- comment %} Responses to every post, when site.json's `extras` has "conversations",
+   until the owner publishes a page called "interactions" (_11ty/sitePages.js). {% endcomment -%}
 {% css %}
 .heard-days .rows { margin: 0; padding: 0; list-style: none; }
 .heard-days .rows li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0 0.75rem; padding-block: 0.85rem; overflow-wrap: anywhere; }
@@ -19,7 +22,7 @@ eleventyImport:
 .heard-days .rows .about { color: var(--c-link); text-decoration: underline; }
 .heard-days .said { margin-top: 0.35rem !important; font-size: 1.125em; }
 .heard-days .faces { display: flex; flex-wrap: wrap; margin-top: 0.5rem; }
-.heard-days .faces img { display: block; width: 2.25rem; height: 2.25rem; margin-inline-end: -0.4rem; border: 2px solid var(--card-bg); border-radius: 50%; object-fit: cover; }
+.heard-days .faces img { display: block; width: 2.25rem; height: 2.25rem; margin-inline-end: -0.4rem; border: 2px solid var(--card-bg); border-radius: 50%; background-color: var(--secondary); object-fit: cover; }
 {%- if site.theme.look != "daybook" %}
 .heard-days, .heard-days .day { display: block; }
 .heard-days .day-date { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; gap: 0.3em; margin: 0 0 1rem; font-size: 1.25rem; }
@@ -49,7 +52,7 @@ eleventyImport:
 			{%- capture aboutText %}{% if about.data.title_isReal %}{{ about.data.title }}{% elsif about %}{{ about.templateContent | ogPlain | ogTruncate: 60 }}{% endif %}{% endcapture %}
 			{%- assign others = item.people.size | minus: 1 %}
 			<li>{% icon itemIcon %}<div>
-				<p><b>{% if item.first.url %}<a href="{{ item.first.url | escape }}">{% endif %}{% if item.first.author.name %}{{ item.first.author.name | escape }}{% else %}{{ item.first.url | hostnameFromUrl | escape }}{% endif %}{% if item.first.url %}</a>{% endif %}</b>{% if others > 0 %} and {{ others }} other{% unless others == 1 %}s{% endunless %}{% endif %} {{ item.verb }} {% if about %}<a class="about" href="{{ about.url }}">{% if about.data.title_isReal %}{{ aboutText | escape }}{% elsif aboutText != "" %}“{{ aboutText | replace: ".…", "…" | escape }}”{% else %}{{ about.data.postType | typeLabel | downcase }}{% endif %}</a>{% else %}<a href="{{ item.target | localUrl | escape }}">{{ item.target | prettyUrl | escape }}</a>{% endif %}</p>
+				<p><b>{% if item.first.url %}<a href="{{ item.first.url | escape }}">{% endif %}{% if item.first.author.name %}{{ item.first.author.name | escape }}{% else %}{{ item.first.url | hostnameFromUrl | escape }}{% endif %}{% if item.first.url %}</a>{% endif %}</b>{% if others > 0 %} and {{ others }} other{% unless others == 1 %}s{% endunless %}{% endif %} {{ item.verb }} {% if about %}<a class="about" href="{{ about.url }}">{% if about.data.title_isReal %}{{ aboutText | escape }}{% elsif aboutText != "" %}“{{ aboutText | replace: ".…", "…" | replace: ",…", "…" | escape }}”{% else %}{{ about.data.postType | typeLabel | downcase }}{% endif %}</a>{% else %}<a href="{{ item.target | localUrl | escape }}">{{ item.target | prettyUrl | escape }}</a>{% endif %}</p>
 				{%- if item.own and item.first.content.text %}
 				<p class="said">{{ item.first.content.text | ogTruncate: 280 | escape }}</p>
 				{%- elsif others > 0 %}

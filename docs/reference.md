@@ -91,12 +91,13 @@ only one, list it (`["about"]`).
 and adds a page for each, in this order in the menu:
 
 ```json
-"extras": ["cv", "github", "podroll", "blogroll", "rss", "youtube"]
+"extras": ["cv", "conversations", "github", "podroll", "blogroll", "rss", "youtube"]
 ```
 
 | Name | Page | Plugin |
 |---|---|---|
 | `cv` | `/resume/`: your work, projects, skills, education, languages and interests. It prints without the menu, with your name and contact details from `author` | [`@rmdes/indiekit-endpoint-cv`](https://github.com/rmdes/indiekit-endpoint-cv) |
+| `conversations` | `/interactions/`: the replies, likes and reposts all your posts received, by day. They also replace the [webmentions](#webmentions) under each post: those of webmention.io and of your Mastodon and Bluesky accounts, each shown once, without what you hid or blocked, and with your answers under what they answer | [`@rmdes/indiekit-endpoint-conversations`](https://github.com/rmdes/indiekit-endpoint-conversations), with [`@rmdes/indiekit-endpoint-webmention-io`](https://github.com/rmdes/indiekit-endpoint-webmention-io) for webmentions |
 | `github` | `/code/`: your projects, then your latest commits, pull requests and issues by day. Projects you feature in the plugin replace the latest ones | [`@rmdes/indiekit-endpoint-github`](https://github.com/rmdes/indiekit-endpoint-github) |
 | `podroll` | `/podroll/`: the podcasts you follow and their latest episodes | [`@rmdes/indiekit-endpoint-podroll`](https://github.com/rmdes/indiekit-endpoint-podroll) |
 | `blogroll` | `/blogroll/`: the blogs you follow and their latest posts | [`@rmdes/indiekit-endpoint-blogroll`](https://github.com/rmdes/indiekit-endpoint-blogroll) |
@@ -148,7 +149,7 @@ Every key:
 | `description` | Default site/page description, used as a fallback for OG/Twitter meta. |
 | `navigation` | The pages in the menu, in order, as a list of paths (`["/about/", "/now/"]`). Left out, the menu has About and Now; `[]` means no pages. See [Menu](#menu). |
 | `defaultPages` | Which of the theme's own pages to publish while you have not written yours: any of `"about"` and `"now"`. Both by default. See [Pages](#pages). |
-| `extras` | Optional plugins to build a page for: any of `"cv"`, `"github"`, `"podroll"`, `"blogroll"`, `"rss"` and `"youtube"`. None by default. See [Pages from optional plugins](#pages-from-optional-plugins). |
+| `extras` | Optional plugins to build a page for: any of `"cv"`, `"conversations"`, `"github"`, `"podroll"`, `"blogroll"`, `"rss"` and `"youtube"`. None by default. See [Pages from optional plugins](#pages-from-optional-plugins). |
 | `author.name`, `author.url` | Site owner identity. Left empty, `author.url` is the site's own `url`. It also renders a `rel="me"` link for IndieAuth. |
 | `author.photo`, `.pronoun`, `.jobTitle`, `.locality`, `.country`, `.note`, `.org`, `.keyUrl` | Optional details for the profile card in the side menu. An empty one is left out. |
 | `author.email` | Shown on the profile card and published in the Atom feed. |

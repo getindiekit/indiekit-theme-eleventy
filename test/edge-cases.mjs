@@ -363,14 +363,27 @@ const YOUTUBE = {
     ...Array.from({ length: 10 }, (_, i) => video(`more${i}`)),
   ] },
 };
+const response = (id, property, name, extra = {}) => ({
+  "wm-id": id, "wm-property": property, "wm-target": "http://localhost:8080/notes/zz-heard", published: "2026-09-02T10:00:00Z",
+  author: { name, url: `https://${name.toLowerCase()}.example/`, photo: "" }, url: `https://${name.toLowerCase()}.example/${id}`, ...extra,
+});
+const RESPONSES = { children: [
+  response("mastodon:1", "in-reply-to", "Grace", { platform: "mastodon", content: { text: "Lovely <b>looms</b> & cards" } }),
+  response("bluesky:2", "in-reply-to", "Owner", { is_owner: true, content: { text: "Said on Bluesky" } }),
+  ...["Joan", "Mary", "Ruth"].map((name) => response(name, "like-of", name)),
+  response("owner-reply-1", "in-reply-to", "Owner", {
+    is_owner: true, parent_url: "https://grace.example/mastodon:1", url: "http://localhost:8080/replies/thanks", content: { text: "Thanks <i>Grace</i>" },
+  }),
+] };
 const server = spawn(process.execPath, ["--input-type=module", "-e", `
   import { createServer } from "node:http";
   import { readFileSync } from "node:fs";
-  const [feed, opml, cv, github, featured, youtube] = process.argv.slice(1);
+  const [feed, opml, cv, github, featured, youtube, responses] = process.argv.slice(1);
   const image = readFileSync("content/_fixtures/sample.png");
   const files = Object.fromEntries(["podrollapi", "blogrollapi", "rssapi"].flatMap((api) =>
     [["/" + api + "/feed.json", feed], ["/" + api + "/subscriptions.opml", opml]]));
   files["/cv/data.json"] = cv;
+  files["/conversations/api/responses"] = responses;
   for (const [base, data] of [["", github], ["/featured", featured]])
     for (const [name, body] of Object.entries(JSON.parse(data))) files[base + "/github/api/" + name] = JSON.stringify(body);
   for (const [name, body] of Object.entries(JSON.parse(youtube))) files["/youtube/api/" + name] = JSON.stringify(body);
@@ -379,7 +392,7 @@ const server = spawn(process.execPath, ["--input-type=module", "-e", `
     const body = path.endsWith(".png") ? path !== "/missing.png" && image : files[path]?.replaceAll("ORIGIN", "http://" + request.headers.host);
     response.writeHead(body ? 200 : 404).end(body);
   }).listen(0, "127.0.0.1", () => console.log(server.address().port));
-`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV), JSON.stringify(GITHUB), JSON.stringify(FEATURED), JSON.stringify(YOUTUBE)], { stdio: ["ignore", "pipe", "inherit"] });
+`, "--", JSON.stringify(FEED), OPML, JSON.stringify(CV), JSON.stringify(GITHUB), JSON.stringify(FEATURED), JSON.stringify(YOUTUBE), JSON.stringify(RESPONSES)], { stdio: ["ignore", "pipe", "inherit"] });
 const INDIEKIT = `http://127.0.0.1:${String((await once(server.stdout, "data"))[0]).trim()}`;
 
 for (const look of ["blocks", "daybook", "front"]) {
@@ -477,6 +490,28 @@ withBuild("youtube", { site: { extras: ["youtube"], indiekit: INDIEKIT } }, (it)
   });
 });
 
+withBuild("conversations", {
+  posts: { "notes/zz-heard": post("date: 2026-09-01T10:00:00Z", "About looms.") },
+  site: { extras: ["conversations"], indiekit: INDIEKIT }, env: { WEBMENTIONS_FIXTURE: "" },
+}, (it) => {
+  it("conversations has its page at /interactions/, with likes of a day together", (read) => {
+    const html = read("interactions/index.html");
+    assert.match(read("index.html"), /href="\/interactions\/"[^>]*>[\s\S]*?Interactions<\/a>/);
+    assert.match(html, /Grace<\/a><\/b> replied to <a class="about" href="\/notes\/zz-heard\/">“About looms\.”<\/a>/);
+    assert.ok(html.includes("Lovely &lt;b&gt;looms&lt;/b&gt; &amp; cards"), "text from elsewhere is escaped");
+    assert.match(html, /<\/b> and 2 others liked/);
+    assert.ok(!html.includes("Said on Bluesky") && !html.includes("Thanks &lt;i&gt;"), "what the owner said is not a response to the owner");
+  });
+  it("a post has the responses, with the owner's answer under the one it answers", (read) => {
+    const html = read("notes/zz-heard/index.html");
+    assert.match(html, />2 Comments</);
+    assert.match(html, /3 Likes/);
+    assert.match(html, /From the fediverse/);
+    assert.match(html, /Lovely[\s\S]*?static-comments-answers[\s\S]*?href="\/replies\/thanks"[\s\S]*?Thanks &lt;i&gt;Grace&lt;\/i&gt;/);
+    assert.ok(!read("index.html").match(/class="heard"[\s\S]*?<\/section>/)[0].includes("Said on Bluesky"), "the sidebar has what others said");
+  });
+});
+
 withBuild("podroll read from another address", {
   site: { extras: ["podroll"], indiekit: "http://127.0.0.1:1" }, env: { INDIEKIT_DATA_URL: INDIEKIT },
 }, (it) => {
@@ -555,7 +590,7 @@ check("a webmention.io outage neither fails the build nor prints the token", () 
   writeFileSync(TMP_SITE, JSON.stringify({ url: "https://outage.example" }));
   try {
     const output = execFileSync("sh", ["-c", `"${process.execPath}" --input-type=module -e "$1" 2>&1`, "sh", script], { env }).toString();
-    assert.match(output, /RESULT:\{"count":0,"mentions":\{\}\}/);
+    assert.match(output, /RESULT:\{"count":0,"mentions":\{\},"answers":\{\}\}/);
     assert.match(output, /Unable to fetch webmentions: .*503/);
     assert.ok(!output.includes("SECRET_TOKEN"), "the token was printed");
   } finally {
