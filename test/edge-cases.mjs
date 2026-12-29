@@ -512,6 +512,18 @@ withBuild("conversations", {
   });
 });
 
+withBuild("comments", {
+  posts: { "notes/zz-comments": post(DATE, "Say something.") }, site: { extras: ["comments"] },
+}, (it) => {
+  it("comments adds a form under each post, and no page", (read) => {
+    const html = read("notes/zz-comments/index.html");
+    assert.match(html, /<div data-comments="http:\/\/localhost:8080\/notes\/zz-comments\/" id="leave-comment"><\/div>/);
+    assert.match(html, /<script src="\/comments\/comments\.js" defer><\/script>/);
+    assert.ok(!read("about/index.html").includes("comments.js"), "a page is not a post");
+    assert.ok(!existsSync(`${OUT}/comments`) && !/href="\/(comments|undefined)\//.test(read("index.html")), "nothing in the menu");
+  });
+});
+
 withBuild("podroll read from another address", {
   site: { extras: ["podroll"], indiekit: "http://127.0.0.1:1" }, env: { INDIEKIT_DATA_URL: INDIEKIT },
 }, (it) => {
@@ -540,6 +552,7 @@ withBuild("podroll without an answer", { site: { extras: ["podroll"], indiekit: 
 
 withBuild("no extras", { site: { indiekit: INDIEKIT } }, (it) => {
   it("without extras there is no Podroll page", (read) => {
+    assert.ok(!globSync(`${OUT}/**/index.html`).some((file) => readFileSync(file, "utf8").includes("comments.js")), "nor comments");
     assert.throws(() => read("podroll/index.html"), /ENOENT/);
     assert.ok(!read("index.html").includes("odroll"));
   });
