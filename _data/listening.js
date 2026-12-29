@@ -1,10 +1,54 @@
-// MOCKUP data: becomes what the lastfm and funkwhale plugins publish.
-const covers = ["loom", "clock", "canal", "stars", "typewriter", "hills"].map((name) => `/mock/${name}.jpg`);
-const albums = [["The Loom", "Paper Moth"], ["Notation", "Ada & the Engines"], ["Lake Geneva, June", "Night Letters"], ["Seventh Variation", "Clara Vane"], ["Slow Mathematics", "The Bernoullis"], ["Ockham Garden", "Willow Choir"]];
-const play = (minutes, track, album) => ({ track, album: albums[album][0], artist: albums[album][1], url: "https://music.example/", cover: covers[album], date: new Date(Date.UTC(2026, 11, 29, 15, 7) - minutes * 6e4) });
-export default () => ({
-	recent: [play(0, "Punched Card Waltz", 0), play(6, "Warp and Weft", 0), play(11, "A Table of Numbers", 1), play(18, "Note G", 1), play(310, "The Storm", 2), play(1180, "Prelude with Rain", 3), play(1186, "Variation in Grey", 3), play(1190, "Dividing by Two", 4), play(1500, "Lilac", 5), play(2700, "Punched Card Waltz", 0), play(2706, "The Storm", 2)],
-	month: { plays: "718", artists: "106" },
-	albums: albums.map(([title, artist], cover) => ({ title, artist, cover: covers[cover], plays: [74, 41, 38, 27, 19, 12][cover] })),
-	artists: [["Paper Moth", 96], ["Ada & the Engines", 71], ["Night Letters", 52], ["Clara Vane", 40], ["The Bernoullis", 31]].map(([name, plays], i, all) => ({ name, plays, percent: Math.round((100 * plays) / all[0][1]) })),
-});
+// Music played, collected by @rmdes/indiekit-endpoint-funkwhale and -lastfm.
+import { read, readable, webUrl } from "../_11ty/indiekitData.js";
+import { loadSiteConfig } from "../_11ty/siteConfig.js";
+import { sitePages } from "../_11ty/sitePages.js";
+
+const site = loadSiteConfig();
+const count = (number) => (number ?? 0).toLocaleString(site.locale);
+
+const SOURCES = { funkwhale: "listenings", lastfm: "scrobbles" };
+// What Last.fm sends for an album without a cover: a grey star.
+const cover = async (url) => (webUrl(url) && !url.includes("2a96cbd8b46e442fc41c2b86b821562f") ? readable(url) : undefined);
+
+// Funkwhale can pass plays on to Last.fm: one track at nearly the same time in
+// both is one play. Twice in the same service is two.
+const TEN_MINUTES = 6e5;
+const isSamePlay = (a, b) =>
+	a.source !== b.source && a.key === b.key && Math.abs(a.date - b.date) < TEN_MINUTES;
+
+export default async function () {
+	if (!sitePages(site).defaults.has("/listening/")) return {};
+
+	const sources = site.extras.filter((name) => SOURCES[name]);
+	const [plays, stats] = await Promise.all([
+		Promise.all(sources.map(async (source) =>
+			((await read(`${source}/api/${SOURCES[source]}?limit=20`, "json"))[SOURCES[source]] ?? []).map((item) => ({
+				...item, source, date: new Date(item.listenedAt ?? item.scrobbledAt), key: `${item.track} ${item.artist}`.toLowerCase(),
+			})))),
+		Promise.all(sources.map((source) => read(`${source}/api/stats`, "json"))),
+	]);
+
+	const recent = plays.flat()
+		.filter(({ date }) => !Number.isNaN(date.valueOf()))
+		.filter((play, index, all) => !all.slice(0, index).some((other) => isSamePlay(other, play)))
+		.sort((a, b) => b.date - a.date)
+		.slice(0, 20);
+
+	// From one service only: adding them up would count what is in both twice.
+	const { summary = {}, topAlbums = {}, topArtists = {} } = stats.find(({ summary }) => summary?.all?.totalPlays > 0) ?? {};
+	const period = summary.month?.totalPlays > 0 ? "month" : "all";
+	const artists = (topArtists[period] ?? []).slice(0, 5);
+
+	return {
+		recent: await Promise.all(recent.map(async (item) => ({
+			track: item.track, artist: item.artist, album: item.album, date: item.date, url: webUrl(item.trackUrl), cover: await cover(item.coverUrl),
+		}))),
+		heading: period === "month" ? "of the last 30 days" : "of all time",
+		within: period === "month" ? "in the last 30 days" : "in all",
+		totals: { plays: count(summary[period]?.totalPlays), artists: count(summary[period]?.uniqueArtists) },
+		albums: await Promise.all((topAlbums[period] ?? []).filter(({ title }) => title).slice(0, 6).map(async (album) => ({
+			title: album.title, artist: album.artist, plays: count(album.playCount), cover: await cover(album.coverUrl),
+		}))),
+		artists: artists.map(({ name, playCount }) => ({ name, plays: count(playCount), percent: Math.round((100 * playCount) / artists[0].playCount) })),
+	};
+}

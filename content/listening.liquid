@@ -6,6 +6,8 @@ layout: layouts/pagealign.liquid
 description: What I have been listening to.
 tags: page
 ---
+{%- comment %} Music played on Funkwhale or Last.fm, when site.json's `extras` has either,
+   until the owner publishes a page called "listening" (_11ty/sitePages.js). {% endcomment -%}
 {% css %}
 .latest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: end; gap: clamp(1rem, 3cqi, 2rem); }
 .latest img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
@@ -24,7 +26,7 @@ tags: page
 .plays .rows li + li { border-top: 1px solid var(--c-border); }
 .plays .rows li:first-child { padding-top: 0; }
 .plays .rows img { display: block; width: 2.75rem; height: 2.75rem; object-fit: cover; }
-.plays .rows p { margin: 0; line-height: 1.35; }
+.plays .rows p { grid-column: 2; margin: 0; line-height: 1.35; }
 .plays .rows a { font-weight: 600; text-decoration: none; }
 .plays .rows a:hover, .latest a:hover { text-decoration: underline; }
 .plays .rows small { display: block; color: var(--c-fg-muted); font-size: var(--text-sm); }
@@ -40,9 +42,9 @@ tags: page
 .latest > div { align-self: end; padding: 1.25rem; }
 .latest small { color: inherit; }
 .albums li, .artists { background-color: var(--card-bg); }
-.albums { gap: var(--gap); }
+.albums { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: var(--gap); }
 .albums li { padding-bottom: 0.85rem; }
-.albums li > :not(img) { margin-inline: 0.85rem; }
+.albums li > :not(picture) { margin-inline: 0.85rem; }
 .artists { gap: 2px; }
 .plays .day { padding: 1.25rem; background-color: var(--card-bg); }
 .plays .day + .day { margin-top: var(--gap); }
@@ -53,29 +55,38 @@ tags: page
 .plays .day { padding-bottom: 2rem; }
 {%- endif %}
 {% endcss %}
+{%- if listening.recent.size > 0 %}
 {%- assign last = listening.recent[0] %}
 <section class="latest">
-	{% if last.cover %}<img src="{{ last.cover }}" alt="" eleventy:ignore>{% endif %}
+	{%- if last.cover %}
+	<img src="{{ last.cover | escape }}" alt="" loading="eager">
+	{%- endif %}
 	<div>
 		<p>Last played</p>
-		<h2 class="post-title"><a href="{{ last.url }}">{{ last.track | escape }}</a></h2>
+		<h2 class="post-title">{% if last.url %}<a href="{{ last.url | escape }}">{{ last.track | escape }}</a>{% else %}{{ last.track | escape }}{% endif %}</h2>
 		<p>{{ last.artist | escape }}</p>
-		<p><small>{{ last.album | escape }} · <time datetime="{{ last.date | isoInstant }}">{{ last.date | humanDate }}, {{ last.date | postTime }}</time></small></p>
+		<p><small>{% if last.album %}{{ last.album | escape }} · {% endif %}<time datetime="{{ last.date | isoInstant }}">{{ last.date | humanDate }}, {{ last.date | postTime }}</time></small></p>
 	</div>
 </section>
-<h2>Albums this month</h2>
+{%- endif %}
+{%- if listening.albums.size > 0 %}
+<h2>Albums {{ listening.heading }}</h2>
 <ul class="albums">
 {%- for album in listening.albums %}
-	<li><img src="{{ album.cover }}" alt="" loading="lazy" eleventy:ignore><b>{{ album.title | escape }}</b><span>{{ album.artist | escape }}</span><small>{{ album.plays }} plays</small></li>
+	<li>{% if album.cover %}<img src="{{ album.cover | escape }}" alt="">{% endif %}<b>{{ album.title | escape }}</b><span>{{ album.artist | escape }}</span><small>{{ album.plays }} play{% unless album.plays == "1" %}s{% endunless %}</small></li>
 {%- endfor %}
 </ul>
-<h2>Artists this month</h2>
+{%- endif %}
+{%- if listening.artists.size > 0 %}
+<h2>Artists {{ listening.heading }}</h2>
 <ol class="artists">
 {%- for artist in listening.artists %}
-	<li style="--share:{{ artist.percent }}%"><b>{{ artist.name | escape }}</b><span>{{ artist.plays }} plays</span></li>
+	<li style="--share:{{ artist.percent }}%"><b>{{ artist.name | escape }}</b><span>{{ artist.plays }} play{% unless artist.plays == "1" %}s{% endunless %}</span></li>
 {%- endfor %}
 </ol>
-<p>{{ listening.month.plays }} plays this month, by {{ listening.month.artists }} artists.</p>
+<p>{{ listening.totals.plays }} play{% unless listening.totals.plays == "1" %}s{% endunless %} {{ listening.within }}, by {{ listening.totals.artists }} artist{% unless listening.totals.artists == "1" %}s{% endunless %}.</p>
+{%- endif %}
+{%- if listening.recent.size > 0 %}
 <h2>Lately</h2>
 {%- assign days = listening.recent | groupByDay %}
 <div class="stream plays">
@@ -84,9 +95,12 @@ tags: page
 		<h3 class="day-date"><b>{{ day.day }}</b> <span>{{ day.weekday }}</span> <span>{{ day.month }} {{ day.year }}</span></h3>
 		<ul class="rows">
 		{%- for item in day.posts %}
-			<li><img src="{{ item.cover }}" alt="" loading="lazy" eleventy:ignore><p><a href="{{ item.url }}">{{ item.track | escape }}</a><small>{{ item.artist | escape }} · {{ item.album | escape }}</small></p><time datetime="{{ item.date | isoInstant }}">{{ item.date | postTime }}</time></li>
+			<li>{% if item.cover %}<img src="{{ item.cover | escape }}" alt="">{% endif %}<p>{% if item.url %}<a href="{{ item.url | escape }}">{{ item.track | escape }}</a>{% else %}<b>{{ item.track | escape }}</b>{% endif %}<small>{{ item.artist | escape }}{% if item.album %} · {{ item.album | escape }}{% endif %}</small></p><time datetime="{{ item.date | isoInstant }}">{{ item.date | postTime }}</time></li>
 		{%- endfor %}
 		</ul>
 	</section>
 {%- endfor %}
 </div>
+{%- elsif listening.artists.size == 0 %}
+<p>Nothing played yet.</p>
+{%- endif %}

@@ -1,22 +1,10 @@
 // The owner's YouTube channel, collected by @rmdes/indiekit-endpoint-youtube.
-import Fetch from "@11ty/eleventy-fetch";
-import { read, webUrl } from "../_11ty/indiekitData.js";
+import { read, readable, webUrl } from "../_11ty/indiekitData.js";
 import { loadSiteConfig } from "../_11ty/siteConfig.js";
 import { sitePages } from "../_11ty/sitePages.js";
 
 const site = loadSiteConfig();
 const count = (number) => (number ?? 0).toLocaleString(site.locale);
-
-// The build copies a picture it can read to the site. One it cannot is left out:
-// its address on the page would send every visitor to YouTube.
-const readable = async (url) => {
-	try {
-		await Fetch(url, { type: "buffer", duration: "1d", fetchOptions: { signal: AbortSignal.timeout(30_000) } });
-		return url;
-	} catch {
-		return;
-	}
-};
 
 export default async function () {
 	if (!sitePages(site).defaults.has("/channel/")) return {};
