@@ -1,0 +1,66 @@
+---
+title: Interactions
+permalink: /interactions/
+layout: layouts/pagealign.liquid
+description: Replies, likes and reposts from other sites.
+tags: page
+eleventyImport:
+  collections: ["post"]
+---
+{% css %}
+.heard-days .rows { margin: 0; padding: 0; list-style: none; }
+.heard-days .rows li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0 0.75rem; padding-block: 0.85rem; overflow-wrap: anywhere; }
+.heard-days .rows li + li { border-top: 1px solid var(--c-border); }
+.heard-days .rows li:first-child { padding-top: 0; }
+.heard-days .rows .z-icon { margin-top: 0.2em; color: var(--c-link); }
+.heard-days .rows p { margin: 0; }
+.heard-days .rows a { text-decoration: none; }
+.heard-days .rows a:hover { text-decoration: underline; }
+.heard-days .rows .about { color: var(--c-link); text-decoration: underline; }
+.heard-days .said { margin-top: 0.35rem !important; font-size: 1.125em; }
+.heard-days .faces { display: flex; flex-wrap: wrap; margin-top: 0.5rem; }
+.heard-days .faces img { display: block; width: 2.25rem; height: 2.25rem; margin-inline-end: -0.4rem; border: 2px solid var(--card-bg); border-radius: 50%; object-fit: cover; }
+{%- if site.theme.look != "daybook" %}
+.heard-days, .heard-days .day { display: block; }
+.heard-days .day-date { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; gap: 0.3em; margin: 0 0 1rem; font-size: 1.25rem; }
+.heard-days .day-date b { order: 1; font-weight: inherit; }
+.heard-days .day-date span ~ span { order: 2; }
+{%- endif %}
+{%- if site.theme.look == "blocks" %}
+.heard-days .day { padding: 1.25rem; background-color: var(--card-bg); }
+.heard-days .day + .day { margin-top: var(--gap); }
+{%- elsif site.theme.look == "front" %}
+.heard-days .day { border-top: var(--rule); padding-top: 0.75rem; }
+.heard-days .day + .day { margin-top: 1.5rem; }
+{%- else %}
+.heard-days .day { padding-bottom: 2rem; }
+{%- endif %}
+{% endcss %}
+{%- assign heard = webmentions | interactions: 100 %}
+{%- if heard.size > 0 %}
+{%- assign days = heard | groupByDay %}
+<div class="stream heard-days">
+{%- for day in days %}
+	<section class="day">
+		<h2 class="day-date"><b>{{ day.day }}</b> <span>{{ day.weekday }}</span> <span>{{ day.month }} {{ day.year }}</span></h2>
+		<ul class="rows">
+		{%- for item in day.posts %}{% assign itemIcon = item.icon %}
+			{%- assign about = collections.post | postAt: item.target %}
+			{%- capture aboutText %}{% if about.data.title_isReal %}{{ about.data.title }}{% elsif about %}{{ about.templateContent | ogPlain | ogTruncate: 60 }}{% endif %}{% endcapture %}
+			{%- assign others = item.people.size | minus: 1 %}
+			<li>{% icon itemIcon %}<div>
+				<p><b>{% if item.first.url %}<a href="{{ item.first.url | escape }}">{% endif %}{% if item.first.author.name %}{{ item.first.author.name | escape }}{% else %}{{ item.first.url | hostnameFromUrl | escape }}{% endif %}{% if item.first.url %}</a>{% endif %}</b>{% if others > 0 %} and {{ others }} other{% unless others == 1 %}s{% endunless %}{% endif %} {{ item.verb }} {% if about %}<a class="about" href="{{ about.url }}">{% if about.data.title_isReal %}{{ aboutText | escape }}{% elsif aboutText != "" %}“{{ aboutText | replace: ".…", "…" | escape }}”{% else %}{{ about.data.postType | typeLabel | downcase }}{% endif %}</a>{% else %}<a href="{{ item.target | localUrl | escape }}">{{ item.target | prettyUrl | escape }}</a>{% endif %}</p>
+				{%- if item.own and item.first.content.text %}
+				<p class="said">{{ item.first.content.text | ogTruncate: 280 | escape }}</p>
+				{%- elsif others > 0 %}
+				<div class="faces">{% for person in item.people limit: 12 %}{% render "webmention-avatar.liquid", webmention: person, imageClass: "face" %}{% endfor %}</div>
+				{%- endif %}
+			</div></li>
+		{%- endfor %}
+		</ul>
+	</section>
+{%- endfor %}
+</div>
+{%- else %}
+<p>No responses yet.</p>
+{%- endif %}
