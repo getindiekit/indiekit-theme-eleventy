@@ -75,26 +75,28 @@ facepiles are resolved at view time by `v1.indieweb-avatar.11ty.dev`.
 
 ## The demo site
 
-The photos in `demo/media/`, and in the screenshots, are from
-[Unsplash](https://unsplash.com/license), under its licence:
+The pictures, the film and the recording in `demo/media/` are resized or shortened
+from these originals:
 
-| Photo | Photographer |
-|---|---|
-| [`canal.jpg`](https://unsplash.com/photos/agkblvPff5U) | Linh Nguyen |
-| [`teapot.jpg`](https://unsplash.com/photos/hGO27G5tZJ8) | Vee O |
-| [`clock.jpg`](https://unsplash.com/photos/8hgm6mKK04U) | petradr |
-| [`camera.jpg`](https://unsplash.com/photos/irUQaBK3ydI) | Nicola Perantoni |
-| [`letters.jpg`](https://unsplash.com/photos/B6yDtYs2IgY) | Joanna Kosinska |
-| [`london.jpg`](https://unsplash.com/photos/xS_RzdD5CFE) | Vadim Sherbakov |
-| [`hills.jpg`](https://unsplash.com/photos/Kt5hRENuotI) | Andrew Ridley |
-| [`rails.jpg`](https://unsplash.com/photos/vCqmY3bfqfo) | Tiago Gerken |
-| [`stars.jpg`](https://unsplash.com/photos/55xd_uiUYEE) | ahmadreza sajadi |
-| [`typewriter.jpg`](https://unsplash.com/photos/E0Spm6XXn2Y) | Sergey Zolkin |
+| File | What | By | Licence |
+|---|---|---|---|
+| [`portrait-1836.jpg`](https://commons.wikimedia.org/wiki/File:Ada_Lovelace.jpg) | Ada Lovelace, detail of a painting, 1836 | Margaret Sarah Carpenter | Public domain |
+| [`portrait-1832.jpg`](https://commons.wikimedia.org/wiki/File:Ada_Byron_aged_seventeen_(1832).jpg) | Ada Byron at seventeen, 1832 | Unknown | Public domain |
+| [`portrait-1840.jpg`](https://commons.wikimedia.org/wiki/File:Ada_Lovelace_portrait_circa_1840.jpg) | Ada Lovelace, about 1840 | Unknown | Public domain |
+| [`daguerreotype.jpg`](https://commons.wikimedia.org/wiki/File:Ada_Byron_daguerreotype_by_Antoine_Claudet_1843_or_1850_-_cropped.png) | Ada Lovelace, daguerreotype, 1843 or 1850 | Antoine Claudet | Public domain |
+| [`diagram.jpg`](https://commons.wikimedia.org/wiki/File:Diagram_for_the_computation_of_Bernoulli_numbers.jpg) | The table of Note G, 1843 | Ada Lovelace | Public domain |
+| [`engine-plan.jpg`](https://commons.wikimedia.org/wiki/File:Babbage_Analytical_Engine_Plan_1840_CHM.agr.jpg) | Plan of the Analytical Engine, 1840 | Photo: ArnoldReinhold | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [`engine-columns.jpg`](https://commons.wikimedia.org/wiki/File:Babbage_Difference_Engine_Detail_(6224956233).jpg) | Difference Engine No. 2, detail | Don DeBold | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [`difference-engine.jpg`](https://commons.wikimedia.org/wiki/File:Cranking_the_Difference_Engine_(5119474042).jpg) | Difference Engine No. 2 at work | Steve Jurvetson | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [`jacquard-loom.jpg`](https://commons.wikimedia.org/wiki/File:A_Jacquard_loom_showing_information_punchcards,_National_Museum_of_Scotland.jpg) | Jacquard loom, National Museum of Scotland | Stephencdickson | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [`carpets.mp4`](https://commons.wikimedia.org/wiki/File:Computer(tapijten)_Weeknummer_66-18_-_Open_Beelden_-_23025.ogv) | Computer (tapijten), 1966, first 54 seconds | Netherlands Institute for Sound and Vision | [CC BY-SA 3.0 NL](https://creativecommons.org/licenses/by-sa/3.0/nl/) |
+| `carpets.jpg` | A frame of the same film | The same | CC BY-SA 3.0 NL |
+| [`babbage-on-lovelace.mp3`](https://archive.org/details/life_of_a_philosopher_1909_librivox) | Passages from the Life of a Philosopher, chapter VIII, 110 seconds | Charles Babbage, read for LibriVox | Public domain |
 
-The portrait of Ada Lovelace (`ada.jpg`) is by Alfred Edward Chalon, about
-1840, and is in the public domain. The posts are not Lovelace's words: they were
-written for the demo, as were the people who reply. The video, the melody and
-the faces were generated for it.
+The posts are about Ada Lovelace and not by her. Her own words are in quotation
+marks, and [`demo/SOURCES.md`](demo/SOURCES.md) says where each of them, and each
+fact, comes from. The people who reply are samples. Their pictures and the mark of
+the demo were drawn for it.
 
 ## What this port adds
 

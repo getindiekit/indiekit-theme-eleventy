@@ -56,7 +56,7 @@ tags: page
 	h2, h3 { break-after: avoid; }
 }
 {% endcss %}
-{%- if site.author.name != blank %}
+{%- if site.author.name != blank and sampleData == nil %}
 <p class="cv-contact"><b>{{ site.author.name | escape }}</b><br>
 	{%- if site.author.jobTitle != blank %}{{ site.author.jobTitle | escape }} · {% endif %}{% if site.author.locality != blank %}{{ site.author.locality | escape }} · {% endif %}{% if site.author.email != blank %}{{ site.author.email | escape }} · {% endif %}{{ site.author.url | default: site.url | prettyUrl | escape }}</p>
 {%- endif %}
@@ -108,8 +108,4 @@ tags: page
 {%- if cv.interests.size > 0 %}
 <h2>Interests</h2>
 {% include "partials/cv-lists.liquid", lists: cv.interests %}
-{%- endif %}
-{%- assign entries = cv.experience.size | plus: cv.projects.size | plus: cv.skills.size | plus: cv.education.size | plus: cv.languages.size | plus: cv.interests.size %}
-{%- if entries == 0 %}
-<p>Nothing here yet.</p>
 {%- endif %}

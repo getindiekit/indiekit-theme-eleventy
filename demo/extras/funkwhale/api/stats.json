@@ -1,0 +1,56 @@
+{
+  "summary": {
+    "month": {
+      "totalPlays": 60,
+      "uniqueArtists": 4
+    },
+    "all": {
+      "totalPlays": 60,
+      "uniqueArtists": 4
+    }
+  },
+  "topArtists": {
+    "month": [
+      {
+        "name": "Kraftwerk",
+        "playCount": 24
+      },
+      {
+        "name": "J. S. Bach",
+        "playCount": 18
+      },
+      {
+        "name": "Wendy Carlos",
+        "playCount": 12
+      },
+      {
+        "name": "Daphne Oram",
+        "playCount": 6
+      }
+    ],
+    "all": []
+  },
+  "topAlbums": {
+    "month": [
+      {
+        "title": "Computer World",
+        "artist": "Kraftwerk",
+        "playCount": 24,
+        "coverUrl": null
+      },
+      {
+        "title": "The Well-Tempered Clavier",
+        "artist": "J. S. Bach",
+        "playCount": 18,
+        "coverUrl": null
+      },
+      {
+        "title": "Switched-On Bach",
+        "artist": "Wendy Carlos",
+        "playCount": 12,
+        "coverUrl": null
+      }
+    ],
+    "all": []
+  }
+}

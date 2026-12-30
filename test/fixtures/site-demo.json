@@ -1,21 +1,21 @@
 {
   "indiekit": "http://localhost:3000",
   "author": {
-    "name": "Ada Lovelace",
+    "name": "Sam Example",
     "url": "http://localhost:8080/",
     "photo": "",
-    "note": "Writing about analytical engines, notation, and why publishing on your own site first still matters.",
-    "pronoun": "she/her",
-    "jobTitle": "Mathematician",
+    "note": "Writing about bread, bicycles, and why publishing on your own site first still matters.",
+    "pronoun": "they/them",
+    "jobTitle": "Baker",
     "locality": "London",
     "country": "England",
-    "org": "Analytical Society",
-    "email": "ada@example.com",
+    "org": "Example Bakery",
+    "email": "sam@example.com",
     "keyUrl": "https://example.com/pgp.txt",
-    "fediverse": "@ada@example.social",
+    "fediverse": "@sam@example.social",
     "me": [
       "https://github.com/example",
-      "https://example.social/@ada",
+      "https://example.social/@sam",
       "https://bsky.app/profile/example.com"
     ]
   },

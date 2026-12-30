@@ -4971,6 +4971,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadSiteConfig, validateTheme } from "../_11ty/siteConfig.js";
 import { DEFAULT_LOOK, LOOKS, themeDefaults } from "../_11ty/looks.js";
+import { EXTRA_PAGES } from "../_11ty/sitePages.js";
 
 const THEME_DEFAULTS = themeDefaults("blocks");
 
@@ -5343,8 +5344,13 @@ check("the demo is a whole site: its own posts and Now page, and every photo and
     writeFileSync(responses, readFileSync("demo/webmentions.json", "utf8").replaceAll("http://localhost:8080", "https://demo.example"));
     execFileSync(process.execPath, ["node_modules/.bin/eleventy", `--output=${outDir}`, "--quiet"], {
       stdio: "pipe",
-      env: { ...process.env, THEME_SAMPLE_POSTS: "demo", SITE_FIXTURE: `demo/site.json,${address}`, WEBMENTIONS_FIXTURE: responses },
+      env: { ...process.env, THEME_SAMPLE_POSTS: "demo", SITE_FIXTURE: `demo/site.json,${address}`, WEBMENTIONS_FIXTURE: responses, EXTRAS_FIXTURE: "demo/extras" },
     });
+    for (const { slug } of Object.values(EXTRA_PAGES)) {
+      const html = readFileSync(`${outDir}/${slug}/index.html`, "utf8");
+      assert.match(html, /Sample data: on your own site/, slug);
+      assert.doesNotMatch(html, /setup-help/, `${slug} has nothing to show`);
+    }
     assert.match(readFileSync(`${outDir}/index.html`, "utf8"), /<a rel="author" href="https:\/\/demo\.example\/">/, "the owner's link is not the site's address");
     for (const file of globSync(`${outDir}/**/*.{html,xml,json}`)) {
       assert.ok(!readFileSync(file, "utf8").includes("localhost"), `${file}: a localhost address on a deployed site`);
@@ -5352,7 +5358,7 @@ check("the demo is a whole site: its own posts and Now page, and every photo and
     const pages = globSync(`${outDir}/*/fixture-*/index.html`);
     assert.equal(pages.length, globSync("content/*/fixture-demo-*.md").length - 1, "not the demo's posts, or not all of them");
     assert.ok(pages.every((file) => file.includes("/fixture-demo-")), "a test fixture is in the demo");
-    assert.match(readFileSync(`${outDir}/now/index.html`, "utf8"), /everything Mary recommends/i);
+    assert.match(readFileSync(`${outDir}/now/index.html`, "utf8"), /New here\?/);
     for (const file of [...pages, `${outDir}/index.html`]) {
       const own = readFileSync(file, "utf8").matchAll(/<(?:img|video|audio|source)\b[^>]*?\s(?:src|poster)="(?!https?:|data:)([^"]+)"/g);
       for (const [, url] of own) {
@@ -5364,8 +5370,8 @@ check("the demo is a whole site: its own posts and Now page, and every photo and
     const images = globSync(`${outDir}/pagefind/fragment/*`).map(
       (file) => gunzipSync(readFileSync(file)).toString().match(/"image":"([^"]+)"/)?.[1] ?? "",
     );
-    assert.ok(images.some((url) => url.includes("canal")), "no search result has a picture");
-    assert.deepEqual(images.filter((url) => /ada\.jpg|avatars/.test(url)), [], "a search result shows a portrait");
+    assert.ok(images.some((url) => url.includes("jacquard-loom")), "no search result has a picture");
+    assert.deepEqual(images.filter((url) => /indiekit-demo|avatars/.test(url)), [], "a search result shows a portrait");
     for (const { "wm-target": target } of JSON.parse(readFileSync("demo/webmentions.json", "utf8")).children) {
       assert.ok(existsSync(`${outDir}${new URL(target).pathname}index.html`), `a webmention for ${target}, which is not a post`);
     }
@@ -5376,13 +5382,32 @@ check("the demo is a whole site: its own posts and Now page, and every photo and
   }
 });
 
+check("the demo is sourced: quotations, pictures and links are what they say", () => {
+  const sources = readFileSync("demo/SOURCES.md", "utf8");
+  const credits = readFileSync("CREDITS.md", "utf8");
+  for (const file of globSync("content/*/fixture-demo-*.md")) {
+    const body = readFileSync(file, "utf8");
+    const name = file.replace(/^content\//, "").replace("fixture-demo-", "").replace(".md", "");
+    if (/^> /m.test(body)) assert.ok(sources.includes(`| ${name} | “`), `${name} has a quotation without a source`);
+    assert.doesNotMatch(body, /\.example\b/, `${name} links to a site that does not exist`);
+  }
+  for (const file of globSync("demo/media/*.{jpg,mp3,mp4}")) assert.ok(credits.includes(`\`${file.split("/").pop()}\``), `${file} is not in CREDITS.md`);
+  for (const { author } of JSON.parse(readFileSync("demo/webmentions.json", "utf8")).children) assert.match(author.name, /^Sample visitor \d+$/);
+});
+
+check("the code in the demo's article gives the numbers of Bernoulli", () => {
+  const [, code] = /```js\n([\s\S]*?)```/.exec(readFileSync("content/articles/fixture-demo-note-g.md", "utf8"));
+  const numbers = new Function(`${code}; return numbersOfBernoulli(6);`)();
+  [1 / 6, -1 / 30, 1 / 42, -1 / 30, 5 / 66, -691 / 2730].forEach((expected, i) => assert.ok(Math.abs(numbers[i] - expected) < 1e-12, `number ${i + 1} is ${numbers[i]}`));
+});
+
 check("SITE_FIXTURE accepts a comma-separated list, merged left to right", () => {
   // The demo scripts stack the sample identity with a theme variant. Both
   // halves must land: the author from the first file, the scheme from the second.
   const outDir = "_site-fixturelist-check";
   try {
     const built = buildWithFixture("test/fixtures/site-demo.json,test/fixtures/theme-light.json", outDir);
-    assert.match(built.html, /Ada Lovelace/, "the identity fixture did not apply");
+    assert.match(built.html, /Sam Example/, "the identity fixture did not apply");
     assert.match(built.html, /<html[^>]* data-scheme="light"/, "the theme fixture did not apply on top");
   } finally {
     rmSync(outDir, { recursive: true, force: true });

@@ -1,17 +1,19 @@
 ---
 title: Now
 permalink: /now/
-summary: Indexing my notes on the engine, and reading everything Mary recommends.
+summary: What this demo shows at the moment.
 ---
 
-## Working on
+This is a page rather than a post: it has no date, and you change it when something changes. Many personal sites have [a page like this](https://nownownow.com/about).
 
-An index for the notes on the engine, so that the last one can finally be found first.
+## New here?
 
-## Reading
+Start with [how this demo works](/articles/fixture-demo-this-demo/).
 
-Everything Mary recommends. The pile is now taller than the lamp.
+## About the subject
 
-## Looking forward to
+The posts are about Ada Lovelace. Read [who she was](/articles/fixture-demo-who-was-ada/) and [why she is the subject](/articles/fixture-demo-overlooked/).
 
-Turin in the spring, and [Homebrew Website Club](/events/fixture-demo-homebrew/) in January.
+## Coming up
+
+[Homebrew Website Club](/events/fixture-demo-homebrew/), online, on 20 January 2027.

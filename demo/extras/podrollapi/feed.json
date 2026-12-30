@@ -1,0 +1,150 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Podroll",
+  "items": [
+    {
+      "id": "08ef2deac07d28d810563afd47b3d0035621fe6c",
+      "url": "https://changelog.com/podcast/696",
+      "title": "Cooking for other cooks (Interview)",
+      "date_published": "2026-12-17T20:00:00.000Z",
+      "authors": [
+        {
+          "name": "The Changelog"
+        }
+      ],
+      "content_text": "Cooking for other cooks (Interview)",
+      "attachments": [
+        {
+          "url": "https://op3.dev/e/https://pscrb.fm/rss/p/https://cdn.changelog.com/uploads/podcast/696/the-changelog-696.mp3",
+          "mime_type": "audio/mpeg"
+        }
+      ]
+    },
+    {
+      "id": "5a86a2fff36ca2a061e64f4e1b698828c68eef9c",
+      "url": "https://changelog.com/podcast/695",
+      "title": "Let Detail sweat the details (Interview)",
+      "date_published": "2026-12-15T21:00:00.000Z",
+      "authors": [
+        {
+          "name": "The Changelog"
+        }
+      ],
+      "content_text": "Let Detail sweat the details (Interview)",
+      "attachments": [
+        {
+          "url": "https://op3.dev/e/https://pscrb.fm/rss/p/https://cdn.changelog.com/uploads/podcast/695/the-changelog-695.mp3",
+          "mime_type": "audio/mpeg"
+        }
+      ]
+    },
+    {
+      "id": "7b0ec3ab5cb32a4eb9cd0fc778b1eae31d9c9599",
+      "url": "https://shoptalkshow.com/745/",
+      "title": "745: ShopTalk Season Ender Holiday Spectacular",
+      "date_published": "2026-12-14T09:53:54.000Z",
+      "authors": [
+        {
+          "name": "ShopTalk"
+        }
+      ],
+      "content_text": "745: ShopTalk Season Ender Holiday Spectacular",
+      "attachments": [
+        {
+          "url": "https://cdn.simplecast.com/media/audio/transcoded/2f3c0314-dd01-4f5a-9961-8e71ed7860a7/167887a0-ac00-4cf9-bc69-b5ca845997db/episodes/audio/group/7331c71e-5894-46a4-af5b-a3d92c4926fd/group-item/50eac35e-19b5-4a97-8dcd-855d0a4f098a/128_default_tc.mp3?nocache",
+          "mime_type": "audio/mpeg"
+        }
+      ]
+    },
+    {
+      "id": "76acf3429ccf371eb07d9e97ba4ffd88e2c3efa7",
+      "url": "https://shoptalkshow.com/744/",
+      "title": "744: Daily Driver Apps, Copilot vs VS Studio, and npm on CodePen",
+      "date_published": "2026-12-07T09:10:52.000Z",
+      "authors": [
+        {
+          "name": "ShopTalk"
+        }
+      ],
+      "content_text": "744: Daily Driver Apps, Copilot vs VS Studio, and npm on CodePen",
+      "attachments": [
+        {
+          "url": "https://cdn.simplecast.com/media/audio/transcoded/2f3c0314-dd01-4f5a-9961-8e71ed7860a7/167887a0-ac00-4cf9-bc69-b5ca845997db/episodes/audio/group/b166add5-8982-4361-88f6-c596a46f163d/group-item/a442e58f-ff23-4c65-bfcc-d4f37e75082d/128_default_tc.mp3?nocache",
+          "mime_type": "audio/mpeg"
+        }
+      ]
+    },
+    {
+      "id": "5dc5458bd40b4270d95553699ee4770e01dfa10a",
+      "url": "https://changelog.com/podcast/694",
+      "title": "My wife made me build this (Interview)",
+      "date_published": "2026-12-03T20:00:00.000Z",
+      "authors": [
+        {
+          "name": "The Changelog"
+        }
+      ],
+      "content_text": "My wife made me build this (Interview)",
+      "attachments": [
+        {
+          "url": "https://op3.dev/e/https://pscrb.fm/rss/p/https://cdn.changelog.com/uploads/podcast/694/the-changelog-694.mp3",
+          "mime_type": "audio/mpeg"
+        }
+      ]
+    },
+    {
+      "id": "0c0b5417458543f4dd1282f98e9a5e259560857f",
+      "url": "https://shoptalkshow.com/743/",
+      "title": "743: ADHD-Driven Work, Storybook, and MCPs vs API’s",
+      "date_published": "2026-11-30T09:17:39.000Z",
+      "authors": [
+        {
+          "name": "ShopTalk"
+        }
+      ],
+      "content_text": "743: ADHD-Driven Work, Storybook, and MCPs vs API’s",
+      "attachments": [
+        {
+          "url": "https://cdn.simplecast.com/media/audio/transcoded/2f3c0314-dd01-4f5a-9961-8e71ed7860a7/167887a0-ac00-4cf9-bc69-b5ca845997db/episodes/audio/group/c4c5be00-d874-48c9-b7b7-5e70a12b8df2/group-item/77a201e7-233b-48e0-b480-a45e7fce0324/128_default_tc.mp3?nocache",
+          "mime_type": "audio/mpeg"
+        }
+      ]
+    },
+    {
+      "id": "4bff15019b7cb034a9d728d11d19d906a601fb5b",
+      "url": "https://changelog.com/podcast/693",
+      "title": "Warp bets on the software factory (Interview)",
+      "date_published": "2026-11-24T20:00:00.000Z",
+      "authors": [
+        {
+          "name": "The Changelog"
+        }
+      ],
+      "content_text": "Warp bets on the software factory (Interview)",
+      "attachments": [
+        {
+          "url": "https://op3.dev/e/https://pscrb.fm/rss/p/https://cdn.changelog.com/uploads/podcast/693/the-changelog-693.mp3",
+          "mime_type": "audio/mpeg"
+        }
+      ]
+    },
+    {
+      "id": "dcddf111163ca58397070280c4a79734295d184b",
+      "url": "https://shoptalkshow.com/742/",
+      "title": "742: WebMCP, Modern Web Guidance, and More with Paul Kinlan from Google",
+      "date_published": "2026-11-23T09:00:41.000Z",
+      "authors": [
+        {
+          "name": "ShopTalk"
+        }
+      ],
+      "content_text": "742: WebMCP, Modern Web Guidance, and More with Paul Kinlan from Google",
+      "attachments": [
+        {
+          "url": "https://cdn.simplecast.com/media/audio/transcoded/2f3c0314-dd01-4f5a-9961-8e71ed7860a7/167887a0-ac00-4cf9-bc69-b5ca845997db/episodes/audio/group/0bfaea01-0da7-4748-aac7-5c03643d221b/group-item/3050f0b1-18a4-4a79-ac54-2630f715afe1/128_default_tc.mp3?nocache",
+          "mime_type": "audio/mpeg"
+        }
+      ]
+    }
+  ]
+}

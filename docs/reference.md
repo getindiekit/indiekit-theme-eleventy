@@ -108,6 +108,10 @@ and adds a page for each, in this order in the menu (`comments` has none):
 
 A page of yours with the same slug replaces the theme's.
 
+Until a plugin has something to show, its page says how to set it up, or that
+Indiekit did not answer. Everyone can see that text, but the page is `noindex` and
+left out of the sitemap until it has data. The text is in `_11ty/setupHelp.js`.
+
 Each build reads what the plugins publish from `indiekit`, or from `url` when that
 is empty. If the build reaches Indiekit at another address, such as a container
 name, set it in the `INDIEKIT_DATA_URL` environment variable. When Indiekit does
@@ -227,18 +231,21 @@ place and renders none of them. Uploads land in `content/media/` and are served 
 
 ### Previewing the demo site
 
-`npm run demo` builds a whole site for a made-up owner, so that you can look at
+`npm run demo` builds a whole site about Ada Lovelace, so that you can look at
 every part of the theme without publishing anything:
 
 - `content/*/fixture-demo-*.md`: 41 posts of all twelve types, and a Now page.
 - `demo/site.json`: the owner's details. They are merged over
   `_data/site.json`, which is not changed.
-- `demo/webmentions.json`: likes, reposts, replies and RSVPs from other people,
+- `demo/webmentions.json`: likes, reposts, replies and RSVPs from sample visitors,
   read from disk instead of webmention.io.
+- `demo/extras/`: what the optional plugins would answer, so that their pages have
+  something to show. `EXTRAS_FIXTURE` names the directory.
 - `demo/media/`: the photos, the video and the audio, served at `/media/`.
+- `demo/SOURCES.md`: where every quotation and fact in the posts comes from.
 
 It builds into `_site-demo/`, so it never mixes with your own `_site/`. Start
-with `/articles/fixture-demo-letter/`, which has a bit of everything. Keep
+with `/articles/fixture-demo-note-g/`, which has a bit of everything. Keep
 `site.url` as it is: the webmentions point at `http://localhost:8080`, and
 would match no post at another address.
 

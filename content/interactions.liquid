@@ -64,6 +64,6 @@ eleventyImport:
 	</section>
 {%- endfor %}
 </div>
-{%- else %}
+{%- elsif webmentions.count > 0 %}
 <p>No responses yet.</p>
 {%- endif %}
