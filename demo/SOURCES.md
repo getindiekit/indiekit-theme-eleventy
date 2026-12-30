@@ -15,6 +15,9 @@ on 30 December 2026. When you change a post, change its rows here.
 | M | [Clay Mathematics Institute, Ada Lovelace's Mathematical Papers](https://www.claymath.org/online-resources/ada-lovelaces-mathematical-papers/) |
 | F | [Eugene Eric Kim and Betty Alexandra Toole, Ada and the First Computer, Scientific American, 1999](https://www.cs.virginia.edu/~robins/Ada_and_the_First_Computer.pdf) |
 | A | [MacTutor, University of St Andrews, Lovelace](https://mathshistory.st-andrews.ac.uk/Biographies/Lovelace/) |
+| D | [Allan G. Bromley, Difference and Analytical Engines, in Computing Before Computers, 1990](https://ed-thelen.org/comp-hist/CBC-Ch-02.pdf) |
+| L | [Lemelson-MIT, Ada Lovelace](https://lemelson.mit.edu/resources/ada-lovelace) |
+| H | [Ada Information Clearinghouse, sources on the history of the language](http://archive.adaic.com/pol-hist/history/holwg-93/8.htm) |
 | K | [Wikipedia, Ada Lovelace](https://en.wikipedia.org/wiki/Ada_Lovelace) |
 
 Her letters are quoted from Stephen Wolfram’s article, which quotes the originals.
@@ -54,8 +57,12 @@ Her letters are quoted from Stephen Wolfram’s article, which quotes the origin
 | articles/overlooked | Ill for much of her last nine years | W |
 | articles/overlooked | Bowden reprints the notes, 1953; Turing, 1950 | K, W |
 | articles/overlooked | Ada, the language of the Department of Defense | W, K |
-| articles/overlooked | MIL-STD-1815; Ada Lovelace Day since 2009; New York Times, March 2018 | K |
-| articles/first-programmer | Babbage’s programs of 1837 to 1840; Bromley | K; F for Babbage |
+| articles/overlooked | Named Ada in 1979 | L |
+| articles/overlooked | The number of the standard, MIL-STD-1815 | H, K |
+| articles/overlooked | Ada Lovelace Day on the second Tuesday of October | L, K |
+| articles/overlooked | Ada Lovelace Day since 2009; New York Times, March 2018 | K only: the newspapers it names could not be opened to check |
+| articles/first-programmer | Babbage’s programs before 1843, most of them unpublished | D, F |
+| articles/first-programmer | Bromley’s view of Note G, and the bug she found | D |
 | articles/first-programmer | First to put the idea clearly, and seems to have seen further than Babbage | C |
 | photos/daguerreotype | Claudet, London, about 1843; the only known photographs | B |
 | photos/engine-plan | Dated 1840 | the picture’s page |
