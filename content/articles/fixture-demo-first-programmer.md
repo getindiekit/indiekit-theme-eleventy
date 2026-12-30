@@ -12,7 +12,7 @@ Ada Lovelace is often called the first computer programmer. Historians do not ag
 
 ## Against
 
-Babbage had written programs for the Analytical Engine himself, between 1837 and 1840, and left them unpublished. The historian Allan Bromley held that he also prepared the one in Note G for her. Eugene Eric Kim and Betty Alexandra Toole, her biographer, also write that [Babbage wrote the first programs](https://www.cs.virginia.edu/~robins/Ada_and_the_First_Computer.pdf), though none as complex as hers. [Wikipedia lists the main views](https://en.wikipedia.org/wiki/Ada_Lovelace#Controversy_over_contribution).
+Babbage had written programs for the Analytical Engine himself, years before her paper, and left most of them unpublished. The historian Allan Bromley held that [he also prepared the one in Note G for her](https://ed-thelen.org/comp-hist/CBC-Ch-02.pdf), though she found a bug in it. Eugene Eric Kim and Betty Alexandra Toole, her biographer, also write that [Babbage wrote the first programs](https://www.cs.virginia.edu/~robins/Ada_and_the_First_Computer.pdf), though none as complex as hers. [Wikipedia lists the main views](https://en.wikipedia.org/wiki/Ada_Lovelace#Controversy_over_contribution).
 
 ## For
 

@@ -13,7 +13,7 @@ The paper that Ada Lovelace is known for carried only her initials. She wrote to
 
 Her notes came back into print in 1953, when Bertram Bowden added them to *Faster than Thought*, a book about the new electronic computers. Alan Turing had already argued with one of her sentences in 1950, under the heading “Lady Lovelace’s Objection”.
 
-In 1980 the United States Department of Defense approved the reference manual of a programming language named Ada. The number of its standard, MIL-STD-1815, is [the year of her birth](https://en.wikipedia.org/wiki/Ada_Lovelace). Ada Lovelace Day began in 2009, and is held on the second Tuesday of October to make the work of women in science and technology better known. In March 2018 the New York Times printed an obituary for her, 165 years late.
+In 1979 a programming language made for the United States Department of Defense was [named Ada](https://lemelson.mit.edu/resources/ada-lovelace). The number of its standard, [MIL-STD-1815](http://archive.adaic.com/pol-hist/history/holwg-93/8.htm), is the year of her birth. Ada Lovelace Day began in 2009, and is held on the second Tuesday of October to make the work of women in science and technology better known. In March 2018 the New York Times printed an obituary for her, 165 years late.
 
 ## Why she is the subject here
 
