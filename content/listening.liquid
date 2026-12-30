@@ -12,6 +12,7 @@ tags: page
 .latest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: end; gap: clamp(1rem, 3cqi, 2rem); }
 .latest img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .latest p { margin: 0; }
+.latest > :only-child { grid-column: 1 / -1; }
 .latest h2.post-title.post-title.post-title { margin: 0.25rem 0; font-size: clamp(1.5rem, 5cqi, 3rem); line-height: 1.05; }
 @media (max-width: 40em) { .latest { grid-template-columns: minmax(0, 1fr); } }
 .latest small, .albums small { color: var(--c-fg-muted); font-size: var(--text-sm); }
@@ -101,6 +102,4 @@ tags: page
 	</section>
 {%- endfor %}
 </div>
-{%- elsif listening.artists.size == 0 %}
-<p>Nothing played yet.</p>
 {%- endif %}

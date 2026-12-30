@@ -1,0 +1,66 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Blogroll",
+  "items": [
+    {
+      "id": "b4b558fa-6a90-4695-84a7-4f0d2f92c422",
+      "url": "https://adactio.com/journal/22898",
+      "title": "Books I read in 2026",
+      "date_published": "2026-12-27T12:13:39.000Z",
+      "authors": [
+        {
+          "name": "Adactio"
+        }
+      ],
+      "content_text": "Books I read in 2026"
+    },
+    {
+      "id": "6bc7f966-81bc-4d16-9b08-8f57b1d624b6",
+      "url": "https://adactio.com/journal/22894",
+      "title": "Blocking bots",
+      "date_published": "2026-12-26T10:51:08.000Z",
+      "authors": [
+        {
+          "name": "Adactio"
+        }
+      ],
+      "content_text": "Blocking bots"
+    },
+    {
+      "id": "23341d5d-86f1-42e6-80e5-31076ffefd49",
+      "url": "https://adactio.com/journal/22891",
+      "title": "When There Are Wolves Again by E. J. Swift",
+      "date_published": "2026-12-22T09:57:32.000Z",
+      "authors": [
+        {
+          "name": "Adactio"
+        }
+      ],
+      "content_text": "When There Are Wolves Again by E. J. Swift"
+    },
+    {
+      "id": "2bbd500f-18d2-4c8c-8916-6f9c1531ad66",
+      "url": "https://adactio.com/journal/22884",
+      "title": "The Wood at Midwinter by Susanna Clarke",
+      "date_published": "2026-12-19T17:36:07.000Z",
+      "authors": [
+        {
+          "name": "Adactio"
+        }
+      ],
+      "content_text": "The Wood at Midwinter by Susanna Clarke"
+    },
+    {
+      "id": "6eb66de5-f37e-48e5-9b42-882438657bea",
+      "url": "https://aaronparecki.com/2026/12/08/12/workload-authorization-grant",
+      "title": "The Workload Authorization Grant: Cross App Access for Agents Without Users",
+      "date_published": "2026-12-08T19:30:00.000Z",
+      "authors": [
+        {
+          "name": "Aaron Parecki"
+        }
+      ],
+      "content_text": "The Workload Authorization Grant: Cross App Access for Agents Without Users"
+    }
+  ]
+}

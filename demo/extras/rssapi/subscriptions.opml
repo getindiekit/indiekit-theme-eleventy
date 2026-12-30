@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>News</title>
+  </head>
+  <body>
+    <outline text="W3C - Blog" type="rss" xmlUrl="https://www.w3.org/blog/feed/" htmlUrl="https://www.w3.org/blog/"/>
+    <outline text="WebKit" type="rss" xmlUrl="https://webkit.org/feed/" htmlUrl="https://webkit.org/"/>
+    <outline text="This Week in the IndieWeb" type="rss" xmlUrl="https://indieweb.org/this-week/feed.xml" htmlUrl="https://indieweb.org/this-week"/>
+  </body>
+</opml>

@@ -4,5 +4,9 @@ layout: layouts/default.liquid
 {%- comment %} Every page that lists things: archive, tags, post types, search. {% endcomment -%}
 <div class="list-page">
 	<h1 class="page-title">{{ title | escape }}</h1>
+	{%- if sampleData %}
+	<p class="page-note" style="margin-block-end: 1.5rem">{% if sampleData.about %}{{ sampleData.about }} {% endif %}Sample data: on your own site, this page shows {{ sampleData.shows }}, with the plugin {{ sampleData.names | join: " or " }}.</p>
+	{%- endif %}
 	{{ content }}
+	{%- if setupHelp %}{% include "partials/setup-help.liquid" %}{% endif %}
 </div>

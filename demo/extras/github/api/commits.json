@@ -1,0 +1,94 @@
+{
+  "commits": [
+    {
+      "sha": "1976a71",
+      "message": "chore: update dependencies",
+      "url": "https://github.com/getindiekit/indiekit/commit/1976a71826f13f61f7fde8f3d7a5fb7ab8597d91",
+      "repo": "getindiekit/indiekit",
+      "repoUrl": "https://github.com/getindiekit/indiekit",
+      "date": "2026-12-29T23:11:27Z",
+      "author": "Paul Robert Lloyd"
+    },
+    {
+      "sha": "cf577f6",
+      "message": "Merge pull request #20 from getindiekit/feat/linkedin",
+      "url": "https://github.com/getindiekit/indiekit-quickstart/commit/cf577f696bc37e173e8e2a7cd42c60a7ae877aec",
+      "repo": "getindiekit/indiekit-quickstart",
+      "repoUrl": "https://github.com/getindiekit/indiekit-quickstart",
+      "date": "2026-12-29T17:50:09Z",
+      "author": "Ricardo"
+    },
+    {
+      "sha": "a3b30b1",
+      "message": "Add linkedin to the optional plugins",
+      "url": "https://github.com/getindiekit/indiekit-quickstart/commit/a3b30b161dc57586dccd587c73414950b07e0525",
+      "repo": "getindiekit/indiekit-quickstart",
+      "repoUrl": "https://github.com/getindiekit/indiekit-quickstart",
+      "date": "2026-12-29T17:42:44Z",
+      "author": "Ricardo"
+    },
+    {
+      "sha": "daaeeba",
+      "message": "Merge pull request #19 from getindiekit/feat/listening",
+      "url": "https://github.com/getindiekit/indiekit-quickstart/commit/daaeeba9c674a2f8b108f947f61ec92198ad76f7",
+      "repo": "getindiekit/indiekit-quickstart",
+      "repoUrl": "https://github.com/getindiekit/indiekit-quickstart",
+      "date": "2026-12-29T17:18:12Z",
+      "author": "Ricardo"
+    },
+    {
+      "sha": "4c91380",
+      "message": "Add funkwhale and lastfm to the optional plugins",
+      "url": "https://github.com/getindiekit/indiekit-quickstart/commit/4c913800d8e01ccfc7e5912d2ddba9d4d3f2b57a",
+      "repo": "getindiekit/indiekit-quickstart",
+      "repoUrl": "https://github.com/getindiekit/indiekit-quickstart",
+      "date": "2026-12-29T17:16:38Z",
+      "author": "Ricardo"
+    },
+    {
+      "sha": "8dc0273",
+      "message": "Merge pull request #19 from getindiekit/feat/listening",
+      "url": "https://github.com/getindiekit/indiekit-theme-eleventy/commit/8dc0273e2cba0496ce03651110cb1787e336faa2",
+      "repo": "getindiekit/indiekit-theme-eleventy",
+      "repoUrl": "https://github.com/getindiekit/indiekit-theme-eleventy",
+      "date": "2026-12-29T17:16:03Z",
+      "author": "Ricardo"
+    },
+    {
+      "sha": "d944a56",
+      "message": "Add a Listening page for the funkwhale and lastfm plugins",
+      "url": "https://github.com/getindiekit/indiekit-theme-eleventy/commit/d944a56f1855913c9da242a755275e1bbab46de1",
+      "repo": "getindiekit/indiekit-theme-eleventy",
+      "repoUrl": "https://github.com/getindiekit/indiekit-theme-eleventy",
+      "date": "2026-12-29T17:11:51Z",
+      "author": "Ricardo"
+    },
+    {
+      "sha": "c00ec90",
+      "message": "Mockup: Listening page with invented data",
+      "url": "https://github.com/getindiekit/indiekit-theme-eleventy/commit/c00ec906fbfeb02c0c6edcd9a66e0f501874ffdf",
+      "repo": "getindiekit/indiekit-theme-eleventy",
+      "repoUrl": "https://github.com/getindiekit/indiekit-theme-eleventy",
+      "date": "2026-12-29T15:40:32Z",
+      "author": "Ricardo"
+    },
+    {
+      "sha": "5ecd388",
+      "message": "Merge pull request #18 from getindiekit/feat/comments",
+      "url": "https://github.com/getindiekit/indiekit-quickstart/commit/5ecd3884b0e5788907e4c5b94a69d0b3f79927ba",
+      "repo": "getindiekit/indiekit-quickstart",
+      "repoUrl": "https://github.com/getindiekit/indiekit-quickstart",
+      "date": "2026-12-29T15:17:55Z",
+      "author": "Ricardo"
+    },
+    {
+      "sha": "8d03f19",
+      "message": "Merge pull request #18 from getindiekit/feat/comments",
+      "url": "https://github.com/getindiekit/indiekit-theme-eleventy/commit/8d03f1910f66c1e8fa16e39932084a72eb487d0b",
+      "repo": "getindiekit/indiekit-theme-eleventy",
+      "repoUrl": "https://github.com/getindiekit/indiekit-theme-eleventy",
+      "date": "2026-12-29T14:16:16Z",
+      "author": "Ricardo"
+    }
+  ]
+}

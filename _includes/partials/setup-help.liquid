@@ -1,0 +1,28 @@
+{%- comment -%}
+What the owner of the site can do about a plugin's page that has nothing to show.
+`setupHelp` is _11ty/setupHelp.js's, and goes away with the first data.
+{%- endcomment -%}
+{%- if setupHelp.unreachable %}
+<p>Indiekit did not answer at <a href="{{ setupHelp.address | escape }}">{{ setupHelp.address | prettyUrl | escape }}</a> when this page was built. It is tried again each time the site is built.</p>
+{%- else %}
+{%- for plugin in setupHelp.plugins %}
+<section class="setup-help" id="setup-{{ plugin.name }}">
+	<h2>Set up {{ plugin.label }}</h2>
+	<p>This page will show {{ plugin.shows }}. To fill it:</p>
+	<ol>
+	{%- if plugin.settings %}
+		<li>Give Indiekit these settings, in its environment (<code>.env</code> in the quickstart):
+			{% for setting in plugin.settings %}<code>{{ setting }}</code>{% unless forloop.last %}, {% endunless %}{% endfor %}. <a href="{{ plugin.guide }}">Where to find them</a>.</li>
+		<li>Restart Indiekit (<code>docker compose up -d</code> in the quickstart).</li>
+		<li>Wait for the site to be built again: within 15 minutes in the quickstart. If nothing changes, look for an error on <a href="{{ setupHelp.address | append: plugin.path | escape }}">the {{ plugin.label }} page in Indiekit</a>.</li>
+	{%- else %}
+		<li>{{ plugin.todo }}, <a href="{{ setupHelp.address | append: plugin.path | escape }}">in Indiekit</a>.</li>
+		<li>Wait for the site to be built again: within 15 minutes in the quickstart.</li>
+	{%- endif %}
+	</ol>
+	{%- if plugin.note %}
+	<p>{{ plugin.note }}</p>
+	{%- endif %}
+</section>
+{%- endfor %}
+{%- endif %}

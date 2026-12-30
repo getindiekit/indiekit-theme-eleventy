@@ -1,0 +1,84 @@
+{
+  "repos": [
+    {
+      "name": "indiekit",
+      "html_url": "https://github.com/getindiekit/indiekit",
+      "description": "The little Node.js server with all the parts needed to publish content to your personal website and share it on social networks.",
+      "language": "JavaScript",
+      "stargazers_count": 392,
+      "updated_at": "2026-12-29T23:31:43Z"
+    },
+    {
+      "name": "jekyll-starter",
+      "html_url": "https://github.com/getindiekit/jekyll-starter",
+      "description": "Indiekit + Jekyll starter: publish a post and it resolves at the URL Indiekit reports",
+      "language": "HTML",
+      "stargazers_count": 1,
+      "updated_at": "2026-12-28T02:11:19Z"
+    },
+    {
+      "name": "hugo-starter",
+      "html_url": "https://github.com/getindiekit/hugo-starter",
+      "description": "Indiekit + Hugo starter: publish a post and it resolves at the URL Indiekit reports",
+      "language": "HTML",
+      "stargazers_count": 0,
+      "updated_at": "2026-12-28T02:11:15Z"
+    },
+    {
+      "name": "smoke-tests",
+      "html_url": "https://github.com/getindiekit/smoke-tests",
+      "description": null,
+      "language": "JavaScript",
+      "stargazers_count": 0,
+      "updated_at": "2026-12-28T00:10:01Z"
+    },
+    {
+      "name": "indiekit-theme-eleventy",
+      "html_url": "https://github.com/getindiekit/indiekit-theme-eleventy",
+      "description": "Eleventy theme for Indiekit: IndieWeb-ready, configurable from one JSON file, a base to make your own",
+      "language": "JavaScript",
+      "stargazers_count": 2,
+      "updated_at": "2026-12-24T12:06:34Z"
+    },
+    {
+      "name": "mf2tojf2",
+      "html_url": "https://github.com/getindiekit/mf2tojf2",
+      "description": "Convert MF2 to JF2.",
+      "language": "JavaScript",
+      "stargazers_count": 7,
+      "updated_at": "2026-10-18T22:26:11Z"
+    },
+    {
+      "name": "indiekit-quickstart",
+      "html_url": "https://github.com/getindiekit/indiekit-quickstart",
+      "description": "Indiekit and an Eleventy theme on any Docker host in five steps",
+      "language": "JavaScript",
+      "stargazers_count": 2,
+      "updated_at": "2026-10-15T13:06:58Z"
+    },
+    {
+      "name": "sandbox",
+      "html_url": "https://github.com/getindiekit/sandbox",
+      "description": "Sandbox for Indiekit experimentation",
+      "language": "HTML",
+      "stargazers_count": 0,
+      "updated_at": "2026-09-26T11:05:20Z"
+    },
+    {
+      "name": "eleventy-starter",
+      "html_url": "https://github.com/getindiekit/eleventy-starter",
+      "description": "Indiekit + Eleventy starter: publish a post and it resolves at the URL Indiekit reports",
+      "language": "JavaScript",
+      "stargazers_count": 0,
+      "updated_at": "2026-08-24T17:07:57Z"
+    },
+    {
+      "name": "example-config",
+      "html_url": "https://github.com/getindiekit/example-config",
+      "description": "Example configuration for Indiekit",
+      "language": "JavaScript",
+      "stargazers_count": 7,
+      "updated_at": "2026-08-23T13:43:49Z"
+    }
+  ]
+}

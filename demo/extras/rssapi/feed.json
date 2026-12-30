@@ -1,0 +1,114 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "News",
+  "items": [
+    {
+      "id": "25399375-2bda-4fde-8f44-6e70cdaf6464",
+      "url": "https://www.w3.org/blog/2026/2026-in-reviews-a-year-packed-full-of-web-privacy-reviews/",
+      "title": "2026 in “Reviews”: A Year Packed Full of Web Privacy Reviews",
+      "date_published": "2026-12-29T14:10:00.000Z",
+      "authors": [
+        {
+          "name": "W3C - Blog"
+        }
+      ],
+      "content_text": "2026 in “Reviews”: A Year Packed Full of Web Privacy Reviews"
+    },
+    {
+      "id": "3940101e-4ca2-499f-8f09-df4f6ead093b",
+      "url": "https://indieweb.org/this-week/2026-12-25.html",
+      "title": "This Week in the IndieWeb",
+      "date_published": "2026-12-25T22:50:07.000Z",
+      "authors": [
+        {
+          "name": "This Week in the IndieWeb"
+        }
+      ],
+      "content_text": "This Week in the IndieWeb"
+    },
+    {
+      "id": "9c70cbbd-db3d-4e5f-be31-2e4f92f79ef0",
+      "url": "https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/",
+      "title": "Security incident of 19–20 December 2026",
+      "date_published": "2026-12-21T22:58:00.000Z",
+      "authors": [
+        {
+          "name": "W3C - Blog"
+        }
+      ],
+      "content_text": "Security incident of 19–20 December 2026"
+    },
+    {
+      "id": "8bf8e536-f725-47e9-bf03-115d31299fd7",
+      "url": "https://webkit.org/blog/18691/introducing-img-controls-for-spatial-photos-and-panoramas/",
+      "title": "Introducing  ❮img controls❯ for Spatial Photos and Panoramas",
+      "date_published": "2026-12-18T19:30:08.000Z",
+      "authors": [
+        {
+          "name": "WebKit"
+        }
+      ],
+      "content_text": "Introducing  ❮img controls❯ for Spatial Photos and Panoramas"
+    },
+    {
+      "id": "81a00606-5d7a-45cd-9a87-92b05997ef64",
+      "url": "https://webkit.org/blog/18688/release-notes-for-safari-technology-preview-259/",
+      "title": "Release Notes for Safari Technology Preview 259",
+      "date_published": "2026-12-17T22:21:09.000Z",
+      "authors": [
+        {
+          "name": "WebKit"
+        }
+      ],
+      "content_text": "Release Notes for Safari Technology Preview 259"
+    },
+    {
+      "id": "4c5ac981-dcd8-4b4d-a0e2-782a307a24bc",
+      "url": "https://www.w3.org/blog/2026/linked-web-storage-towards-a-more-decentralized-web/",
+      "title": "Linked Web Storage: towards a more decentralized web",
+      "date_published": "2026-12-17T14:14:00.000Z",
+      "authors": [
+        {
+          "name": "W3C - Blog"
+        }
+      ],
+      "content_text": "Linked Web Storage: towards a more decentralized web"
+    },
+    {
+      "id": "487713e6-3bbf-493c-9e96-6ab88d1e9be6",
+      "url": "https://webkit.org/blog/18684/threaded-animations-in-safari-27-3/",
+      "title": "Threaded Animations in Safari 27.3",
+      "date_published": "2026-12-17T13:00:44.000Z",
+      "authors": [
+        {
+          "name": "WebKit"
+        }
+      ],
+      "content_text": "Threaded Animations in Safari 27.3"
+    },
+    {
+      "id": "c57db633-1f13-49ef-973d-eb188d6b7945",
+      "url": "https://webkit.org/blog/18661/webkit-features-for-safari-27-3/",
+      "title": "WebKit Features for Safari 27.3",
+      "date_published": "2026-12-14T18:00:29.000Z",
+      "authors": [
+        {
+          "name": "WebKit"
+        }
+      ],
+      "content_text": "WebKit Features for Safari 27.3"
+    },
+    {
+      "id": "48661761-ed0e-490f-adb6-a2ffaabb882a",
+      "url": "https://www.w3.org/blog/2026/w3c-newsletter-november-2026/",
+      "title": "W3C Newsletter - November 2026",
+      "date_published": "2026-12-07T13:29:00.000Z",
+      "authors": [
+        {
+          "name": "W3C - Blog"
+        }
+      ],
+      "content_text": "W3C Newsletter - November 2026"
+    }
+  ]
+}

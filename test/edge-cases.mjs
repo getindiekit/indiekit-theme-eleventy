@@ -5,6 +5,8 @@ import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, globSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { SETUP_HELP } from "../_11ty/setupHelp.js";
+import { EXTRA_PAGES } from "../_11ty/sitePages.js";
 
 const OUT = "_site-edge-cases";
 const TMP_SITE = "_edge-cases-site.json";
@@ -460,7 +462,7 @@ withBuild("cv", { site: { extras: ["cv"], indiekit: INDIEKIT, author: { name: "A
 
 withBuild("cv without an answer", { site: { extras: ["cv"], indiekit: "http://127.0.0.1:1" } }, (it) => {
   it("a CV that cannot be read leaves an empty page, not a failed build", (read) => {
-    assert.match(read("resume/index.html"), /Nothing here yet/);
+    assert.match(read("resume/index.html"), /Indiekit did not answer/);
   });
 });
 
@@ -578,7 +580,7 @@ withBuild("the owner's podroll page", {
 
 withBuild("podroll without an answer", { site: { extras: ["podroll"], indiekit: "http://127.0.0.1:1" } }, (it) => {
   it("an Indiekit that does not answer leaves an empty page, not a failed build", (read) => {
-    assert.match(read("podroll/index.html"), /No podcasts yet/);
+    assert.match(read("podroll/index.html"), /Indiekit did not answer/);
   });
 });
 
@@ -587,6 +589,31 @@ withBuild("no extras", { site: { indiekit: INDIEKIT } }, (it) => {
     assert.ok(!globSync(`${OUT}/**/index.html`).some((file) => readFileSync(file, "utf8").includes("comments.js")), "nor comments");
     assert.throws(() => read("podroll/index.html"), /ENOENT/);
     assert.ok(!read("index.html").includes("odroll"));
+  });
+});
+// Every plugin is there and none has anything: 404 is what they say before their settings.
+withBuild("extras without data", { site: { extras: Object.keys(EXTRA_PAGES), indiekit: INDIEKIT }, env: { INDIEKIT_DATA_URL: `${INDIEKIT}/nothing` } }, (it) => {
+  it("a page without data says how to fill it, and stays out of search engines", (read) => {
+    for (const [name, { slug, title }] of Object.entries(EXTRA_PAGES)) {
+      const html = read(`${slug}/index.html`);
+      const [help] = html.match(new RegExp(`<section class="setup-help" id="setup-${name}">[\\s\\S]*?</section>`)) ?? [];
+      assert.ok(help, `${title} has no help for ${name}`);
+      assert.ok(help.includes(`href="${INDIEKIT}${SETUP_HELP[name].path}"`), `${name}: where in Indiekit`);
+      for (const setting of SETUP_HELP[name].settings ?? []) assert.ok(help.includes(`<code>${setting}</code>`), setting);
+      assert.match(html, /<meta name="robots" content="noindex">/, slug);
+      assert.ok(!read("sitemap.xml").includes(`/${slug}/`), `${slug} is in the sitemap`);
+      assert.doesNotMatch(html, /Indiekit did not answer|(Nothing|No \w+) (\w+ )?yet/, slug);
+    }
+    assert.doesNotMatch(read("about/index.html"), /setup-help|content="noindex"/);
+  });
+});
+
+withBuild("extras with data", { site: { extras: Object.keys(EXTRA_PAGES), indiekit: INDIEKIT }, env: { WEBMENTIONS_FIXTURE: "" } }, (it) => {
+  it("a page with data has no help, and is for search engines", (read) => {
+    for (const { slug } of Object.values(EXTRA_PAGES)) {
+      assert.doesNotMatch(read(`${slug}/index.html`), /setup-help|content="noindex"/, slug);
+      assert.ok(read("sitemap.xml").includes(`/${slug}/`), slug);
+    }
   });
 });
 server.kill();

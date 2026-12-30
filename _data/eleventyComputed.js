@@ -17,6 +17,7 @@
 // this, a titleless bookmark's feed entry ships as <title></title>, the
 // exact bug this fallback exists to prevent.
 import { placeName } from "../_11ty/streamPlugin.js";
+import { sampleData, setupHelp } from "../_11ty/setupHelp.js";
 import { loadSiteConfig } from "../_11ty/siteConfig.js";
 
 const siteData = loadSiteConfig();
@@ -83,6 +84,12 @@ export default {
   site() {
     return siteData;
   },
+
+  // The page of a plugin that has nothing to show says how to fill it, to its
+  // owner: not something to find in a search engine.
+  setupHelp: (data) => setupHelp(data, siteData),
+  sampleData: (data) => sampleData(data.defaultPage),
+  noindex: (data) => data.noindex || Boolean(setupHelp(data, siteData)),
 
   // schema.org JSON-LD, per post type.
   //

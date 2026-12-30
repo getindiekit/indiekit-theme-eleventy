@@ -6,7 +6,7 @@ bookmarks, replies, events, music. Write from any
 [Indiekit](https://getindiekit.com/)'s own admin, and this
 [Eleventy](https://www.11ty.dev/) theme turns it into a fast, static site.
 
-![The Blocks look: a purple panel with the owner's name and portrait, above a grid of cards for a photo, a note, a song, an article and a bookmark](docs/blocks.webp)
+![The Blocks look: a purple panel with the site's name and mark, above a grid of cards for a note, an article, a photo and a song](docs/blocks.webp)
 
 ## Three looks
 
@@ -16,7 +16,7 @@ as they are.
 
 | Blocks | Daybook | Front page |
 |---|---|---|
-| ![Blocks: solid panels and a grid of cards](docs/blocks.webp) | ![Daybook: a blue sidebar, and posts on white under a large number for the day](docs/daybook.webp) | ![Front page: the newest photo fills the top, behind the owner's name in heavy capitals](docs/front.webp) |
+| ![Blocks: solid panels and a grid of cards](docs/blocks.webp) | ![Daybook: a blue sidebar, and posts on white under a large number for the day](docs/daybook.webp) | ![Front page: the newest photo fills the top, behind the site's name in heavy capitals](docs/front.webp) |
 | Solid colour, geometric shapes, a card for each post. | A diary: one large number per day, and calm pages to read. | A magazine cover: your newest photo behind your name. |
 | `"look": "blocks"` | `"look": "daybook"` | `"look": "front"` |
 
@@ -49,13 +49,13 @@ Twelve post types, each drawn for what it is. A bookmark shows the page it
 points to, an event has its date, a song looks like a record, and a set of
 photos becomes a gallery. A note needs no title.
 
-![Cards for a gallery of three photos, a reply, an event, a note, a like and a repost](docs/post-types.webp)
+![Cards for a gallery of three photos, an event, a note, a like, a repost and an RSVP](docs/post-types.webp)
 
 Photos get the room they deserve, on their own page and together:
 
 | A photo | All your photos |
 |---|---|
-| ![A photo of green hills across the full width of the page, with its caption below](docs/photo.webp) | ![A page of photos, two by two](docs/photos.webp) |
+| ![A photo of a loom across the full width of the page, with its caption below](docs/photo.webp) | ![A page of photos, two by two](docs/photos.webp) |
 
 Articles are made for reading, with syntax highlighting for code, and tables,
 quotes and images that match the look:

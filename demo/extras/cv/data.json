@@ -1,0 +1,87 @@
+{
+  "experience": [
+    {
+      "title": "Translator, and author of Notes A to G",
+      "company": "Scientific Memoirs",
+      "location": "London",
+      "startDate": null,
+      "endDate": "1843-09",
+      "type": "",
+      "description": "Translated Luigi Menabrea’s paper on the Analytical Engine from French, and added notes about three times its length. Signed A. A. L.",
+      "highlights": [
+        "Note A: the engine might act upon other things besides number",
+        "Note E: groups of operations that repeat, called cycles",
+        "Note G: how the engine would calculate the numbers of Bernoulli"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "The program in Note G",
+      "url": "https://www.fourmilab.ch/babbage/sketch.html",
+      "description": "A table of 25 operations for a machine that was never built.",
+      "technologies": [],
+      "status": "published",
+      "startDate": null,
+      "endDate": "1843-09"
+    },
+    {
+      "name": "Flyology",
+      "url": "https://en.wikipedia.org/wiki/Ada_Lovelace#Childhood",
+      "description": "A plan to fly, made at the age of twelve: wings in proportion to the body, and later steam.",
+      "technologies": [
+        "Paper",
+        "Oilsilk",
+        "Wires",
+        "Feathers"
+      ],
+      "status": "unfinished",
+      "startDate": null,
+      "endDate": "1828-02"
+    }
+  ],
+  "skills": {
+    "Mathematics": [
+      "Calculus",
+      "Numbers of Bernoulli"
+    ],
+    "Writing": [
+      "Translation",
+      "Technical notes"
+    ]
+  },
+  "education": [
+    {
+      "degree": "Calculus, by letter",
+      "institution": "Augustus De Morgan",
+      "location": "",
+      "startDate": null,
+      "endDate": null,
+      "description": "An informal correspondence course in 1840 and 1841. De Morgan was professor of mathematics in London."
+    },
+    {
+      "degree": "Mathematics",
+      "institution": "Mary Somerville",
+      "location": "",
+      "startDate": null,
+      "endDate": null,
+      "description": "Somerville sent her books, advised her on her studies and set her problems."
+    }
+  ],
+  "languages": [
+    {
+      "name": "English",
+      "level": "first language"
+    },
+    {
+      "name": "French",
+      "level": "translated from it"
+    }
+  ],
+  "interests": {
+    "From her letters": [
+      "Riding",
+      "Music"
+    ]
+  }
+}

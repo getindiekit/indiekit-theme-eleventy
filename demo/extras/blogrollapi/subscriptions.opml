@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>Blogroll</title>
+    <dateCreated>Wed, 30 Dec 2026 00:16:34 GMT</dateCreated>
+  </head>
+  <body>
+    <outline text="IndieWeb">
+      <outline text="Aaron Parecki" type="rss" xmlUrl="https://aaronparecki.com/feed.xml" htmlUrl="https://aaronparecki.com/"/>
+      <outline text="Adactio" type="rss" xmlUrl="https://adactio.com/journal/rss" htmlUrl="https://adactio.com/journal/"/>
+    </outline>
+    <outline text="Eleventy">
+      <outline text="Eleventy" type="rss" xmlUrl="https://www.11ty.dev/blog/feed.xml" htmlUrl="https://www.11ty.dev/blog/"/>
+      <outline text="Zach Leatherman" type="rss" xmlUrl="https://www.zachleat.com/web/feed/" htmlUrl="https://www.zachleat.com/"/>
+    </outline>
+  </body>
+</opml>
