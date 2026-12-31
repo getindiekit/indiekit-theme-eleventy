@@ -400,6 +400,11 @@ const server = spawn(process.execPath, ["--input-type=module", "-e", `
   for (const [base, data] of [["", github], ["/featured", featured]])
     for (const [name, body] of Object.entries(JSON.parse(data))) files[base + "/github/api/" + name] = JSON.stringify(body);
   for (const [name, body] of Object.entries(JSON.parse(youtube))) files["/youtube/api/" + name] = JSON.stringify(body);
+  // Under /some, not every plugin has something. An empty CV is still an answer.
+  for (const path of ["/podrollapi/feed.json", "/podrollapi/subscriptions.opml", "/lastfm/api/scrobbles", "/lastfm/api/stats", "/youtube/api/channel", "/youtube/api/live", "/youtube/api/videos"])
+    if (files[path]) files["/some" + path] = files[path];
+  files["/some/cv/data.json"] = JSON.stringify({ experience: [], skills: {}, lastUpdated: "2026-12-01" });
+  files["/some/github/api/repos"] = "<!doctype html>";
   const server = createServer((request, response) => {
     const path = request.url.split("?")[0];
     const body = path.endsWith(".png") ? path !== "/missing.png" && image : files[path]?.replaceAll("ORIGIN", "http://" + request.headers.host);
@@ -614,6 +619,34 @@ withBuild("extras with data", { site: { extras: Object.keys(EXTRA_PAGES), indiek
       assert.doesNotMatch(read(`${slug}/index.html`), /setup-help|content="noindex"/, slug);
       assert.ok(read("sitemap.xml").includes(`/${slug}/`), slug);
     }
+  });
+});
+// The demo, with Indiekit there: podroll and YouTube have data, the others none.
+withBuild("demo with data of its own", {
+  site: { extras: Object.keys(EXTRA_PAGES), indiekit: "http://127.0.0.1:1" },
+  env: { INDIEKIT_DATA_URL: `${INDIEKIT}/some`, EXTRAS_FIXTURE: "demo/extras" },
+}, (it) => {
+  it("a page of the demo shows what the plugin has, and the sample data only when it has none", (read) => {
+    const note = /Sample data: on your own site/;
+    const podroll = read("podroll/index.html");
+    assert.match(podroll, /https:\/\/pod\.example\/1/);
+    assert.doesNotMatch(podroll, note);
+    assert.doesNotMatch(podroll, /shoptalkshow/i, "sample data next to real data");
+    assert.doesNotMatch(read("channel/index.html"), note);
+    assert.doesNotMatch(read("listening/index.html"), note, "one of its two plugins has data");
+    assert.doesNotMatch(read("listening/index.html"), /Delia Derbyshire/, "sample data next to real data");
+    for (const slug of ["blogroll", "news", "code", "resume"]) {
+      assert.match(read(`${slug}/index.html`), note, slug);
+      assert.doesNotMatch(read(`${slug}/index.html`), /setup-help/, slug);
+    }
+  });
+});
+withBuild("demo without Indiekit", {
+  site: { extras: ["podroll", "cv"], indiekit: "http://127.0.0.1:1" },
+  env: { INDIEKIT_DATA_URL: "http://127.0.0.1:1", EXTRAS_FIXTURE: "demo/extras" },
+}, (it) => {
+  it("the demo has its sample data when Indiekit does not answer", (read) => {
+    for (const slug of ["podroll", "resume"]) assert.match(read(`${slug}/index.html`), /Sample data: on your own site/, slug);
   });
 });
 server.kill();
