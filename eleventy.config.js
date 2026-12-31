@@ -38,6 +38,7 @@ function resolveModule(name) {
 let pagefindIndexed = false;
 
 export default function (eleventyConfig) {
+	eleventyConfig.addGlobalData("env", { MOCK: process.env.MOCK });
   // The real output directory for this run. `dir.output` ignores a CLI
   // `--output=`; `directories.output` honours it.
   const outputDirOf = ({ dir, directories }) =>
