@@ -313,7 +313,15 @@ const FEED = {
     {
       id: "1", url: "https://pod.example/1", title: "Looms <b>", date_published: "2026-09-02T10:00:00Z",
       content_html: "<p>About &amp; around <em>looms</em>.</p>", authors: [{ name: "Fibre & Co" }],
-      attachments: [{ url: "https://pod.example/1.mp3", mime_type: "audio/mpeg" }],
+      image: "ORIGIN/loom.png", attachments: [{ url: "https://pod.example/1.mp3", mime_type: "audio/mpeg", duration_in_seconds: 4350 }],
+    },
+    {
+      id: "1b", url: "https://pod.example/1b", title: "Shuttles", date_published: "2026-09-01T12:00:00Z", content_text: "On shuttles",
+      image: "ORIGIN/missing.png", authors: [{ name: "Fibre & Co" }], attachments: [{ url: "https://pod.example/1b.mp3", mime_type: "audio/mpeg", duration_in_seconds: 25 }],
+    },
+    {
+      id: "1c", url: "https://pod.example/1c", title: "Threads", date_published: "2026-09-01T11:00:00Z", content_text: "Threads",
+      image: "ORIGIN/thread.png", authors: [{ name: "Fibre & Co" }], attachments: [{ url: "https://pod.example/1c.mp3", mime_type: "audio/mpeg", duration_in_seconds: 7200 }],
     },
     {
       id: "2", url: "javascript:alert(1)", title: "Bad links", date_published: "2026-09-01T10:00:00Z", content_text: "Bad links",
@@ -417,9 +425,18 @@ for (const look of ["blocks", "daybook", "front"]) {
   withBuild(`podroll, ${look}`, { site: { extras: ["podroll"], indiekit: INDIEKIT, theme: { look } } }, (it) => {
     it(`podroll has its page and its place in the menu (${look})`, (read) => {
       const html = read("podroll/index.html");
-      assert.match(html, /<h3 class="post-title"[^>]*><a href="https:\/\/pod\.example\/1">Looms &lt;b&gt;<\/a>/);
-      assert.match(html, /<time datetime="2026-09-02T10:00:00Z"><span class="post-day">2 Sep( 2026)?<\/span> <span class="post-time">12:00/);
-      assert.match(html, /<p class="post-summary">About &amp; around looms\.<\/p>/);
+      const [latest, others] = html.split('<div class="stream episodes">');
+      assert.match(latest, /<h2 class="post-title"[^>]*><a href="https:\/\/pod\.example\/1">Looms &lt;b&gt;<\/a>/);
+      assert.match(latest, /<time datetime="2026-09-02T10:00:00Z">[^<]*2026<\/time> · 1 h 13 min</);
+      assert.match(latest, /<p class="summary">About &amp; around looms\.<\/p>/);
+      assert.match(latest.split('class="latest"')[1], /<img/, "its cover");
+      assert.ok(!others.includes("Looms"), "the newest episode twice");
+      assert.match(others, /Listen · 1 min</, "a very short episode");
+      assert.match(others, /Listen · 2 h</, "whole hours");
+      const row = (title) => others.split("<li").find((part) => part.includes(title));
+      assert.match(row("Threads"), /<img/);
+      assert.doesNotMatch(row("Shuttles"), /<img/, "a cover that cannot be read");
+      assert.match(row("Shuttles"), /class="plain"/);
       assert.match(html, /<audio [^>]*src="https:\/\/pod\.example\/1\.mp3"/);
       assert.match(html, /<a href="https:\/\/pod\.example\/">Fibre &amp; Co<\/a>/);
       assert.match(html, />2 podcasts</);
@@ -427,7 +444,7 @@ for (const look of ["blocks", "daybook", "front"]) {
       assert.ok(!html.includes("Undated"), "an episode without a date");
       assert.ok(!html.includes("Not out yet"), "an episode from the future");
       assert.match(html, /<a href="https:\/\/pod\.example\/5">pod\.example\/5<\/a>/, "an item without a title");
-      assert.match(html, /<p class="post-summary">Using &lt;b&gt; &amp; &lt;i&gt;<\/p>/, "plain text is not markup");
+      assert.match(html, /<p class="summary">Using &lt;b&gt; &amp; &lt;i&gt;<\/p>/, "plain text is not markup");
       assert.match(html, /<h3[^>]*>Crafts<\/h3>/, "the category of a podcast");
       assert.match(read("index.html"), /href="\/now\/"[\s\S]*href="\/podroll\/"[^>]*>[\s\S]*?Podroll<\/a>/);
       assert.match(read("pages/index.html"), /href="\/podroll\/"/);

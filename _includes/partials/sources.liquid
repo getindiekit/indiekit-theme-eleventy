@@ -1,0 +1,25 @@
+{%- comment -%}
+What the owner follows, by category. Pass `from`, one entry of _data/followed.js,
+and `one` and `many`, what a source is called.
+{%- endcomment -%}
+{% css %}
+.sources { columns: 18rem; column-gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.sources li { break-inside: avoid; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding-block: 0.2rem; border-top: 1px solid var(--c-border); overflow-wrap: anywhere; }
+.sources a { text-decoration: none; }
+.sources a:hover { text-decoration: underline; }
+.sources a:first-child { padding-block: 0.6rem; }
+.sources .feed { flex: none; display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--c-link); }
+{% endcss %}
+{%- if from.count > 0 %}
+<h2>{{ from.count }} {% if from.count == 1 %}{{ one }}{% else %}{{ many }}{% endif %}</h2>
+{%- for group in from.groups %}
+{%- if group.category != "" %}
+<h3>{{ group.category | escape }}</h3>
+{%- endif %}
+<ul class="sources">
+{%- for source in group.sources %}
+	<li>{% if source.url %}<a href="{{ source.url | escape }}">{{ source.title | escape }}</a>{% else %}{{ source.title | escape }}{% endif %}{% if source.feed %} <a class="feed" href="{{ source.feed | escape }}" aria-label="{{ source.title | escape }}: feed">{% icon "fas:rss" %}</a>{% endif %}</li>
+{%- endfor %}
+</ul>
+{%- endfor %}
+{%- endif %}
