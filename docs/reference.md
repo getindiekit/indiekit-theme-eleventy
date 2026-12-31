@@ -240,7 +240,8 @@ every part of the theme without publishing anything:
 - `demo/webmentions.json`: likes, reposts, replies and RSVPs from sample visitors,
   read from disk instead of webmention.io.
 - `demo/extras/`: what the optional plugins would answer, so that their pages have
-  something to show. `EXTRAS_FIXTURE` names the directory.
+  something to show. `EXTRAS_FIXTURE` names the directory. With `INDIEKIT_DATA_URL`
+  set as well, the page of a plugin that has something of its own shows that instead.
 - `demo/media/`: the photos, the video and the audio, served at `/media/`.
 - `demo/SOURCES.md`: where every quotation and fact in the posts comes from.
 

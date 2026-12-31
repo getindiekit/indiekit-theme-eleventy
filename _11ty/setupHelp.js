@@ -1,5 +1,5 @@
 // What to do about a page of EXTRA_PAGES that has nothing to show yet.
-import { connection } from "./indiekitData.js";
+import { connection, ownData } from "./indiekitData.js";
 import { EXTRA_PAGES } from "./sitePages.js";
 
 const guide = (name) => `https://github.com/rmdes/indiekit-endpoint-${name}#configuration`;
@@ -63,7 +63,7 @@ const IS_EMPTY = {
  */
 export function sampleData(page) {
 	const names = Object.keys(EXTRA_PAGES).filter((name) => EXTRA_PAGES[name].slug === page);
-	if (!process.env.EXTRAS_FIXTURE || names.length === 0) return;
+	if (!process.env.EXTRAS_FIXTURE || names.length === 0 || ownData.has(page)) return;
 	return { names, shows: SETUP_HELP[names[0]].shows, about: SETUP_HELP[names[0]].sample };
 }
 
