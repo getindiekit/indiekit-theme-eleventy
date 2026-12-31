@@ -6,4 +6,96 @@ layout: layouts/pagealign.liquid
 description: The podcasts I listen to, and their latest episodes.
 tags: page
 ---
-{% include "partials/followed.liquid", from: followed.podroll, itemIcon: "fas:podcast", one: "podcast", many: "podcasts" %}
+{%- comment %} The newest episode, then the others by day with their player folded away, then the
+   podcasts. Used when site.json's `extras` has podroll, until the owner publishes a page called
+   "podroll" (_11ty/sitePages.js). Other people's work, so no h-entry. {% endcomment -%}
+{% css %}
+.latest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); align-items: end; gap: clamp(1rem, 3cqi, 2rem); }
+.latest img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.latest p { margin: 0; }
+.latest > :only-child { grid-column: 1 / -1; }
+.latest h2.post-title.post-title.post-title { margin: 0.25rem 0; font-size: clamp(1.4rem, 4cqi, 2.4rem); line-height: 1.08; }
+.latest .summary { margin-top: 0.6rem; font-size: var(--text-sm); }
+.latest audio { width: 100%; margin-top: 0.9rem; }
+.latest small { color: var(--c-fg-muted); font-size: var(--text-sm); }
+@media (max-width: 40em) { .latest { grid-template-columns: minmax(0, 1fr); } }
+.episodes .rows { margin: 0; padding: 0; list-style: none; }
+.episodes .rows li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: start; gap: 0 1rem; padding-block: 0.8rem; overflow-wrap: anywhere; }
+.episodes .rows li + li { border-top: 1px solid var(--c-border); }
+.episodes .rows li:first-child { padding-top: 0; }
+.episodes .rows img { display: block; width: 4rem; height: 4rem; object-fit: cover; }
+.episodes .rows li > div { grid-column: 2; }
+.episodes .rows .plain { grid-template-columns: minmax(0, 1fr); }
+.episodes .rows .plain > div { grid-column: 1; }
+.episodes .rows p { margin: 0; line-height: 1.35; }
+.episodes .rows a { font-weight: 600; text-decoration: none; }
+.episodes .rows a:hover, .latest a:hover { text-decoration: underline; }
+.episodes .rows small { display: block; color: var(--c-fg-muted); font-size: var(--text-sm); }
+.episodes summary { display: inline-flex; align-items: center; min-height: 2.75rem; gap: 0.5rem; cursor: pointer; font-size: var(--text-sm); font-weight: 600; color: var(--c-link); list-style: none; }
+.episodes summary::-webkit-details-marker { display: none; }
+.episodes details, .episodes details audio { display: block; margin: 0; }
+.episodes .rows li:last-child { padding-bottom: 0; }
+.episodes details p, .episodes .rows .summary { font-size: var(--text-sm); margin-bottom: 0.6rem; }
+.episodes audio { width: 100%; }
+{%- if site.theme.look != "daybook" %}
+.episodes, .episodes .day { display: block; }
+.episodes .day-date { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; gap: 0.3em; margin: 0 0 1rem; font-size: 1.25rem; }
+.episodes .day-date b { order: 1; font-weight: inherit; }
+.episodes .day-date span ~ span { order: 2; }
+{%- endif %}
+{%- if site.theme.look == "blocks" %}
+.latest { align-items: stretch; gap: 0; background-color: var(--secondary); color: var(--on-secondary); }
+.latest > div { align-self: end; padding: 1.25rem; }
+.latest small { color: inherit; }
+.episodes { margin-top: var(--gap); }
+.episodes .day { padding: 1.25rem; background-color: var(--card-bg); }
+.episodes .day + .day { margin-top: var(--gap); }
+{%- elsif site.theme.look == "front" %}
+.episodes { margin-top: 2rem; }
+.episodes .day { border-top: var(--rule); padding-top: 0.75rem; }
+.episodes .day + .day { margin-top: 1.5rem; }
+{%- else %}
+.episodes { margin-top: 2rem; }
+.episodes .day { padding-bottom: 2rem; }
+{%- endif %}
+{% endcss %}
+{%- assign from = followed.podroll %}
+{%- if from.items.size > 0 %}
+{%- assign last = from.items[0] %}{% assign lastUrl = last.url | prettyUrl %}
+<section class="latest">
+	{%- if last.image %}
+	<img src="{{ last.image | escape }}" alt="" loading="eager" eleventy:widths="600">
+	{%- endif %}
+	<div>
+		<p>{{ last.source | escape }}</p>
+		<h2 class="post-title">{% if last.url %}<a href="{{ last.url | escape }}">{{ last.title | default: lastUrl | escape }}</a>{% else %}{{ last.title | escape }}{% endif %}</h2>
+		<p><small><time datetime="{{ last.published | isoInstant }}">{{ last.date | humanDate }}</time>{% if last.length %} · {{ last.length }}{% endif %}</small></p>
+		{%- if last.summary %}
+		<p class="summary">{{ last.summary | ogTruncate: 220 | escape }}</p>
+		{%- endif %}
+		{%- if last.audio %}
+		<audio controls preload="none" src="{{ last.audio | escape }}" aria-label="{{ last.title | escape }}"></audio>
+		{%- endif %}
+	</div>
+</section>
+{%- assign days = from.items | slice: 1, 60 | groupByDay %}
+{%- if days.size > 0 %}
+<div class="stream episodes">
+{%- for day in days %}
+	<section class="day">
+		<h2 class="day-date"><b>{{ day.day }}</b> <span>{{ day.weekday }}</span> <span>{{ day.month }} {{ day.year }}</span></h2>
+		<ul class="rows">
+		{%- for item in day.posts %}{% assign itemUrl = item.url | prettyUrl %}
+			<li{% unless item.image %} class="plain"{% endunless %}>{% if item.image %}<img src="{{ item.image | escape }}" alt="" eleventy:widths="192">{% endif %}<div><p>{% if item.url %}<a href="{{ item.url | escape }}">{{ item.title | default: itemUrl | escape }}</a>{% else %}<b>{{ item.title | escape }}</b>{% endif %}<small>{{ item.source | escape }}</small></p>
+				{%- if item.audio %}
+				<details><summary>{% icon "fas:play" %}Listen{% if item.length %} · {{ item.length }}{% endif %}</summary>{% if item.summary %}<p>{{ item.summary | ogTruncate: 220 | escape }}</p>{% endif %}<audio controls preload="none" src="{{ item.audio | escape }}" aria-label="{{ item.title | escape }}"></audio></details>
+				{%- elsif item.summary %}<p class="summary">{{ item.summary | ogTruncate: 220 | escape }}</p>
+				{%- endif %}</div></li>
+		{%- endfor %}
+		</ul>
+	</section>
+{%- endfor %}
+</div>
+{%- endif %}
+{%- endif %}
+{% include "partials/sources.liquid", from: from, one: "podcast", many: "podcasts" %}
